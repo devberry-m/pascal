@@ -21,7 +21,7 @@ Welcome to the player manual for **Pascal**, a native static-recompilation PC po
 
 ## Demo Sandbox
 
-Want to explore *Shin Megami Tensei* with every modern feature ready to try before starting a 40-hour campaign? Choose **Demo sandbox** on the first-start preset screen—or anytime under **`Esc`**—to jump into an isolated level-20 Neutral save at Tokyo's Shinjuku Terminal before the flood, with the Heroine recruited, four demons active, four more in your COMP, `¥50,000`, `6,000 MAG`, and both Gotou and Thor still ahead.
+Want to explore *Shin Megami Tensei* with every modern feature ready to try before starting a 40-hour campaign? Choose **Demo sandbox** on the first-start preset screen—or anytime under **`Esc`**—to jump into an isolated level-20 Neutral save at Tokyo's Shinjuku Terminal, with the Heroine recruited, four demons active, four more in your COMP, `¥50,000`, `6,000 MAG`, and both Gotou and Thor still ahead.
 
 Sandbox saves and settings live in `saves/sandbox/` and never overwrite your personal playthrough. See **[Try It Right Away: The Demo Sandbox](GETTING-STARTED.md#try-it-right-away-the-demo-sandbox)** for full details.
 

@@ -81,9 +81,9 @@ static const char *ButtonAbout(Button button) {
   switch (button) {
     case kButton_Sandbox:
       if (s_menu.refused) return "Your save could not be written to its file, so the sandbox stays closed.";
-      return "Try Pascal from a ready-made save: Tokyo before the flood, with a party of level 20, eight demons and "
-             "Gotou and Thor still ahead. It keeps its own saves, so your saves, states and settings stay as they are. "
-             "This closes the game you are in: save it first.";
+      return "Try Pascal from a ready-made save: Shinjuku Terminal in Tokyo, with a party of level 20, eight demons "
+             "and Gotou and Thor still ahead. It keeps its own saves, so your saves, states and settings stay as they "
+             "are. This closes the game you are in: save it first.";
     case kButton_StartOver: return "Puts the ready-made save of the Demo Sandbox back in file 1 and starts there.";
     case kButton_Leave:
       return "Back to the title with your own saves and settings. What you saved in the sandbox is there when you "

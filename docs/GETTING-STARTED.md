@@ -26,7 +26,7 @@
 
 *Shin Megami Tensei* opens with a slow, atmospheric buildup across early-90s Kichijoji before the full party, demon fusion, and Tokyo's larger conflicts open up. If you want to test Pascal's wide-screen interface, Compendium, maps, or script options right away—or check your controller and display setup without touching your own campaign—click **Demo sandbox** on the first-start screen (or anytime under **`Esc`**).
 
-- **Where you start:** Shinjuku Terminal, shortly before the catastrophe. The Heroine has just joined, your alignment is **Neutral**, and **both Gotou and Ambassador Thorman (Thor) are still ahead** so you can explore Shinjuku Mall, visit shops and the Cathedral of Shadows, or push into the story split yourself.
+- **Where you start:** Tokyo's Shinjuku Terminal. The Heroine has just joined, your alignment is **Neutral**, and **both Gotou and Ambassador Thorman (Thor) are still ahead** so you can explore Shinjuku Mall, visit shops and the Cathedral of Shadows, or push into the story split yourself.
 - **Ready-to-play party:** Level 20 humans and demons with four allies summoned, four more waiting in your COMP stock, `¥50,000`, and `6,000 MAG`.
 - **Completely isolated:** Sandbox saves and save states live in `saves/sandbox/`, and any settings tweaks you test inside the sandbox revert to your personal configuration the moment you choose **Leave sandbox** under **`Esc`** (while **Start over** resets sandbox slot 1 back to the fresh Shinjuku save).
 

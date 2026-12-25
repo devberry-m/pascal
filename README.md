@@ -57,7 +57,7 @@ You do **not** need Git, Rust, or a manual developer setup to play a release dow
 4. **Pick your preset and play.** On future launches, start `build/pascal` (`build\pascal.exe` on Windows) directly—or click the top-level `pascal` again, which hands off to `build/` automatically.
 
 > [!TIP]
-> **Only want a quick tour? Try the Demo Sandbox.** Click **Demo sandbox** on the first-start preset screen—or anytime under **`Esc`**—to jump straight into an isolated level-20 Neutral save at Tokyo's Shinjuku Terminal before the flood, with the Heroine recruited, a full party of demons, `¥50,000`, `6,000 MAG`, and both Gotou and Thor still ahead. Your own saves and settings stay completely untouched. See **[Demo Sandbox](docs/GETTING-STARTED.md#try-it-right-away-the-demo-sandbox)**.
+> **Only want a quick tour? Try the Demo Sandbox.** Click **Demo sandbox** on the first-start preset screen—or anytime under **`Esc`**—to jump straight into an isolated level-20 Neutral save at Tokyo's Shinjuku Terminal, with the Heroine recruited, a full party of demons, `¥50,000`, `6,000 MAG`, and both Gotou and Thor still ahead. Your own saves and settings stay completely untouched. See **[Demo Sandbox](docs/GETTING-STARTED.md#try-it-right-away-the-demo-sandbox)**.
 
 ---
 

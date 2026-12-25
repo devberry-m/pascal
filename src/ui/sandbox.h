@@ -1,7 +1,7 @@
 #pragma once
 #include <stdbool.h>
 
-/* The Demo Sandbox: a prepared game to try the port with, in Tokyo before the flood. While it is on, saves and save
+/* The Demo Sandbox: a prepared game to try the port with, at Shinjuku Terminal. While it is on, saves and save
  * states go to saves/sandbox and settings are not written, so nothing of the player's own changes. Each of these
  * restarts the console, so they may only be called between two frames. */
 
