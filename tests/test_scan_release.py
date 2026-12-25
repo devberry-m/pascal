@@ -35,6 +35,24 @@ class ScanTest(unittest.TestCase):
         self.assertTrue(found('mods/megaten1.ipa', b'PK\3\4'))
         self.assertEqual(found('recomp-ui/test_data/msu1_demo.ips', b'PATCHEOF'), [])
 
+    def test_treats_embedded_toolchain_and_bundled_libs_as_third_party(self):
+        self.assertEqual(found('toolchain/sysroot/usr/include/zlib.h', b'jloup' + b'@gzip.org'), [])
+        self.assertEqual(found('toolchain/bin/ccache', b'/home/' + b'buildozer/src'), [])
+        self.assertEqual(found('libs/libSDL3.dylib', b'/Users/' + b'brew/work'), [])
+        self.assertTrue(found('toolchain/leak.sfc', b'\0'))
+        self.assertTrue(found('toolchain/bin/bad', b'\x7fELF\0bank_00_82AA_M1X0\0'))
+
+    def test_skips_ephemeral_ci_runner_home_in_private_details(self):
+        import unittest.mock
+
+        runner_home = Path('/home') / 'runner'
+        dev_home = Path('/home') / 'some_dev_user'
+        with tempfile.TemporaryDirectory() as folder:
+            with unittest.mock.patch.object(Path, 'home', return_value=runner_home):
+                self.assertNotIn(b'/home/' + b'runner/', scan.private_details([Path(folder)]))
+            with unittest.mock.patch.object(Path, 'home', return_value=dev_home):
+                self.assertIn(b'/home/' + b'some_dev_user/', scan.private_details([Path(folder)]))
+
     def test_scans_staged_index_contents_and_repo_git_config(self):
         import io
         import subprocess

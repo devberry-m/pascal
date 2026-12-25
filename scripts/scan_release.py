@@ -29,7 +29,7 @@ HOME = re.compile(rb'(?:/home/|/Users/|[A-Za-z]:\\+Users\\+)(?!runner(?:admin)?\
 EMAIL = re.compile(rb'[A-Za-z0-9_.+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}')
 TEXT_FILES = {'.txt', '.md', '.json', '.toml', '.cfg', '.csv', '.ini', '.lua'}
 KANA = re.compile('[\u3041-\u30fa]{2}')
-FRAMEWORK = ('snesrecomp/', 'recomp-ui/')
+FRAMEWORK = ('snesrecomp/', 'recomp-ui/', 'toolchain/', 'libs/')
 STEP, SIZE, ENOUGH = 32, 24, 3
 
 
@@ -137,7 +137,8 @@ def public_name(licence=Path(__file__).resolve().parent.parent / 'LICENSE'):
 
 def private_details(paths):
     public = public_name()
-    private = {os.fsencode(str(Path.home()) + os.sep)}
+    home = Path.home()
+    private = set() if home.name.lower() in ('runner', 'runneradmin') else {os.fsencode(str(home) + os.sep)}
     folders = {Path(__file__).resolve().parent.parent}
     for path in paths:
         resolved = path.resolve()
