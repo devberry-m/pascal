@@ -1,0 +1,47 @@
+format_version = 1
+id = "pascal.scripts"
+version = "1.0.0"
+name = "Other English scripts"
+author = "Pascal"
+description = "Reads the English of other translations from files you have. Choose any of them, then pick the script in the game's settings. Nothing is copied or changed."
+license = "PolyForm-Noncommercial-1.0.0"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "pascal-jpn"
+rom_sha256 = "d0b5eac22d9e07c4a7ca10387200408bed0e635684cecc98ad008824e2952a6a"
+
+[[feature]]
+id = "scripts"
+name = "English scripts"
+description = "The official iOS version, Aeon Genesis's translation, and Orden's bug fix patch for it. Select the files you have, then pick the script in the game: Esc, Language, Language."
+group = "Localization"
+default_enabled = true
+
+[[resource]]
+feature = "scripts"
+id = "ios"
+label = "iOS version 1.0.0 (Atlus)"
+format = "file"
+file_patterns = "*.ipa,*"
+file_description = "iOS app"
+required = false
+
+[[resource]]
+feature = "scripts"
+id = "aeon-genesis"
+label = "Aeon Genesis patch 1.00"
+format = "file"
+file_patterns = "*.ips,*.zip,*"
+file_description = "IPS patch or the zip it came in"
+required = false
+
+[[resource]]
+feature = "scripts"
+id = "orden"
+label = "Orden's bug fix patch 1.0"
+format = "file"
+file_patterns = "*.ips,*.zip,*"
+file_description = "IPS patch"
+required = false

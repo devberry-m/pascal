@@ -1,0 +1,596 @@
+# Dialogue in ROM bank $09: address.length, then the English. See ../README.md.
+09D63D.C >A girl is tied up here.
+09D656.4 Psycho Diver:
+09D660.1C This girl is calling to {hero} for help.
+09D67E.2F Something has got in deep inside her mind. We have to get rid of it.
+09D6AF.24 To thank you for saving me, I'll take you into the girl's mind.
+09D6D5.B Now, into her mind! Let's go!
+09D6F7.28 We're back in the real world. If you want to go into her mind again, come here.
+09D721.34 If we don't beat the demon in her mind soon, it'll take over her body.
+09D76B.38 Psycho Diver:|The girl is saved... My job here is done. The rest is up to you. Heh heh heh.
+09D7A9.17 {heroine}:|...{hero}... You saved me, didn't you?
+09D7C2.2A I was reborn, and came to this world... I've forgotten everything else,
+09D7EE.2F but I never forgot you. My destiny... is to walk beside you.
+09D81F.F I'll go anywhere, with you.
+09D859.7 Messian priest:
+09D863.10 You've come all this way, but
+09D873.8 our Messian Church
+09D87E.9 is not finished yet.
+09D889.41 A false rumor has spread that a demon has possessed our Messiah, and donations have dried up.
+09D8CC.2D For God, and for the people who seek God's salvation, would you please donate 1000 Macca?
+09D8FB.8 ...I see.
+09D906.35 Thank you very much. The church is one step closer to completion. May God's blessing be upon you...
+09D93D.1B will be finished soon. It is all thanks to you. Thank you very much.
+09D95A.26 What a kind heart you have. God is surely watching.
+09D98A.1D Oh! With your donation, the Messian Church will be completed!
+09D9A9.32 God, too, must be pleased. When the moon has gone round twice, our Messian Church will be finished.
+09D9E4.15 You don't seem to have much money.
+09D9F9.E Then please help us another time.
+09DA1A.27 Oh, how could this happen...? A demon, possessing our Messiah...
+09DA43.2B It must be the work of the Gaians... Please, save our Messiah.
+09DA70.2C ...Oh... our Messiah is leaving us. And I'm left behind. What am I to do...?
+09DAB4.9 We're inside her mind.
+09DAC2.21 ...Something's drifting from the depths... a black, murky whirl...
+09DAE4.2C I can't! I can't go any deeper. I'm scared! Sorry, but you'll have to go without me.
+09DB14.28 I'll wait here. If you want to return to the real world, come back to me.
+09DB48.1D You made it back. Do you want to return to the real world?
+09DB69.25 I see. You're going deeper. Sorry I can't come along. Don't push yourselves too hard.
+09DB9A.E Then let's leave her mind.
+09DBBC.24 You did it. The girl is saved. That black whirl of hatred is gone.
+09DBF1.22 Sister:|...Listen to me. You are a chosen one.
+09DC15.32 You were born destined to become the Messiah, the savior who will deliver this ruined world.
+09DC49.2B To become the Messiah and lead the people to God... that is your destiny...
+09DC84.1F {demon}:|Who's that!? Who's spoiling my fun?
+09DCA5.33 Humans? This girl was just about to become mine. I won't let you interfere!
+09DCF3.15 Girl's consciousness:|I'm saved!
+09DD0A.12 ...Thank you. Come back soon.
+09DD2B.1C Messian:|The Cathedral, holy land of the Messian Church, will soon be complete.
+09DD49.30 When the Cathedral is complete, God will come, and a world of peace will begin... Long live the Messian Church!
+09DD7B.7 Where's the Cathedral?
+09DD8A.10 I can't tell that to a heathen.
+09DD9D.27 They're building it in Tokyo Bay. You can't reach the sea without going through Roppongi!
+09DDCB.25 Messian:|I'm glad the Cathedral will be complete, but it needs an enormous amount of energy.
+09DDF2.14 How on earth will they produce it...?
+09DE0D.36 Woman:|They say a jar in Roppongi can seal demons away. With that, demons wouldn't scare me.
+09DE4A.17 Man:|I want to go to the Cathedral...
+09DE64.1F There's a barrier around Roppongi, so I can't go any further.
+09DE85.13 What? The barrier around Roppongi is gone?
+09DE9F.6 Old man:
+09DEA8.24 I've heard there's someone in Shinjuku who can enter people's minds.
+09DED1.2A That person might be able to defeat the demon that possessed our Messiah...
+09DEFD.20 There are people with strange powers in this world...
+09DF24.1C Messian:|Rumor says there's a fearsome oni in the west.
+09DF41.17 I have God's blessing, so I'll be fine.
+099232.12 {chaos}:|{hero}... I told you not to come.
+099246.1B I didn't want to be the one to catch you...
+099263.23 It can't be helped. You're going to be judged. ...Now, come with me.
+09929F.43 Gaian:|Right to the north is the building they once called Sunshine. Long before that, it was known as Sugamo Prison.
+0992E4.11 Now that name has come back to life.
+0992FA.1E {chaos}:|This is where the great king of hell, Lord Yama, passes judgment.
+09931A.1F The trial of the Demon Summoner {hero}, which means you, is about to begin.
+09933B.17 Mind your manners in front of Lord Yama.
+099365.C >Yama's Hall of Judgment
+0993B0.3 {chaos}:
+0993B6.16 Not guilty. Good for you... I'm relieved, too.
+0993CE.1A So long. If we're both still alive, let's meet again.
+0993ED.1A Y-you beat Yama... What have you done?
+099409.49 ...So Yama wasn't such a big deal after all... This is going to get ugly. I'll get even stronger. Just you watch. So long!
+099471.18 The judgment of the Demon Summoner {hero} shall now begin.
+09948E.42 {hero}, by means of the Demon Summoning Program you have controlled demons at will and made them fight. You cannot claim ignorance of this.
+0994D2.40 Long have you used demons without the pact that has bound demon and man since ancient times.
+099528.3B This deed is truly hard to forgive. Yet I also acknowledge that you had no other choice.
+099565.21 If you will grant my request, I shall forgive all of it.
+099588.32 I want you to stop the completion of the Cathedral, symbol of a new rule. Will you grant my request?
+0995BE.3F What! You refuse? You do not understand my mercy? Then go to your cell and repent!
+099601.3F I see. Then devote your power to the side of Chaos, and fight on until the Cathedral is wiped from the earth. Understood?
+09964C.35 It is utterly unforgivable! I therefore sentence you to death. The execution will take place tomorrow at dawn.
+099681.A Take them away at once!
+09969D.40 However, your deeds have been devoted wholly to the side of Chaos. I therefore declare {hero} innocent. You are cleared of all blame.
+0996E0.32 You broke out of prison, and still you show yourselves before me? Insolence! I will cut you down here and now!
+09972E.23 You are in no state to be judged. First, I shall heal you.
+09976D.F Gaian:|Stay in there.
+099783.F You'll be dead by tomorrow.
+0997B5.1B {chaos}:|I told you, didn't I? Not to come here.
+0997D2.21 And don't even think about heading toward Ueno.
+099801.9 >You got out.
+099828.E We have to get away from here, quickly.
+09983D.10 Oh, what are we going to do...?
+099854.18 Hey, don't just wander around. You think of something, too.
+099870.8 Someone's coming.
+09988C.17 I am the guardian of Sugamo Prison.
+0998AB.1A I have no business with the innocent. Leave at once.
+0998C9.10 No one escapes from this prison!
+0998F6.9 >Leave the prison?
+099902.9 >Enter the prison?
+099942.1F Messian:|For God, I would give up my life at any time.
+09996B.34 Messian:|I killed demons for God. God is always so pleased with me.
+0999A9.1A Messian:|I have no regrets about dying for the Messian Church.
+0999C5.18 But before I die, I wanted to see the Cathedral just once...
+0999E7.34 Prisoner:|I killed many, many Gaians. Someday God will bless me for it.
+099A25.34 Prisoner:|It takes money to build a church. What's wrong with stealing a little?
+099A63.21 Prisoner:|What's wrong with killing demons, the enemies of man?
+099A86.E I am absolutely right!
+099AA3.19 Gaian:|The judgment of the great King Yama is fair.
+099ABE.17 Villains and Messians are all put to death.
+099AD7.1D With Lord Yama gone, who will judge the wicked?
+099AFB.2B Gaian:|Someone like you has no right to go near the Great Gaian Temple in Ueno.
+099B28.2D Why don't you become a Gaian? Just get baptized at the Great Gaian Temple in Ueno.
+099B5C.21 Man:|They say there's a kishin in the north, fearsome but reliable.
+099B84.36 Old man:|Rumor says there's a special cell on the top floor of Sugamo Prison, but nobody's ever been there.
+099BBC.2C Rumor says a master of demon fusion is locked up in it, but nobody's ever seen them.
+099BEF.2C Child:|They put lots of bad people in Sugamo Prison, and then they're executed.
+099C1D.F They say it's always been like that.
+099C2E.28 Someone said it used to have an aquarium and a planetarium. What are those?
+099C6C.B We meet again, {hero}.
+099C7B.43 Yama, the master of this place, puts people on trial. The trials themselves are fair, but their standards always lean toward Chaos.
+099CC1.A Are you all right?
+099D24.15 If you defeat Nio, you should be able to get out.
+099D50.9 High priest of Gaia:
+099D62.1B This is the head temple of our Gaian Church, the Great Gaian Temple.
+099D7F.35 So you are {hero}. Word of you has reached even my ears. I hear you've been wreaking havoc all over.
+099DB9.29 Your old friend {chaos} now works for us as the Chaos Hero.
+099DE4.F {hero}, you have done well to come this far...
+099DFC.33 ...I would like to say so, but you do not seem worthy to set foot here. Leave at once.
+099E31.1F You are worthy of becoming one of our Gaian order.
+099E52.1D Receive baptism at once, and join our Gaian order.
+099E71.11 >Receive the Gaian baptism?
+099E86.2A What! You refuse...? That is a great pity. Come back whenever you like.
+099EB4.25 Very well. We shall hold the baptism at once. Hurry, prepare for the rite!
+099EFB.1E >The Gaian rite of baptism was performed...
+099F3E.8 High priest of Gaia:
+099F48.26 Oh, our brother {hero}! How good of you to come to the Great Temple.
+099F7E.33 Keep working for the Gaian Church and all who seek salvation in it. We are counting on you.
+099FB3.27 Hmph! Cursed pawn of God! This is no place for you!
+099FE0.1F Today I shall give you equipment worthy of our brother.
+09A001.25 I have opened the sealed door. It lies at the back. Take it with you.
+09A07D.27 Man:|I came to be baptized as a Gaian, but they told me I'm not worthy.
+09A0AB.1D Man:|I hear the Messians are about to finish the Cathedral.
+09A0CA.1E But they say the Gaians are plotting to take the Cathedral over.
+09A0EF.14 Gaian:|I'm off to take over the Cathedral.
+09A105.1C I won't let those Messians do as they please any longer!
+09A128.2F Gaian:|This is the head temple of the Gaian Church. If your alignment isn't Chaos, you'll take damage with every step.
+09A15E.18 Gaian:|I smashed the TV in the street.
+09A178.28 An angel came to Tokyo Tower, and wouldn't shut up about God this and God that. It pissed me off.
+09A1A7.A Gaian:|The Cathedral...
+09A1B3.20 Whether we finish it or take it over, where's the energy going to come from?
+09A1DA.14 Woman:|Hey, have you heard of Destiny Land?
+09A1F1.1B You haven't? Then I'll tell you. Give me 100 Macca.
+09A210.F Cheapskate. Don't be so stingy.
+09A223.9 Tch, you're broke.
+09A230.5 Oh, really?
+09A242.2B There's an island south of here. They say humans who've been there gain good luck.
+09A26F.1D Enough luck to change your own destiny, they say.
+09A28E.42 But lately a demon has settled down in front of the bridge to the island. It seems to have lost its mind.
+09A2D7.31 Man:|I want to go to Destiny Land. But there's a huge dog monster at the entrance. There really is.
+09A318.24 Deep in the tunnels under Ueno lives the monster Ladon.
+09A33E.10 I'm amazed the Gaians don't mind.
+09A350.16 What!? You beat Ladon down there!?
+09A368.17 That's amazing... No, I can't believe it.
+09A389.1B Mysterious man:|You must be {hero}. I am Louis Cyphre...
+09A3A6.C Please, call me Louis.
+09A3B7.2D I've brought someone who very much wanted to see you today. Someone you know well.
+09A3E5.9 Now, come here...
+09A3FC.1F Yuriko:|{hero}... I wanted to see you once more.
+09A41D.4D I was the one who was meant to be your partner. But you chose that woman, {heroine}... No, you were made to choose her.
+09A46C.47 I tried to tear you away from that woman... but I couldn't... If you won't be mine, I'd rather you didn't exist!
+09A4CF.26 Lilith:|I'll take your life with my own hands!
+09A4FB.1E Lilith:|Oh, it's no use... I can't fight you after all.
+09A538.E Yuriko:|Goodbye, {hero}...
+09A556.28 Louis Cyphre:|My, my. I never thought it would come to this. Please don't think ill of me.
+09A586.2A You are in a terrible state. You'd better get treated soon. Then come back here.
+09A5B7.2C Child:|A weird man called Louis something said to say hi to you.
+09A5EA.4 Demon Summoner:
+09A5F1.1B WHO YOU!? WHO GETS IN MY WAY, I KILL!
+09A65D.1D ...P-PLEASE, SPARE LIFE. I GIVE THIS. SPARE ME.
+09A67E.F >The Demon Summoner held out {item}.
+09A692.1 >
+09A6AD.E {item} IS THERE. TAKE IT.
+09A6C1.11 LOOKING FOR {item} AGAIN? I NOT GIVE MORE.
+09A6E7.3 >Go outside?
+09A723.26 Girl:|I'm Alice! Hey, hey, where did you all come from?
+09A751.15 {chaos}:|What're you staring at, brat!
+09A768.1A Alice:|Eek! The funny boy got mad!
+09A786.2B Oh! The funny boy looks like he's in pain. You'd better treat him quick!
+09A7BA.1A Hey, hey, {hero}, do you like this town?
+09A7D5.33 I want friends. {hero}, be my friend! Okay? Please!!
+09A80A.1E Uncle Red and Uncle Black made this town for me!
+09A82A.23 Oh, I know! Come and meet Uncle Red! I'll ask him for you!
+09A853.28 Alice:|Come and meet Uncle Red! Only Alice's friends can meet him!
+09A87F.F >The girl is gone...
+09A89F.5 Secretary:
+09A8B2.16 The Red Count is out at the moment.
+09A8CA.10 Please, miss, you mustn't.
+09A8E7.20 Alice:|Oh, you're here! I'm just asking the secretary!
+09A914.2B Secretary:|I'm sorry, miss, but I have been told to let no one through.
+09A941.24 Alice:|Why won't you do what I say! No, no, no, no, no, no!
+09A967.1F Secretary:|Oh, dear... Please wait a moment, then.
+09A993.1D The Red Count will see you. Please, go on in.
+09A9BD.1D Alice:|Yay! I'll go on ahead!
+09A9E2.C Please, go through.
+09A9FA.7 Leaving already?
+09AA17.F >{party} left the Red Count's room.
+09AA29.10 >{party} entered the Red Count's room.
+09AA43.22 Black Baron:|Do you people understand what you have done?
+09AA67.1B You trampled on the small dream of a little girl.
+09AA84.43 Belial and I only wanted to see that child smile. That is why we gave her eternal life...
+09AACA.27 {law}:|And for that you killed all those people and imprisoned their souls!
+09AAF8.2A Black Baron:|As long as they stay here, they can live in peace forever.
+09AB23.7 Forever...
+09AB2E.1F Let me give it to you, too! Days of eternal peace!
+09AB50.E {law}:|Look out! Get back!
+09AB76.2D Black Baron:|Tch, only one? Very well. I have taken {law}'s soul.
+09ABB9.13 Man:|Whoa, I can't let you go any further.
+09ABCE.31 The Red Count's treasure is ours. My friends are looking for it right now. Get out of here.
+09AC16.1A Red Count:|So you are the ones Alice wanted me to meet.
+09AC32.42 I built this town so that child would want for nothing, and I put up a barrier so no demon would attack her.
+09AC76.18 Her happiness is all I wish for.
+09AC90.18 I am a busy man. Now, if you'll excuse me.
+09ACB5.2F Alice:|Uncle's busy, you know. He made this whole town, so he's really important!
+09ACE7.16 Hey, hey, will you do something for me?
+09ACFD.18 I want {item}! Pretty please, buy me {item}!
+09AD19.16 If you don't, I'll tell on you to Uncle Red!
+09AD34.15 Oh, you've got it! Gimme, gimme!
+09AD4F.C Yay! I'm so happy!
+09AD5B.B Hurry up and buy it!
+09AD6A.5 Alice:
+09AD76.14 Alice:|Hey, hey, did you buy it for me?
+09AD8E.C Yay! Thank you!
+09AD9E.13 Hey, hey, there's one more thing I want!
+09ADB3.D You know what? ...Will you die for me?
+09ADC4.18 You won't do what I say!
+09ADE4.2D Waaah! You're mean! You're so mean! Uncle Red, listen! They're being mean to me!
+09AE14.F Red Count:|What's the matter, Alice?
+09AE25.4C Alice:|I asked them to die for me, and they won't! I want to be with them forever, that's why I asked!
+09AE7E.2A Red Count:|There, there. Then Uncle Red will make Alice's wish come true.
+09AEC6.14 {law}:|{demon} isn't taking any damage!
+09AEE2.1A {heroine}:|Magic doesn't seem to work, either. What can we do!
+09AEFF.D >{party} ran away...
+09AF14.14 {demon}:|Y-you! You have {item}!?
+09AF39.F >{demon} was sealed in the jar.
+09AF4F.1E Alice:|Nooo! Uncle Red! Waaah, waaah...
+09AF72.D >The girl vanished.
+09AFA1.13 Yuriko:|Heh heh heh... Not bad at all.
+09AFB7.16 Making a little girl cry isn't very nice, though.
+09AFCF.1D By the way, give me the jar you sealed Belial in.
+09AFEE.1C It's dangerous for you to keep. Be good and hand it over.
+09B00E.B >Hand over {item}?
+09B01D.10 Yuriko:|You just won't listen, will you?
+09B02F.15 >Yuriko cast Shibaboo.
+09B04B.22 Yuriko:|Good. Just hand it over like that. I'll be taking it, then.
+09B07A.A Heh heh.
+09B085.13 >Yuriko left with {item}.
+09B09C.26 I can't bear to see you in such a state, though. There, that should do it.
+09B0C6.22 Yay! I'm so happy! You'll stay with me forever!
+09B0EA.1F Hurry! Hurry up and die! Come on, die! Hurry!
+09B10B.D Hey, won't you die for me?
+09B12D.4 Black Baron:
+09B134.12 Well? How do you like it here in Roppongi?
+09B148.1E The people all live happily, just as they once did.
+09B168.3E The Red Count and I first rebuilt this town for Alice, but the others are happy with it, too.
+09B1A8.15 Have you come to save your friend?
+09B1BE.1D How kind of you to come to us and save us the trouble.
+09B1DD.25 More fresh, lively souls for us! Fwo ho ho ho ho...
+09B222.51 {demon}:|...For Alice... we conjured up a phantom town... made the dead move as its people... For that we needed so much life energy...
+09B275.1D What is wrong... with giving everything for the one you love...?
+09B2A7.2D {law}:|Thank you, {hero}. You have set my soul free. Thank you...
+09B2D6.12 Now I can go on to the next world...
+09B2F7.23 My one regret is that I couldn't save {heroine}, who became a {demon}.
+09B31C.30 It's almost time to part. Goodbye...
+09B34D.39 Messenger of God:|This one, {law}, has a truly devoted soul. He is worthy of being sent to God.
+09B388.20 I shall guide the soul of {law} to heaven.
+09B3CE.E >A girl is locked up here.
+09B3E4.F {law}:|That's {heroine}! I'm sure of it!
+09B3F4.B Sh-she's alive...
+09B401.1D ...Why does she look exactly the same as she did back then...?
+09B420.14 {heroine}:|{law}... Is that you, {law}? You're alive, {law}.
+09B436.5 {law}:|{heroine}!
+09B443.5 Don't come closer!
+09B449.4F I look the same, but... This town of the dead lives by the magic of the Red Count and Black Baron. They made me a {demon}, too.
+09B49A.4A But I alone never forgot the time when I was human... That's why they locked me up here. As a {demon}, I can't even die...
+09B4E8.2C {item}... If only I had {item}, I could be saved. Please, end my suffering...
+09B51E.E >Use {item} on {heroine}?
+09B535.15 {heroine}:|Ah... aah... my b-body... aaah...
+09B595.27 Thank you. Now I can finally die. I feel so at peace...
+09B5BE.7 Thank you...
+09B5D2.10 {law}:|{heroine}... And we'd only just met again...
+09B5F1.20 Man:|This town's so peaceful. Not even demons attack us.
+09B620.2D What the hell? They told me Roppongi was great. It's nothing but zombies wandering around.
+09B64F.1E Damn it. They all had to come trailing in after me.
+09B683.29 Woman:|Two men rule Roppongi. They call themselves the Red Count and the Black Baron.
+09B6AE.20 They're just a couple of dirty old men who like little girls. Who are they trying to impress?
+09B6D7.1E Woman:|So it was Belial and Nebiros who ruled Roppongi.
+09B70B.2A Man:|An old guy in red and an old guy in black put up a barrier around Roppongi.
+09B737.10 It keeps the demons out.
+09B750.2D Man:|So the lesser demons stayed away because big demons were in charge here.
+09B793.32 Man:|Someone told me the Red Count and the Black Baron keep a precious jar somewhere in this town.
+09B7CE.1C Messian:|The town of Roppongi has been saved from the demons.
+09B7EC.1A We'll start building a Messian church here right away.
+09B81C.2E Woman:|There's a girl locked up in the back. Her name... was it {heroine}?
+09B84C.24 A demon possessed her, and she gets violent. That's why she's locked up.
+09B872.F I feel sorry for her, but there's no other way.
+09B88A.26 Gaian:|It's so nice and spacious here. Just the place for a Gaian temple.
+09B8BD.1C Man:|Every day is such fun! This place is heaven!
+09B8E8.15 {law}:|{hero}, it's been a while. Are you well?
+09B90D.24 Man:|There's a room in the back where you hear voices, but there's nobody there.
+09B933.2A It must be the ghosts of the people Nebiros and Belial killed. Brr, scary.
+09B973.21 Woman:|Running away here from Shinjuku was the best thing I ever did.
+09B99D.21 Woman:|My sister should have fled here from Shinjuku...
+09B9D6.8 Doorman:|Welcome.
+09B9E9.13 Man:|The zombies are all gone now.
+09BA14.8 Doorman:|Thank you very much.
+09BA27.B Man:|Come again.
+09BA40.26 Man:|Listen. The Black Baron tore my soul out of my body.
+09BA68.34 He gathers souls here and turns them into energy. It'll be my turn soon! Help me!
+09BA9E.B >You heard a voice.
+09BAAB.23 Man's voice:|Now I can finally rest in peace. I owe you one...
+09BADC.22 Man:|The Black Baron and the Red Count were gathering energy for some purpose.
+09BB00.36 But they grew strangely fond of a certain girl. Now they use all the energy they gather for her.
+09BB45.2D Man's voice:|You saved me. Thank you. Now I can sleep in peace...
+09BB80.15 {law}:|My body must be somewhere in town.
+09BB97.1E It has no mind of its own. The Black Baron is controlling it.
+09BBB7.20 Unless the Black Baron is defeated, I'll be trapped here...
+09BBD9.13 >{law}'s soul was set free...
+09BBF9.D >The door is sealed by powerful magic.
+09BC24.E >Leave the room?
+09BC68.1E It has been a while. Have you been well? We last met in Inokashira Park.
+09BC88.2E Thirty years passed while you were in Kongou Shinkai... Have you grown used to the ruined world?
+09BCB7.13 I have heard of your deeds.
+09BCD2.2A Hmm, you have the face of a fighter now. Do not lose the spirit you have today.
+09BD00.2F Do you believe that what you do is justice? Do you know what justice is?
+09BD33.34 Are you not simply following your feelings and desires? Are you not merely killing, again and again?
+09BD69.23 When you lose sight of the path you should take, come and see this old man.
+09BD93.48 Michael of Law would complete the Cathedral on Tokyo Bay. Asura of Chaos would seize it. Neither will bring happiness to you humans.
+09BDDD.34 In the hands of either, it will be a tool to rule mankind. You alone can stop that.
+09BE13.1C This way leads to the Cathedral. Go through here.
+09BE43.7 Take care.
+09BE52.9 Are you going to the Cathedral?
+09BE5F.E I see. You are in no hurry.
+09BE79.A Are you going to Ginza?
+09BE87.1A So you listened to the words of the angel Haniel.
+09BEA4.16 So you listened to the words of Echidna.
+09BEBE.1A If that is your will, I shall say nothing.
+09BEDA.1A Beyond here lies only the bottom of the sea. Turn back.
+09BF00.21 Rag:|You made it! This is GINZA Jouailleur Rag.
+09BF29.11 Huh? You don't have any jewels! That's no good.
+09BF3C.E You can't come here without any jewels.
+09BF4E.9 What do you want?
+09BF64.8 Oh, okay. Which jewel will you trade?
+09BF71.11 Then I'll trade it for {item}. Okay?
+09BF98.14 You're carrying too much. Come back with less.
+09BFB4.F Then pick three kinds.
+09BFCB.D I'll trade them for {demon}. Okay?
+09BFEA.6 >{demon} joined the party.
+09BFF4.14 Then you can't trade for an element.
+09C00C.12 Too bad! You already have one of those.
+09C022.11 Too bad! You have no room for more demons.
+09C037.1E If you want an element, bring me three kinds of jewels.
+09C059.2B Let's see... -Trade for items- means I swap one jewel for one item.
+09C086.E The items you can get are...
+09C097.39 {item} - {item}|{item} - {item}|{item} - {item}|{item} - {item}|{item} - {item}|{item} - {item}
+09C0D4.44 {item} - {item}|{item} - {item}|{item} - {item}|{item} - {item}|{item} - {item}|{item} - {item}|And that's all of them.
+09C11A.26 -Trade for elements- means I swap three jewels for one element.
+09C144.3F {item}, {item}, {item} - {demon}|{item}, {item}, {item} - {demon}|{item}, {item}, {item} - {demon}
+09C1CA.29 {item}, {item}, {item} - {demon}|{item}, {item}, {item} - {demon}
+09C1F4.10 And those are all the combinations.
+09C208.18 Bring me jewels, and you're always welcome.
+09C242.40 You really are something. The demons haven't taken over your mind yet? Well, I knew you had it in you.
+09C284.1F By the way, wouldn't you like to recruit even more demons?
+09C2A5.2A If I put {item} in your handheld computer, you could have more allies.
+09C2D8.D Are you keeping well?
+09C2E8.B Have you found {item}?
+09C2FA.14 Could there be one left in this ruined world?
+09C310.19 You can have up to ten allies now. That should be enough.
+09C32F.32 Oh, that is {item}, no doubt about it! To think there was still one left... I'll put it in your computer right away.
+09C363.B ...............|Done. Now you can stock two more allies. You can get more out of my Demon Summoning Program now.
+09C377.F You have another one?
+09C389.E You've found another {item}?
+09C397.F There are quite a few left, it seems.
+09C3A8.C ...............|Done. Now you can stock two more allies. You should get even more out of my Demon Summoning Program now.
+09C3C4.3B Messian:|...When the Cathedral is complete, God will appear there and save all who suffer.
+09C401.2A Please visit the Great Messian Church in Shinagawa, south of here.
+09C432.3E Gaian:|The Messians talk as if God will save all of mankind. Don't be fooled by such lies!
+09C477.1C Man:|The Messians and the Gaians both say they'll save the people.
+09C495.21 But you know, it just looks like a fight for power to me.
+09C4BD.2C Child:|There was a really big building floating on the sea! I saw it, honest!
+09C4EB.20 It was way bigger than the island at the mouth of the Sumida River. It's true!
+09C512.26 Man:|They say {item}, somewhere in Shinagawa, holds a secret.
+09C53F.1C Woman:|I hear the head temple of the Gaian Church is in Ueno.
+09C55D.34 Ueno should be just to the north, but the great destruction wrecked Tokyo. How do you get there?
+09C593.27 I did hear you can make it if you go the long way round, by Ikebukuro.
+09C5C1.2F Man:|Big news! An island has appeared at the mouth of the Sumida River!
+09C5F7.20 Man:|Did you hear about the island that appeared at the mouth of the Sumida River?
+09C619.18 Rumor says it actually moved there from somewhere else.
+09C638.2C Old man:|The building that was police headquarters used to have a working security system...
+09C666.A I suppose it's broken by now.
+09C677.22 Man:|Rumor says that oni live in the four corners of Tokyo.
+09C69B.13 They say a Demon Summoner in Shinagawa has seen them.
+09C6BC.2D What, you want to come through here? Going to Shinagawa? Then hand over 10000 Macca.
+09C6ED.D You think you're going through for free?
+09C705.19 Then you're going to get hurt. {demon}, get them!
+09C740.11 Demon Summoner:|Next is {demon}! Can you handle it?
+09C773.F Demon Summoner:|You'll never beat {demon}!
+09C7A1.43 Demon Summoner:|You even beat {demon}... Y-you're strong, you are... Let me call you boss. Come on, be my boss!
+09C7E6.15 B-boss, would you like to go through?
+09C800.11 Please, please, go right through.
+09C829.F Fool! I'll be keeping your money.
+09C83C.A I can't let paupers through.
+09C848.D Well, well, if it isn't my boss {hero}!
+09C8A3.B {hero}, it's been a long time.
+09C8AF.2E I was resurrected by the power of God. And I was told of the ideal of the Thousand-Year Kingdom.
+09C8DF.27 The Thousand-Year Kingdom, which will bring eternal peace to the earth... I have made up my mind.
+09C907.1D I will fight as the savior to make the Thousand-Year Kingdom real.
+09C931.34 ...But there are far too many demons. Even with God's blessing, it's more than I can handle alone.
+09C967.7 So, {hero},
+09C96F.E I have a favor to ask of you.
+09C980.1F Will you defeat Echidna, the snake that has settled in the east of Tokyo,
+09C9A4.7 for me?
+09C9B0.22 It seems Echidna plans to use her huge body to destroy the Cathedral.
+09C9D4.51 Can we let demons run rampant and claim even more lives? Please, fight in the name of God until we win peace. I beg you.
+09CA27.4 please?
+09CA33.32 Please defeat Echidna soon. If the Cathedral is destroyed, there will be no undoing it.
+09CA6E.23 ...You defeated Echidna. Lord {demon}, {hero} has done it!
+09CA98.34 {demon}:|Well done, {hero}. Will you go on giving your strength for God, and for the Thousand-Year Kingdom?
+09CAD7.31 You refuse to fight for God? Do you think such a thing will be allowed!
+09CB0E.17 Then go to the Cathedral. I shall lay a bridge for you.
+09CB38.26 {law}:|I'm glad. Lord Haniel is pleased, too. Well then, let's meet again.
+09CB6A.37 I see. You'll do it? Thank you so much. So you haven't sold your soul to the demons yet.
+09CBA7.22 It seems you did what Echidna told you to.
+09CBCC.20 {hero}, have you leaned that far toward Chaos?
+09CBEF.17 Voice:|{law}... It seems persuasion is useless.
+09CC08.E {law}:|Th... that voice is...
+09CC2B.2D {demon}:|{hero}, once the friend of {law}! I, {class} {demon}, shall send you to hell myself!
+09CC70.21 {law}:|H-how could you...? You defeated Lord Haniel...
+09CC93.2C You are using your power the wrong way. If you go on like this, you'll be destroyed someday...
+09CCC5.B >Great Messian Church
+09CCD8.9 Head of the Messian Church:
+09CCE7.1A Welcome to the Great Messian Church.
+09CD06.28 Your friend {law} is loved by many believers as the Law Hero.
+09CD32.29 {hero}, I had hoped you would also be baptized and join our Messian order,
+09CD60.A but...
+09CD6C.1F I'm sorry to say that you do not seem to be worthy of it.
+09CD8D.5 and I still do.
+09CD94.57 {hero}... you are more than worthy of it. To complete the Cathedral and save the people, won't you please lend your strength to our Messian Church?
+09CDED.11 >Receive the Messian baptism?
+09CE02.30 I see. You refuse, then. Even though so many people are seeking salvation...
+09CE34.15 If you change your mind, please come again.
+09CE4D.36 Thank you. God, too, will surely be pleased. Let us begin the rite of baptism at once.
+09CEA5.1E >The Messian rite of baptism was performed...
+09CEF1.1C {hero}, our warrior of God! It is good to see you.
+09CF1D.2F Please continue to use your strength for God, and for those who believe in God.
+09CF52.28 God sends you equipment worthy of you. Please accept it.
+09CF7C.36 The four sealed doors here in Shinagawa will open for you. It is in the boxes at the back.
+09CFBE.3A Messian priest:|Offer up your body and soul to God. God now needs the strength of those who believe.
+09D001.3D Messian priest:|To complete the Cathedral, offer up your strength to God. Now is the time to work for God.
+09D047.5C Messian priest:|When the Cathedral is complete, God will descend there, and the Thousand-Year Kingdom will begin. And those who gave their strength to God will surely be saved.
+09D0AC.27 Messian priest:|To the Cathedral! Let us shed the sweat of noble labor!
+09D0E2.23 >There is a statue of the Messiah. It clearly has the form of {law}.
+09D10A.19 {heroine}:|Hey, {hero}, doesn't this statue look just like {law}?
+09D127.13 >There is a statue of the Messiah in the form of {law}.
+09D149.1B Here in Shinagawa is a statue of our Messiah, {law}.
+09D166.2F {law} gave his own life to save his friends, and was called to God.
+09D197.1D And soon {law} will rise again as the Messiah.
+09D1B6.1A At last {law} has risen as the Messiah!
+09D1D2.20 This brings us one step closer to the kingdom of God.
+09D1F9.29 Messian:|Once the Cathedral is complete, we need not fear the demons or the Gaians.
+09D229.22 Messian:|With {item}, any demon can be brought back to its senses.
+09D24D.3A But the Gaians took it from us and carried it off to Ueno. They said they'd feed it to the monster that lives underground.
+09D28E.2E Messian:|For those who are not of Law, the way to the Great Messian Church is a path of suffering.
+09D2C0.12 {item} would make it easier...
+09D2D9.23 Woman:|My husband went to the Cathedral, and he hasn't come back.
+09D303.2F Old man:|Many fled to a shelter under the ground southeast of here in the great destruction.
+09D334.1F But it took a direct hit from a missile. They say everyone in it died.
+09D35A.23 Messian:|I hear a fearsome oni lives to the south of here.
+09D37F.25 They say it has eaten many people already. Oh, God, please protect me.
+09D3AE.2D Demon Summoner:|You're a Demon Summoner, too, I see. You think your allies are the strongest, don't you?
+09D3DD.2A Well, you're mistaken. Because my allies are the strongest.
+09D40E.E Now, {demon}, come on out!
+09D439.20 Demon Summoner:|You're quite good. I'm glad to have a challenge.
+09D460.D Then it's your turn, {demon}.
+09D48A.1F Demon Summoner:|I was careless. Now I'm going to get serious.
+09D4CC.21 Demon Summoner:|My poor demons... Y-you'll pay for this...
+09D507.18 But your bag is full. You had to leave it.
+09E086.29 American Ambassador:|WELCOME! NICE TO MEET YOU, EVERYONE.
+09E0B1.2F I AM AMBASSADOR THORMAN. I HEARD ABOUT YOU. BIG WELCOME!
+09E0E3.33 WE SENT AMERICAN ARMY TO SAVE YOU FROM DEMONS. BUT... STILL NOT STRONG ENOUGH.
+09E118.39 GOTOU... HE WANTS TO CALL DARK LORD LUCIFER TO TOKYO. WE MUST DEFEAT HIM BEFORE THAT.
+09E153.35 WE CANNOT BEAT DEMONS. YOU CAN. PLEASE, DEFEAT GOTOU.
+09E18C.2E IF YOU HELP US, PEACE WILL RETURN TO TOKYO. IT WILL BE LIVELY LIKE BEFORE.
+09E1C3.A Ambassador Thorman:
+09E1D6.26 YOU DID NOT DECIDE YET? YOU HEAR MY STORY ONE MORE TIME?
+09E203.27 COOL YOUR HEAD AND THINK. I BELIEVE YOU WILL HELP US.
+09E22D.1C YOU DID NOT DEFEAT GOTOU YET. PLEASE HURRY.
+09E24D.1E DID YOU DECIDE? WILL YOU DO WHAT I ASK?
+09E26E.24 ...I SEE. THEN IS IT OKAY TO LEAVE GOTOU LIKE THIS?
+09E296.1C YOU DEFEATED GOTOU ALREADY!? WELL, WELL...
+09E2C4.A ...Well done.
+09E2D0.22 You have done great work. I, {class} {demon}, praise you on behalf of God.
+09E2F4.17 Will you continue to work for God?
+09E311.11 That is a worthy resolve.
+09E324.32 Gotou's scheme has been stopped. But countless demons have already entered Tokyo.
+09E358.24 To bury that horde of demons, I, {demon}, shall bring down my hammer.
+09E37E.14 Soon an I.C.B.M. will strike Tokyo.
+09E394.26 Tokyo, this unclean city of vanity, will vanish from the earth together with its demons.
+09E3BC.1C Then we can go on preparing to build the Thousand-Year Kingdom.
+09E3D9.9 Farewell...
+09E3E9.14 ...I SEE. YOU WILL NOT LISTEN TO...
+09E402.1A You will not listen... to me!
+09E41E.1A Then I, {class} {demon}, shall take your lives!
+09E443.42 {demon}:|...To think that I would lose to you... But my hammer has already been brought down. Soon an I.C.B.M. will strike Tokyo.
+09E487.25 Tokyo will vanish, and its demons with it... Glory to God's Thousand-Year Kingdom...
+09E4C3.2F OH! THANK YOU VERY MUCH! ...DEFEAT GOTOU, OKAY? GOOD LUCK!
+09E515.14 American soldier:|HEY! YOU CANNOT PASS HERE.
+09E530.6 American soldier:
+09E53F.D STOP! STOP RIGHT THERE!
+09E54E.10 FROM HERE, NO ENTRY.
+09E565.F ...OH, YOU HAVE {item}.
+09E574.A PLEASE, GO THROUGH.
+09E58A.D THANK YOU. BE CAREFUL.
+09E5A3.B WHY ARE YOU IN HURRY?
+09E5D1.17 {chaos}:|Look, {hero}, {law}! That building's still standing!
+09E5EA.1D >A Messian is on the big screen.
+09E609.17 Messian:|...Everyone, believe in God.
+09E622.39 The Thousand-Year Kingdom, paradise on earth, awaits you all. Those who never forgot their love for God may enter it.
+09E666.1A {chaos}:|What a load of rubbish! It's a waste of time. Let's go.
+09E685.23 {law}:|We might learn something. Let's stay and listen.
+09E6AA.47 Messian:|...To live believing in God is our duty. Thirty years ago, the world met with great destruction.
+09E6F9.18 {law}:|Did you hear that!? Thirty years since then...
+09E713.24 {chaos}:|Yeah, I heard! Is this really the world thirty years later?
+09E73E.84 The great destruction thirty years ago was God's trial. You endured it, kept your faith and lived as best you could. Thanks to your strength, the world is recovering. To believe in God is...
+09E7C5.E >The sermon goes on.
+09E7F2.A >There is a TV here.
+09E81D.21 Ozawa, the ruler of Shinjuku, has been defeated by unknown hands.
+09E840.51 Ozawa's rule over Shinjuku has come to an end at last. This, too, must be God's retribution. Our God in heaven is always watching.
+09E893.24 The Messian church in Shibuya, long under construction, has been completed.
+09E8B9.3D We are told it is thanks to a large donation from a certain kind person, who left without giving a name.
+09E8F8.11 May God's blessing be upon that nameless, kind person...
+09E90B.50 The great king of hell, {class} {demon}, who judged people as he pleased in Ikebukuro's Sugamo Prison, has fallen at last.
+09E95D.30 It was the hero {hero} who accomplished this great deed. God, too, must be very pleased.
+09E98F.A May God's blessing be upon the hero {hero}...
+09E99B.20 At last God has sent us the Messiah. His name is {law}.
+09E9BD.21 He saw us suffering, and reached out his hand to save us.
+09E9E0.1E Echidna, who had settled in the west of Tokyo, has been slain.
+09EA01.2A We have sad news. The angel Haniel has been struck down in Shinagawa.
+09EA2D.31 The one who slew Lord Haniel is the Demon Summoner {hero}. What a terrible thing to do.
+09EA60.1A May heaven's punishment fall upon the fiendish Demon Summoner {hero}!
+09EA7C.32 The hero {hero} has been baptized at the Great Messian Church in Shinagawa and is now a Messian believer.
+09EAB0.23 The hero {hero} is now a warrior of Law in name and in deed.
+09EAD6.29 The fiendish Demon Summoner {hero} is said to have received the Gaian baptism in Ueno.
+09EB01.1B {hero} has finally sold his soul to the demons.
+09EB54.3E Messian:|Welcome to our Messian broadcasting station. We work to bring the teachings of God to the people.
+09EBAD.B You're... {hero}?
+09EBB9.25 I know your name very well. We often broadcast news about you.
+09EBE0.2A In this ruined world, people shake with fear and survive in despair.
+09EC0C.43 So we save them through God's teachings. If we broadcast from here, we can bring those teachings to many people.
+09EC5D.33 You're no ordinary Demon Summoner, are you? You seem to be on the side of Law, like us Messians.
+09EC93.46 By the way, what are you trying to do, fighting on and on with your demons? Making demons fight demons is cowardly!
+09ECE2.18 You're badly hurt. We have to treat you, quickly.
+09ECFD.1B When you saw Tokyo in ruins, what did you feel?
+09ED1A.1F Don't you think that now, more than ever, we need God's saving hand?
+09ED3D.13 I see... So that is your answer.
+09ED52.30 We've made good use of you for our news until now, but this is as far as it goes...
+09ED9B.21 {demon}:|I will not allow you to defy the will of God any longer!
+09EDCD.31 Then please keep doing your best, for God, and for those who seek God's salvation.
+09EE1A.22 Master of the mansion:|Welcome to the Cathedral of Shadows, where demons gather.
+09EE51.26 {chaos}:|...I want more power! I don't care if it's the power of demons!
+09EE79.38 To beat Ozawa... no... to fight and survive in this world, I'm going to fuse with a demon!
+09EEB6.1F I've got power at last! No one can beat me now!!
+09EEE1.8 What do you want?
+09EEF7.12 Come back when you have more allies.
+09EF2E.13 You have no allies to fuse, it seems.
+09EF4F.E The ally you will get is...
+09EF69.9 Is this what you want?
+09EF7D.B Then I shall fuse them.
+09EF8D.8 I am {class} {demon}.
+09EFB9.22 I am sorry, but at your present level you could not handle it...
+09EFDF.24 It seems your alignments differ. You will not be able to summon it. Is that all right?
+09F008.F It seems you already have the same ally.
+09F01C.D An Angel Ring has been made.
+09F039.6 Are you sure?
+09F04B.13 {demon} is ready. Now, take it with you.
+09F06E.14 You have too many items to carry it.
+09F093.9 Antique dealer:
+09F0A9.8 Need something?
+09F0BC.9 Are you buying something?
+09F0D2.14 I won't sell to someone who can't tell what a thing is worth.
+09F0EA.C I don't buy junk.
+09F0FD.15 I see. This is what you're really after.

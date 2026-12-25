@@ -1,0 +1,38 @@
+# ROMs, saves and anything derived from them. Never commit these.
+roms/
+extracted/
+local_hints/
+hd/
+hints/
+*.sfc
+*.SFC
+*.smc
+*.SMC
+*.srm
+*.spc
+*.sav
+*.zip
+/src/gen/
+/src/gen.cfg/
+gen/
+/recomp/funcs.h
+
+# Build trees and packages
+/build/
+/build-*/
+/dist/
+
+# Written by the launcher or runtime; may name paths on this machine
+/rom.cfg
+/rom_probe.json
+/config.ini
+/input.ini
+/keybinds.ini
+/state.toml
+/saves/
+/captures/
+/recomp/profiles/
+
+__pycache__/
+*.pyc
+.DS_Store

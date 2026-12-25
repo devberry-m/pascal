@@ -1,0 +1,187 @@
+"""Tests for the ROM and disassembly tools. All input is synthetic."""
+import io
+import sys
+import tempfile
+import unittest
+import unittest.mock
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import find_routines  # noqa: E402
+import fix_stack_guard  # noqa: E402
+import parse_dasm_hints as hints  # noqa: E402
+import verify_rom  # noqa: E402
+
+
+class VerifyRom(unittest.TestCase):
+    def test_strips_only_a_copier_header(self):
+        body = bytes(range(256)) * 128
+        self.assertEqual(verify_rom.strip_copier_header(b"\0" * 512 + body), (body, True))
+        self.assertEqual(verify_rom.strip_copier_header(body), (body, False))
+
+    def test_checksum_mirrors_the_tail(self):
+        image = b"\1" * 0x100000 + b"\2" * 0x80000
+        self.assertEqual(verify_rom.header_checksum(image),
+                         (0x100000 + 2 * 2 * 0x80000) & 0xFFFF)
+
+    def test_rejects_patched_title(self):
+        image = bytearray(verify_rom.ROM_SIZE)
+        image[0x7FC0:0x7FD5] = b"SHIN MEGAMI TENSEI   "
+        self.assertIn("fan-patched", verify_rom.problems(bytes(image))[0])
+
+    def test_rejects_short_image(self):
+        self.assertTrue(verify_rom.problems(b"\0" * 1024))
+
+    def test_reads_single_rom_zip(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "a.zip"
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr("readme.txt", "x")
+                archive.writestr("game.sfc", b"rom")
+            self.assertEqual(verify_rom.read_image(path), b"rom")
+
+    def test_refuses_to_write_inside_the_repository(self):
+        with self.assertRaises(SystemExit), unittest.mock.patch("sys.stderr", io.StringIO()):
+            verify_rom.main(["x.sfc", "-o", str(ROOT / "roms" / "x.sfc")])
+
+    def test_refuses_same_input_and_output_including_links(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            archive_path = base / "bundle.zip"
+            with zipfile.ZipFile(archive_path, "w") as archive:
+                archive.writestr("notes.txt", "keep me")
+                archive.writestr("game.sfc", b"rom")
+            original = archive_path.read_bytes()
+            symlink_path = base / "sym.zip"
+            symlink_path.symlink_to(archive_path)
+            hardlink_path = base / "hard.zip"
+            hardlink_path.hardlink_to(archive_path)
+            for target in (archive_path, symlink_path, hardlink_path):
+                with self.assertRaises(SystemExit), unittest.mock.patch("sys.stderr", io.StringIO()):
+                    verify_rom.main([str(archive_path), "-o", str(target)])
+                self.assertEqual(archive_path.read_bytes(), original)
+
+    def test_write_atomic_replaces_target_without_mutating_hardlinked_peer(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            out = base / "out.sfc"
+            peer = base / "peer.sfc"
+            out.write_bytes(b"old")
+            peer.hardlink_to(out)
+            verify_rom.write_atomic(out, b"new")
+            self.assertEqual(out.read_bytes(), b"new")
+            self.assertEqual(peer.read_bytes(), b"old")
+
+
+class ParseHints(unittest.TestCase):
+    SOURCE = """\
+Start:
+|008000| REP #$30
+|008002| LDA.l .vectors,X
+|008006| STA.w $00E0
+|008009| JMP ($00E0)
+
+.vectors
+|00800C| dw First
+|00800E| dw Second
+
+First:
+|008010| SEP #$20
+|008012| JSL $0082AA
+|008016| JSR Second
+|008019| RTS
+
+Second:
+|00801A| PHP
+|00801B| SEP #$30
+|00801D| PLP
+|00801E| RTS
+"""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        Path(folder.name, "bank_00.asm").write_text(self.SOURCE)
+        self.dasm = hints.Disassembly(Path(folder.name))
+
+    def test_finds_jump_table(self):
+        tables, unresolved = hints.find_tables(self.dasm)
+        self.assertEqual(unresolved, [])
+        self.assertEqual(tables[0]["targets"], [0x8010, 0x801A])
+
+    def test_tracks_widths_through_dispatch_yield_and_calls(self):
+        tables, _ = hints.find_tables(self.dasm)
+        widths = hints.Widths(self.dasm, {t["jump"]: t["targets"] for t in tables})
+        widths.run([(0x8000, (1, 1))])
+        self.assertEqual(widths.yields[0x8012], {(1, 0)})
+        self.assertEqual(widths.entries[0x801A], {(0, 0), (1, 0)})
+        self.assertEqual(widths.exits[(0x801A, (1, 0))], {(1, 0)})
+
+
+class FindRoutines(unittest.TestCase):
+    """A made-up program: a jump table whose targets return in different ways."""
+    CODE = {
+        0x8000: "C2 30"         # REP #$30
+                "08"            # PHP
+                "A9 14 80 48"   # LDA #$8014 / PHA: targets return to $8015
+                "BD 20 80"      # LDA $8020,X
+                "85 E0"         # STA $E0
+                "6C E0 00",     # JMP ($00E0)
+        0x8015: "E2 20 28 60",  # SEP #$20 / PLP / RTS
+        0x8020: "30 80 40 80",  # the table; $8024 starts another one
+        0x8024: "50 80 50 80",
+        0x8030: "BD 24 80"      # LDA $8024,X
+                "22 AA 82 00"   # JSL to the yield routine
+                "E2 30 60",     # SEP #$30 / RTS
+        0x8040: "68 E2 30 28 60",  # PLA / SEP #$30 / PLP / RTS: returns for the caller
+    }
+
+    def setUp(self):
+        rom = bytearray(0x8000)
+        for addr, code in self.CODE.items():
+            code = bytes.fromhex(code)
+            rom[addr - 0x8000:addr - 0x8000 + len(code)] = code
+        self.rom = find_routines.Rom(bytes(rom))
+        roots = unittest.mock.patch.object(find_routines, "find_roots", lambda rom: [(0x8000, (1, 1))])
+        with roots:
+            self.found = find_routines.analyse(self.rom)
+
+    def test_table_ends_where_other_data_starts(self):
+        self.assertEqual(self.found.tables[0x800C], (0x8020, [0x8030, 0x8040]))
+        self.assertEqual(self.found.returns[0x800C], 0x8015)
+
+    def test_widths_survive_a_yield_and_an_early_return(self):
+        self.assertEqual(self.found.exits[(0x8030, (0, 0))], {(1, 1)})
+        self.assertEqual(self.found.exits[(0x8040, (0, 0))], {find_routines.CALLERS})
+        self.assertEqual(self.found.exits[(0x8000, (1, 1))], {(0, 0)})
+
+    def test_operand_size_follows_the_widths(self):
+        self.assertEqual(self.rom.decode(0x8003, 0, 0).next, 0x8006)
+        self.assertEqual(self.rom.decode(0x8003, 1, 0).next, 0x8005)
+        self.assertIsNone(self.rom.decode(0x8003, None, 0))
+
+
+class FixStackGuard(unittest.TestCase):
+    def test_long_return_has_the_lower_limit(self):
+        guard = f"    if ({fix_stack_guard.GUARD}) return;\n"
+        text = (f"  L_8000_M1X1:\n{guard}  L_8001_M1X1:\n{guard}"
+                f"    /* {fix_stack_guard.LONG_RETURN} */\n")
+        first, second = fix_stack_guard.widen(text).split("  L_8001_M1X1:")
+        self.assertIn("0x1FFEu", first)
+        self.assertIn("0x1FFDu", second)
+
+
+class CheckTranslationFont(unittest.TestCase):
+    def test_measures_normal_message_glyphs_not_narrow_table(self):
+        import check_translation
+
+        font = check_translation.Lettering(bytes(0x81000))
+        self.assertEqual(font.width_of["a"], 5)
+        self.assertEqual(font.width_of["m"], 7)
+        self.assertEqual(font.width_of["w"], 7)
+
+
+if __name__ == "__main__":
+    unittest.main()

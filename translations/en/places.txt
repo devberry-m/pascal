@@ -1,0 +1,744 @@
+# Names of places, for the maps. The keys are numbers of the game: area.PLACE[.FLOOR],
+# part.X-X.Y-Y (squares), district.INDEX, shop.NUMBER, sign.INDEX, and event.SET.GROUP.MESSAGE for what
+# stands on a square. In events, - means that nobody is there any more, # is a door, * a thing whose name
+# stays the same in all its messages, = a person of that sort, and + a thing. Everyone else is a person.
+area.00 Home
+area.01 Kichijoji Arcade
+area.02 Dream
+area.03 Building by the Park
+area.04 Dream
+area.05 Echo Building
+area.06 Hospital
+area.07 Laboratory
+area.08 American Embassy
+area.09 Coup Headquarters
+area.0A Shinjuku Underground
+area.0A.00 Yakuza Office
+area.0A.01 Yakuza Office
+area.0C Government Bldg Plaza
+area.0D Kongou Shinkai
+area.0E Shibuya
+area.0F Roppongi
+area.10 Mind World
+area.11 Police Headquarters
+area.12 Ginza Underground
+area.13 Great Messian Church
+area.14 Sugamo Prison
+area.15 Great Gaian Temple
+area.15.00 Ueno
+area.16 Destiny Land
+area.17 Ozawa's Hideout
+area.18 Tokyo Tower
+area.19 Cathedral
+area.1A Underground Passage
+area.1B Zoshigaya Passage
+area.1C Cathedral Passage
+area.1D Shinagawa Passage
+area.1E Ueno Tunnels
+area.1F Resistance Hideout
+area.20 Shinjuku Entrance
+area.21 Shinjuku Entrance
+area.22 Shinjuku Entrance
+area.23 Shinjuku Entrance
+area.24 Ginza Entrance
+area.25 Ginza Entrance
+area.26 Ginza Entrance
+area.27 Ginza Entrance
+area.29 Eastern Hall
+area.2A Southern Hall
+area.2B Northern Hall
+area.2C Western Hall
+area.2D Government Bldg West Tower
+area.2E Government Bldg East Tower
+area.2F Sunshine Building
+area.30 Imperial Palace
+area.31 Cathedral Passage
+area.32 Underground Passage
+area.33 Government Bldg
+area.34 Hiroo Passage
+area.35 Cathedral
+area.36 Cathedral
+area.37 Roppongi Passage
+area.38 Cathedral: Law
+area.39 Cathedral
+part.0-3.2-3 Neighbor's House
+part.40-47.40-47 Cathedral: Chaos
+kind.exit Exit
+kind.stairs_up Stairs Up
+kind.stairs_down Stairs Down
+kind.lift Elevator
+kind.warp Warp
+kind.hole Hole
+kind.door Door
+kind.turner Spinner
+kind.poison Poison Floor
+kind.hurts_not_chaos Floor of Chaos
+kind.hurts_not_law Floor of Law
+kind.terminal Terminal
+kind.healer Healer
+kind.messian_church Messian Church
+kind.gaian_temple Gaian Temple
+kind.shadows Cathedral of Shadows
+kind.weapon_shop Weapon Shop
+kind.armor_shop Armor Shop
+kind.item_shop Item Shop
+kind.jewel_shop Rag's Jewelry
+kind.bar Bar
+kind.cafe Cafe
+kind.person Person
+kind.event Event
+kind.jewel Jewel
+kind.chest Chest
+kind.trigger Event
+kind.sign Sign
+shop.00 Survival Shop
+shop.01 Survival Shop
+shop.02 Drugstore
+shop.03 Drugstore
+shop.04 Knife Shop
+shop.05 Knife Shop
+shop.06 Antique Shop
+sign.00 Knives
+sign.01 Survival
+sign.02 Drugs
+sign.03 Cafe
+sign.04 Bar
+sign.05 Disco
+sign.06 Terminal
+sign.07 Stairs
+sign.08 Elevator
+sign.09 Cathedral of Shadows
+sign.0A Messian
+sign.0B Gaian
+sign.0C Healer
+sign.0D Exit
+sign.0E Antiques
+sign.0F Weapons
+sign.10 Armory
+sign.11 Junk
+sign.12 Rag's
+district.01 Shinjuku
+district.02 Yoyogi
+district.03 Sendagaya
+district.04 Shinanomachi
+district.05 Yotsuya
+district.06 Ichigaya
+district.07 Jingu Gaien
+district.08 Akasaka
+district.09 Kichijoji
+district.0A Ikebukuro
+district.0B Sugamo
+district.0C Tabata
+district.0D Ueno
+district.0E Itabashi
+district.0F Nippori
+district.10 Minamisenju
+district.11 Ochiai
+district.12 Mejiro
+district.13 Zoshigaya
+district.14 Otsuka
+district.15 Koishikawa
+district.16 Komagome
+district.17 Asakusa
+district.18 Okubo
+district.19 Takadanobaba
+district.1A Waseda
+district.1B Kagurazaka
+district.1C Iidabashi
+district.1D Korakuen
+district.1E Yushima
+district.1F Okachimachi
+district.20 Suidobashi
+district.21 Ochanomizu
+district.22 Akihabara
+district.23 Kojimachi
+district.24 Kudan
+district.25 Imperial Palace
+district.26 Jimbocho
+district.27 Kanda
+district.28 Marunouchi
+district.29 Nihonbashi
+district.2A Nagatacho
+district.2B Kasumigaseki
+district.2C Ginza
+district.2D Destiny Land
+district.2E Shibuya
+district.2F Aoyama
+district.30 Toranomon
+district.31 Azabu
+district.32 Roppongi
+district.33 Shiba
+district.34 Hiroo
+district.35 Shinagawa
+district.36 Meguro
+district.37 Ebisu
+district.38 Shiroganedai
+district.39 Takanawa
+district.3A Cathedral
+event.0.06.00 *Inokashira Park
+event.0.06.04 *Train Station
+event.0.06.05 Soldier
+event.0.06.06 Police Cordon
+event.0.06.07 Police Cordon
+event.0.06.08 Soldiers
+event.0.06.09 Policeman
+event.0.06.0A Man
+event.0.06.0B #Echo Building
+event.0.06.0D Waitress
+event.0.06.0E Waitress
+event.0.06.0F #Hospital
+event.0.06.12 Man
+event.0.06.14 -
+event.0.06.15 Man
+event.0.06.17 *Cafe
+event.0.06.18 Master
+event.0.06.1A Girl
+event.0.06.1C Woman
+event.0.06.1F Man
+event.0.06.22 Man
+event.0.06.24 Woman
+event.0.06.27 Yuriko
+event.0.06.28 -
+event.0.06.29 Man
+event.0.06.2A Man
+event.0.06.2B Man
+event.0.07.00 +Cell
+event.0.07.02 Boy
+event.0.07.03 Law Hero
+event.0.07.08 Law Hero
+event.0.07.09 Attendant
+event.0.07.0B Law Hero
+event.0.07.0E -
+event.0.07.0F +Noise Next Door
+event.0.07.10 Patient
+event.0.07.11 Patient
+event.0.07.12 Attendant
+event.0.07.13 Man in a Wheelchair
+event.0.07.1B -
+event.0.07.1C #Director's Office
+event.0.07.1F Director
+event.0.07.24 +Operating Room
+event.0.07.26 #Hospital Door
+event.0.08.12 Mother
+event.0.08.1B -
+event.0.08.1E Mother
+event.0.08.23 Mother
+event.0.08.2C -
+event.0.08.2D Pascal
+event.0.08.2F -
+event.0.08.31 Doctor Next Door
+event.0.08.36 Heroine
+event.0.08.37 -
+event.0.08.38 Heroine
+event.0.09.00 Man
+event.0.09.01 Ozawa
+event.0.09.02 Man
+event.0.09.04 Law Hero
+event.0.09.05 Ozawa
+event.0.09.09 -
+event.0.09.0A Soldier
+event.0.09.0D *Execution Ground
+event.0.09.16 Heroine
+event.0.09.18 Demon
+event.0.09.1B Demon
+event.0.09.1E -
+event.0.09.1F Researcher
+event.0.09.20 -
+event.0.09.21 Man in a Wheelchair
+event.0.09.29 -
+event.0.09.2A *Big Screen
+event.0.09.2C Yakuza Boss
+event.0.09.2D Soldier
+event.0.09.30 -
+event.0.09.32 Shabby Man
+event.0.09.33 Shabby Man
+event.0.09.38 Middle-aged Man
+event.0.09.3A -
+event.0.09.3B Ozawa
+event.0.09.52 +Voice
+event.0.09.55 +Voice
+event.0.09.56 Chaos Hero
+event.0.09.58 -
+event.0.09.59 Private Police Chief
+event.0.09.5A -
+event.0.09.61 Man
+event.0.09.63 Messian
+event.0.09.64 Yakuza
+event.0.09.66 Private Police
+event.0.09.68 Chaos Hero
+event.0.0A.00 Woman
+event.0.0A.03 Man
+event.0.0A.05 Researcher
+event.0.0A.06 Woman
+event.0.0A.07 Man
+event.0.0A.09 Drag Queen
+event.0.0A.0B Man
+event.0.0A.0C Man
+event.0.0A.0D Woman
+event.0.0A.0E Woman
+event.0.0A.0F Girl
+event.0.0A.10 SDF Soldier
+event.0.0A.12 SDF Soldier
+event.0.0A.13 SDF Soldier
+event.0.0A.14 American Soldier
+event.0.0A.15 American Soldier
+event.0.0A.16 American Soldier
+event.0.0A.17 Yuriko
+event.0.0A.18 -
+event.0.0A.19 Resistance Man
+event.0.0A.1C Man
+event.0.0A.1D Woman
+event.0.0A.1E Woman
+event.0.0A.1F J.B.
+event.0.0A.20 American Soldier
+event.0.0A.21 Hostess
+event.0.0A.22 Hostess
+event.0.0A.23 Hostess
+event.0.0A.24 Hostess
+event.0.0A.25 Doorman
+event.0.0A.29 Doorman
+event.0.0A.2A Messian
+event.0.0A.2B Gaian
+event.0.0A.2C Man
+event.0.0A.2D Woman
+event.0.0A.2F Man
+event.0.0A.31 Messian
+event.0.0A.33 Man
+event.0.0A.34 Child
+event.0.0A.36 Woman
+event.0.0A.38 Old Man
+event.0.0A.3A Man
+event.0.0A.3C Private Policeman
+event.0.0A.3D Man
+event.0.0A.3E Old Man
+event.0.0A.43 Private Police
+event.0.0A.44 Man
+event.0.0A.45 Private Police
+event.0.0A.46 Woman
+event.0.0A.48 Man
+event.0.0A.4A Man
+event.0.0A.4B Man
+event.0.0A.4D Man
+event.0.0A.4E Woman
+event.0.0A.50 Woman
+event.0.0A.52 Man
+event.0.0A.53 -
+event.0.0A.55 Psycho Diver
+event.0.0A.57 Hostess
+event.0.0A.58 Hostess
+event.0.0A.59 Barker
+event.0.0A.5A Barker
+event.0.0A.5B Woman
+event.0.0A.5D Woman
+event.0.0B.23 Elder
+event.0.0B.26 Elder
+event.0.0C.01 Man
+event.0.0C.02 En no Ozuno
+event.0.0C.16 Zenki
+event.0.0C.1C Goki
+event.0.0C.1F Law Hero
+event.0.0C.20 -
+event.0.0C.21 Chaos Hero
+event.0.0C.22 -
+event.0.0C.23 *Spring of Soma
+event.0.0C.29 #Sealed Door
+event.0.0C.2A Zenki
+event.0.0C.2E Former Ally
+event.0.0C.30 +Something on the Floor
+event.0.0C.31 Former Ally
+event.0.0C.33 +Something on the Floor
+event.0.0C.34 Former Ally
+event.0.0C.36 +Something on the Floor
+event.0.0C.37 Former Ally
+event.0.0C.39 +Something on the Floor
+event.0.0C.3A Former Ally
+event.0.0C.3C +Something on the Floor
+event.0.0C.3D Former Ally
+event.0.0C.3F +Something on the Floor
+event.0.0C.40 Former Ally
+event.0.0C.42 +Something on the Floor
+event.0.0C.43 Former Ally
+event.0.0C.45 +Something on the Floor
+event.0.0C.46 -
+event.0.0C.47 En no Ozuno
+event.0.0C.48 En no Ozuno
+event.0.0C.49 En no Ozuno
+event.0.0C.4A *Voice
+event.0.0C.4B *Voice
+event.0.0C.4C *Voice
+event.0.0C.4D *Voice
+event.0.0C.4E *Voice
+event.0.0C.50 #Door
+event.0.0C.52 Guardian of the Blade
+event.0.0C.54 Guardian of the Blade
+event.0.0C.5C -
+event.0.0C.5D #Door
+event.0.0C.5F Guardian of the Blade
+event.0.0C.61 Guardian of the Blade
+event.0.0C.69 -
+event.0.0C.6A #East Door
+event.0.0C.6E #North Door
+event.0.0C.74 +Voice
+event.1.00.01 Tied-up Girl
+event.1.00.04 Psycho Diver
+event.1.00.07 Psycho Diver
+event.1.00.09 -
+event.1.00.0A Messian Priest
+event.1.00.13 Messian
+event.1.00.16 Psycho Diver
+event.1.00.1B Sister
+event.1.00.1C Arachne
+event.1.00.1F Girl's Consciousness
+event.1.00.20 Messian
+event.1.00.23 Messian
+event.1.00.24 Woman
+event.1.00.25 Man
+event.1.00.27 Old Man
+event.1.00.29 Messian
+event.1.00.2A Demon
+event.1.00.2C Demon
+event.1.00.2E Demon
+event.1.00.30 Demon
+event.1.00.32 Demon
+event.1.00.34 Demon
+event.1.00.36 Demon
+event.1.00.38 Demon
+event.1.00.3A Demon
+event.1.00.42 -
+event.1.01.00 #Sugamo Prison Gate
+event.1.01.01 Gaian
+event.1.01.02 #Hall of Judgment
+event.1.01.03 #Hall of Judgment
+event.1.01.04 #Sealed Door
+event.1.01.09 Yama
+event.1.01.19 Gaian
+event.1.01.1C *Cell
+event.1.01.1D Chaos Hero
+event.1.01.1E -
+event.1.01.1F *Cell
+event.1.01.23 Nio
+event.1.01.29 #Prison Gate
+event.1.01.2D Messian
+event.1.01.2E Messian
+event.1.01.2F Messian
+event.1.01.30 Prisoner
+event.1.01.31 Prisoner
+event.1.01.32 Prisoner
+event.1.01.33 -
+event.1.01.34 Gaian
+event.1.01.36 Gaian
+event.1.01.38 Man
+event.1.01.39 Old Man
+event.1.01.3A Child
+event.1.01.3B Man in a Wheelchair
+event.1.01.41 -
+event.1.02.00 High Priest of Gaia
+event.1.02.0A Ladon
+event.1.02.12 Man
+event.1.02.13 Man
+event.1.02.14 Gaian
+event.1.02.15 Gaian
+event.1.02.16 Gaian
+event.1.02.17 Gaian
+event.1.02.18 Woman
+event.1.02.1C Man
+event.1.02.1D Old Man
+event.1.02.1F Mysterious Man
+event.1.02.20 Lilith
+event.1.02.22 Child
+event.1.02.23 Demon Summoner
+event.1.02.2F #Door
+event.1.03.00 Girl
+event.1.03.04 Alice
+event.1.03.05 -
+event.1.03.07 #The Red Count's Rooms
+event.1.03.12 Black Baron
+event.1.03.13 Man
+event.1.03.14 Red Count
+event.1.03.19 Alice
+event.1.03.1A Alice
+event.1.03.22 Belial
+event.1.03.24 Yuriko
+event.1.03.27 -
+event.1.03.28 Black Baron
+event.1.03.2E -
+event.1.03.2F Locked-up Girl
+event.1.03.30 Heroine
+event.1.03.36 -
+event.1.03.37 Man
+event.1.03.38 Man
+event.1.03.3A -
+event.1.03.3C Woman
+event.1.03.3D Woman
+event.1.03.3E -
+event.1.03.40 Man
+event.1.03.41 Man
+event.1.03.42 -
+event.1.03.44 Man
+event.1.03.45 Messian
+event.1.03.46 -
+event.1.03.48 Woman
+event.1.03.49 Gaian
+event.1.03.4A -
+event.1.03.4B Man
+event.1.03.4C Law Hero
+event.1.03.4E Man
+event.1.03.4F -
+event.1.03.51 Woman
+event.1.03.52 Woman
+event.1.03.53 Doorman
+event.1.03.55 Doorman
+event.1.03.56 Man
+event.1.03.57 Doorman
+event.1.03.59 Doorman
+event.1.03.5A Man
+event.1.03.5B Man
+event.1.03.5C +Voice
+event.1.03.5F Law Hero
+event.1.03.60 -
+event.1.03.61 #Sealed Door
+event.1.04.00 Old Man
+event.1.04.10 *Rag's Jewelry
+event.1.04.20 Man in a Wheelchair
+event.1.04.2A -
+event.1.04.2B Messian
+event.1.04.2C Gaian
+event.1.04.2D Man
+event.1.04.2E Child
+event.1.04.2F Man
+event.1.04.30 Woman
+event.1.04.31 Man
+event.1.04.32 Man
+event.1.04.33 Old Man
+event.1.04.34 Man
+event.1.04.35 Demon Summoner
+event.1.05.00 =Head of the Messian Church
+event.1.05.04 Law Hero
+event.1.05.11 Voice
+event.1.05.16 Head of the Messian Church
+event.1.05.1E Messian Priest
+event.1.05.22 *Statue of the Messiah
+event.1.05.25 Messian
+event.1.05.27 Messian
+event.1.05.28 Messian
+event.1.05.29 Messian
+event.1.05.2A Woman
+event.1.05.2B Old Man
+event.1.05.2C Messian
+event.1.05.2D Demon Summoner
+event.1.05.36 -
+event.1.05.37 #Chapel Door
+event.1.05.3C #Chapel Door
+event.1.05.41 #Chapel Door
+event.1.05.46 #Chapel Door
+event.1.06.00 #Ambassador's Office
+event.1.06.03 American Ambassador
+event.1.06.05 Ambassador Thorman
+event.1.06.13 -
+event.1.06.15 American Soldier
+event.1.06.16 American Soldier
+event.1.07.00 *Big Screen
+event.1.07.01 Chaos Hero
+event.1.07.03 Messian
+event.1.07.04 Law Hero
+event.1.07.05 Messian
+event.1.07.06 Messian
+event.1.07.08 *TV
+event.1.07.14 *TV
+event.1.07.16 Messian
+event.1.07.17 -
+event.1.07.18 *Broadcasting Studio
+event.1.07.23 -
+event.1.08.00 *Cathedral of Shadows
+event.1.08.02 Master of the Mansion
+event.1.08.03 Chaos Hero
+event.1.09.00 *Antique Shop
+event.1.0A.00 +Garnet
+event.1.0A.01 +Amethyst
+event.1.0A.02 +Aquamarine
+event.1.0A.03 +Diamond
+event.1.0A.04 +Emerald
+event.1.0A.05 +Pearl
+event.1.0A.06 +Ruby
+event.1.0A.07 +Onyx
+event.1.0A.08 +Sapphire
+event.1.0A.09 +Opal
+event.1.0A.0A +Topaz
+event.1.0A.0B +Turquoise
+event.1.0A.0C +Wakimi Jar
+event.2.1D.15 -
+event.2.1D.1E -
+event.2.1D.28 -
+event.2.1E.00 +Voice
+event.2.1E.04 Messenger of God
+event.2.1E.08 Demon
+event.2.1E.0C =Woman at the Spring
+event.2.1E.0D Yuriko
+event.2.1E.0E +Way Out
+event.2.1E.10 Law Hero
+event.2.1E.11 *Ritual
+event.2.1E.14 Bishop
+event.2.1E.16 Bishop
+event.2.1E.1A Heroine
+event.2.1E.1C Heroine
+event.2.1E.1F Girl's Consciousness
+event.2.1E.20 Mother
+event.2.1E.21 Yuriko
+event.2.1E.22 -
+event.2.1E.23 =Suspicious Man
+event.2.1E.26 Summoner
+event.2.1E.2E Pascal the Dog
+event.2.1E.2F Cerberus
+event.2.1E.32 *Terminal
+event.2.1F.00 *Messian Church
+event.2.1F.01 Messian Priest
+event.2.1F.10 *Gaian Temple
+event.2.1F.24 *Healer
+event.3.02.00 #Town Gate
+event.3.02.01 Law Hero
+event.3.02.0B Messian
+event.3.02.11 -
+event.3.02.14 #Town Gate
+event.3.02.15 Chaos Hero
+event.3.02.20 Gaian
+event.3.02.26 -
+event.3.02.2A Merchant
+event.3.02.2F Turtle
+event.3.02.34 -
+event.3.02.36 Messian
+event.3.02.3C Octopus
+event.3.02.41 -
+event.3.02.42 #Heart of the Cathedral
+event.3.02.47 #Law Hero's Door
+event.3.02.4C #Chaos Hero's Door
+event.3.02.51 #Heart of the Cathedral
+event.3.02.55 #Heart of the Cathedral
+event.3.02.59 Old Man
+event.3.02.5E #Door
+event.3.02.60 Gabriel
+event.3.02.67 -
+event.3.02.69 #Door
+event.3.02.6B Uriel
+event.3.02.72 -
+event.3.02.74 #Door
+event.3.02.76 Raphael
+event.3.02.7D -
+event.3.02.7F #Law Hero's Door
+event.3.02.8A Law Hero's Voice
+event.3.02.93 #Door
+event.3.02.95 Surt
+event.3.02.9E -
+event.3.02.A0 #Door
+event.3.02.A2 Astaroth
+event.3.02.AC -
+event.3.02.AD #Door
+event.3.02.AF Arioch
+event.3.02.B8 -
+event.3.02.BB Louis Cyphre
+event.3.02.BF -
+event.3.02.C0 #Chaos Hero's Door
+event.3.02.C3 Chaos Hero
+event.3.02.DB #Door
+event.3.02.DD Asura Lord
+event.3.02.E7 -
+event.3.02.E9 #Door
+event.3.02.EB Michael
+event.3.02.EC Michael
+event.3.02.F5 -
+event.3.03.00 Messian
+event.3.03.01 Old Man
+event.3.03.02 Head of the Messian Church
+event.3.03.03 Messian
+event.3.03.05 Messian
+event.3.03.06 Man
+event.3.03.07 Gaian
+event.3.03.08 High Priest of Gaia
+event.3.03.09 Gaian
+event.3.03.0A Gaian
+event.3.03.0B Gaian
+event.3.03.0D Woman
+event.3.03.0F +Voices
+event.3.03.17 Voice
+event.3.03.18 +Voice
+event.3.03.19 -
+event.3.03.1A +Voice
+event.3.03.1B -
+event.3.03.1C Old man
+event.3.04.00 #Door
+event.3.04.04 Vishnu
+event.3.04.0F -
+event.3.04.11 #Door
+event.3.04.15 Ravana
+event.3.04.24 -
+event.3.04.26 +Voice
+event.3.04.28 +Voice
+event.3.04.2D Beelzebub
+event.3.04.33 -
+event.3.04.34 #Door
+event.3.04.36 Old Man
+event.3.04.3D Old Man
+event.3.04.41 *Site of the North Statue
+event.3.04.44 *Site of the East Statue
+event.3.04.47 *Site of the South Statue
+event.3.04.4A *Site of the West Statue
+event.3.05.00 #Door
+event.3.05.02 Zochoten
+event.3.05.0F #Door
+event.3.05.11 Komokuten
+event.3.05.1E #Door
+event.3.05.20 Jikokuten
+event.3.05.2D #Door
+event.3.05.2F Bishamonten
+event.3.05.37 Bishamonten
+event.3.05.42 #Inner Gate
+event.3.05.4A #Lord Masakado's Hall
+event.3.05.4C Lord Masakado
+event.3.05.4D -
+event.3.06.00 #Control Room Door
+event.3.06.05 *Control System
+event.3.06.0C -
+event.3.06.0D -
+event.3.06.0F Chaos Hero
+event.3.06.11 Man
+event.3.06.12 Law Hero
+event.3.06.13 Messian
+event.3.06.14 Man in a Wheelchair
+event.3.06.17 -
+event.3.07.00 =Cerberus
+event.3.07.05 Cerberus
+event.3.07.0C Chaos Hero
+event.3.07.12 -
+event.3.07.14 Echidna
+event.3.07.22 -
+event.3.07.25 Voice
+event.3.07.2D Voice
+event.3.07.36 =Gate Guard
+event.3.07.39 Gurulu
+event.3.07.3C -
+event.3.07.3D Basilisk
+event.3.07.40 Gaian
+event.3.07.42 Angel
+event.3.07.46 Demon Summoner
+event.3.07.51 Demon Summoner
+event.3.08.00 #Hideout Entrance
+event.3.08.0B =Resistance Leader
+event.3.08.11 -
+event.3.08.12 Wendigo
+event.3.08.19 Man
+event.3.08.1B Psycho Diver
+event.3.08.20 -
+event.3.09.00 #Gotou's Office
+event.3.09.02 Commander
+event.3.09.05 Gotou
+event.3.09.10 -
+event.3.09.12 Soldier
+event.3.09.13 Soldier
+event.3.09.14 Soldier
+event.3.09.15 Woman
+event.3.09.17 Girl
+event.3.09.19 Little Girl
+event.3.09.1B -
+event.3.0A.00 Ozawa
+event.3.0A.01 Ozawa
+event.3.0A.02 Ozawa
+event.3.0A.03 -

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "pascal",
+  "system": "SNES",
+  "type": "recomp",
+  "toolchain": "snesrecomp",
+  "status": "exploring",
+  "project": "pascal",
+  "original": {
+    "region": "JPN",
+    "sha1": "f765341b62ff3e7d119e8185be51c6f0757a86c6"
+  }
+}

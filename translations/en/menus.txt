@@ -1,0 +1,60 @@
+# Text outside the script and the name tables: address.length, then the English.
+# `text` strings are kept one byte to a character, `wide` ones two.
+wide.0393A8.4 Yes
+wide.0393AE.6 No
+
+# Writing that is a picture: the card before the opening, and a line under the title.
+picture.0FD624 199X - Kichijoji, Tokyo
+picture.0FD66A Shin Megami Tensei
+
+# The status screen. `unmarked` strings get their voicing marks from elsewhere.
+unmarked.07EFD5.2 Sword|Swd
+unmarked.07EFD9.2 Gun
+unmarked.07EFDD.2 Bullets|Ammo
+unmarked.07EFE1.3 Head
+unmarked.07EFE5.3 Body
+unmarked.07EFE9.3 Arms
+unmarked.07EFED.3 Legs
+unmarked.07EFF1.3 Power
+unmarked.07EFF5.4+07F00D.1 Accuracy
+unmarked.07EFF9.3 Defense
+unmarked.07EFFD.3 Evasion
+unmarked.07F001.4+07F019.1 Magic power
+unmarked.07F005.4+07F01D.2 Magic effect
+unmarked.07F021.3 Strength|Str
+unmarked.07F025.2 Wisdom|Wis
+unmarked.07F029.3 Magic|Mag
+unmarked.07F02D.4 Vitality|Vit
+unmarked.07F031.3 Speed|Spd
+unmarked.07F035.2 Luck|Luk
+unmarked.07F079.3 Left
+unmarked.07F07D.4 points|pts
+
+# Saving and loading.
+unmarked.0F8D6F.10 Load which file?
+unmarked.0F8D7F.10 Save to which file?
+unmarked.0F8B24.1+0F8B26.1+0F8B28.1+0F8B2A.1+0F8B2C.1+0F8B2E.1 Sure?
+
+# Healers.
+text.03D47D.5 Cost
+text.088727.3 Level|Lv
+text.0F96DE.E Sorry. It seems to have failed.
+text.0F9773.E Heal whom?
+text.0F9783.D Cure whom?
+text.0F9793.D Uncurse whom?
+text.0F97A3.E Revive whom?
+
+# Elevators.
+unmarked.03B868.12 Which floor?
+
+# After a lost battle.
+unmarked.02D2C7.E+02D2E5.5 You who fell before your goal...
+unmarked.02D2EF.6+02D305.D Beyond lies where souls return.
+unmarked.02D327.C There is nothing to fear...
+# Signs over doors, for the wide screen. The game has them in Latin letters, but these are Japanese or misspelled.
+door.09 CATHEDRAL
+door.0A MESSIAN
+door.0B GAIAN
+door.0C HEALER
+door.10 ARMORY
+door.11 JUNK

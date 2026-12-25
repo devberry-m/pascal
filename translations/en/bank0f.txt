@@ -1,0 +1,3 @@
+# The scene after the neutral ending: address.length, then the English. See ../README.md.
+0FF3A0.47 Do you feel it?|The world... The universe...|You are a part of it, and all of it. Law and chaos, too.
+0FF3E8.45 I feel it...|My tie to all that exists...|Particles, the galaxy's swell,|{heroine}'s heartbeat...

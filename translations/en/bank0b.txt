@@ -1,0 +1,841 @@
+# Dialogue in ROM bank $0B: address.length, then the English. See ../README.md.
+0BF02D.B COMPUTER ON
+0BF039.16 The computer cannot be used in this state.
+0BF051.F COMPUTER SYSTEM ERROR
+0BF062.12 The computer cannot be used here.
+0BF077.18 What will you do?|  Use|  Equip|  Discard
+0BF090.10 Mapper has worn off.
+0BF0A2.12 The Core Shield has worn off.
+0BF0B6.11 The Amulet has worn off.
+0BF0C9.B On whom?
+0BF0D6.A It cannot be used here.
+0BF0E2.B Summon ally
+0BF0EE.A Return ally
+0BF0F9.A Dismiss ally
+0BF104.A Change formation
+0BF10F.A Auto-Mapping
+0BF11A.9 Devil Analyze
+0BF125.7 NO DATA
+0BF137.A It cannot be analyzed.
+0BF144.C Change your formation.
+0BF152.C Summon whom?
+0BF160.B Return whom?
+0BF16D.B Dismiss whom?
+0BF17A.C Summon to which place?
+0BF188.C Your party is full.
+0BF196.B Switch with whom?
+0BF1A3.E You have no ally to summon.
+0BF1B4.D You have no ally to return.
+0BF1C4.D You have no ally to dismiss.
+0BF1D4.C That ally cannot be dismissed.
+0BF1E3.11 Dismiss {who}. Are you sure?
+0BF1F8.9 You cannot change the formation.
+0BF204.6 You have none.
+0BF20C.10 You have no items you can use.
+0BF21E.9 No one can use it.
+0BF22A.12 You have no items you can equip.
+0BF23F.C Equip whom?
+0BF24D.F Use which item?
+0BF25E.E Discard which item?
+0BF26E.18 You can't carry any more items. Discard something.
+0BF289.10 Discard {item}. Are you sure?
+0BF29C.9 {who} used {item}.
+0BF2A8.B Use it on whom?
+0BF2B4.C But it had no effect.
+0BF2C3.C {who}'s strength went up!!
+0BF2D1.15 There are stairs going up. Climb them?
+0BF2E9.14 There are stairs going down. Go down?
+0BF300.13 There is an exit. Go outside?
+0BF316.12 There is a treasure chest. Open it?
+0BF33D.A {party} found {item}.
+0BF349.F {party} found {number} in money.
+0BF35A.12 {party} found {number} Magnetite.
+0BF36E.B {party} was caught in a trap.
+0BF37B.E It is already empty.
+0BF38B.10 But it was empty.
+0BF39E.E No one can use magic.
+0BF3AF.10 Use whose magic?
+0BF3C1.F Use which spell?
+0BF3D1.13 You know no spells you can use now.
+0BF3E6.10 {who}'s magic is sealed.
+0BF3F8.A {who} cast {skill}.
+0BF404.10 Your party is full. You can't summon anyone.
+0BF416.9 No one needs it.
+0BF421.9 {who} recovered.
+0BF42C.D It failed!!
+0BF43B.9 It is already in effect.
+0BF447.8 Not enough MP.
+0BF451.B Oh no, you have no MP.
+0BF45E.D You have run out of Magnetite.
+0BF46E.A You don't have enough money.
+0BF47B.12 Its alignment differs, so it can't be summoned.
+0BF48F.B {who} was cursed to death.
+0BF49C.A You cursed {who} to death.
+0BF4A8.8 {who} was struck down.
+0BF4B2.7 You struck down {who}.
+0BF4BB.A {who} was turned to stone.
+0BF4C7.9 You turned {who} to stone.
+0BF4D2.C {who} was paralyzed.
+0BF4E0.8 You paralyzed {who}.
+0BF4EA.C {who} was poisoned.
+0BF4F8.C You weakened {who} with poison.
+0BF506.C {who} was turned into a fly.
+0BF514.D {who} was turned into a frog.
+0BF523.8 {who} was cursed.
+0BF52D.A {who} was charmed.
+0BF539.9 You charmed {who}.
+0BF544.B {who} fell asleep.
+0BF551.8 You put {who} to sleep.
+0BF55B.C {who} was bound.
+0BF569.B You bound {who}.
+0BF576.9 {who} was frozen.
+0BF581.A You froze {who}.
+0BF58D.9 {who} was shocked.
+0BF598.A You shocked {who}.
+0BF5A4.E {who}'s magic was sealed.
+0BF5B4.C You sealed {who}'s magic.
+0BF5C2.F {who} went a little crazy.
+0BF5D3.8 You drove {who} mad.
+0BF5DD.E {who} was filled with happiness.
+0BF5ED.E You made {who} happy.
+0BF5FD.D You drained MP from {who}.
+0BF60C.D {who} had MP drained.
+0BF61B.13 You lowered the demons' attack power.
+0BF630.10 The attack power of {party} fell.
+0BF642.13 You lowered the demons' defense.
+0BF657.10 The defense of {party} fell.
+0BF669.14 You lowered the demons' accuracy.
+0BF67F.11 The accuracy of {party} fell.
+0BF692.F The attack power of {party} rose.
+0BF6A3.14 The demons' attack power rose.
+0BF6B9.F The defense of {party} rose.
+0BF6CA.14 The demons' defense rose.
+0BF6E0.10 The accuracy of {party} rose.
+0BF6F2.15 The demons' accuracy rose.
+0BF709.C The magic power of {party} rose.
+0BF717.11 The demons' magic power rose.
+0BF72A.C A ward was raised around {party}.
+0BF738.10 The demons raised a ward.
+0BF74A.C A shield was raised around {party}.
+0BF758.10 The demons raised a shield.
+0BF76A.B A barrier was raised around {party}.
+0BF777.F The demons raised a barrier.
+0BF793.9 {party} recovered.
+0BF79E.B {who} and the others recovered.
+0BF7C3.B {who} came to their senses.
+0BF7D0.B {party} came to their senses.
+0BF7DD.D {who} and the others came to their senses.
+0BF7EC.B {who} is no longer poisoned.
+0BF7F9.B {who} is no longer paralyzed.
+0BF806.C {who} is no longer stone.
+0BF814.D {who} is breathing again.
+0BF823.9 {who} was revived.
+0BF82E.C {who} gave 10 MP.
+0BF83C.B {party} disappeared from sight.
+0BF849.A {who} was summoned.
+0BF855.A {who}'s eyes flashed.
+0BF861.C {who} gave a piercing glare.
+0BF86F.11 {who} chanted a spell of death.
+0BF882.D {who} chanted a spell.
+0BF891.10 {who} cast Bael's curse.
+0BF8A3.D {who} danced seductively.
+0BF8B2.C {who} danced a happy step.
+0BF8C0.C {who} sang gently.
+0BF8CE.E {who} sang a lullaby.
+0BF8DE.D {who} mumbled something.
+0BF8ED.D {who} let out a growl.
+0BF8FC.F {who} gave a sweet kiss.
+0BF90D.C {who} grinned.
+0BF91B.B {who} breathed fire.
+0BF928.D {who} breathed freezing air.
+0BF937.C {who} blew poison gas.
+0BF945.A {who} breathed out fog.
+0BF951.C {who} hurled a fireball.
+0BF95F.D {who} loosed a bolt of lightning.
+0BF96E.D {who}'s cold hand touched its target.
+0BF97D.E {who} raised a wall of water.
+0BF98D.F {who} raised a wall of fire.
+0BF99E.C {who} bit its target.
+0BF9AC.B {who} bit gently.
+0BF9B9.C {who} scratched its target.
+0BF9C7.D {who} shot a poison needle.
+0BF9D6.8 {who} flapped its wings.
+0BF9E0.10 {who} shot a hail of needles.
+0BF9F2.F {who} tackled its target.
+0BFA03.D {who} coiled around its target.
+0BFA12.7 {who} went on a rampage.
+0BFA1B.C {who} threw its whole body forward.
+0BFA29.C {who} struck a deathblow.
+0BFA37.B {who} swung its tail.
+0BFA44.C {who} landed a critical hit.
+0BFA52.E {who} suddenly exploded.
+0BFA62.8 {who} took a fighting stance.
+0BFA6C.A {who} is guarding.
+0BFA78.E {who} hurried away.
+0BFA88.F {who} called out to its friends.
+0BFA99.E {who} felt the strength drain away.
+0BFAA9.D {who} had HP drained.
+0BFAB8.C You drained {who}'s HP.
+0BFAC6.D But no one came.
+0BFAD5.D {who} took {number} damage.
+0BFAE4.9 {who} fell.
+0BFAEF.D {who}'s HP was restored.
+0BFAFE.C {who} feels better.
+0BFB0C.F {who}'s HP is full.
+0BFB28.9 {who} fully recovered.
+0BFB42.C {who} came back to life.
+0BFB50.D The MP of {party} was restored.
+0BFB5F.C {who}'s strength went up.
+0BFB6D.B {who}'s wisdom went up.
+0BFB7A.D {who}'s magic went up.
+0BFB89.E {who}'s vitality went up.
+0BFB99.C {who}'s speed went up.
+0BFBA7.B {who}'s luck went up.
+0BFBBF.10 {party} raised a magic barrier.
+0BFBD1.D {party} is protected by {item}.
+0BFBE0.B {party} was protected by {item}.
+0BFBED.C {item} is protecting {party}.
+0BFBFB.B {party} was wrapped in {item}.
+0BFC08.C {item} watched over {party}.
+0BFC16.8 {party} put up {item}.
+0BFC20.C {who} was sealed in {item}.
+0BFC2E.C The demons left.
+0BFC3C.F But {item} took the blow instead.
+0BFC70.A {demon} x{number}!
+0BFC87.9 {demon} and {demon} appeared!
+0BFC91.9 {demon} and {demon} are here!
+0BFC9B.5 {demon} x{number}
+0BFCAF.A What will {who} do?
+0BFCBA.32 {party} ran away...|............and escaped!
+0BFCEE.30 {party} ran away...|............and tripped!
+0BFD20.16 Oh no!! There's a wall behind you. You can't escape.
+0BFD38.E {party} spoke to the demons.
+0BFD48.14 Everyone is fighting with all their might.
+0BFD5D.E Attack which one?
+0BFD6C.C Is this okay?
+0BFD79.7 {who} attacks.
+0BFD82.B Oh no! The attack was dodged.
+0BFD8F.C All right! {who} dodged it.
+0BFDAC.E {number} damage to {who}.
+0BFDBC.1D {who} cast {skill}. But the magic was sealed.
+0BFDDB.C Oops! You missed.
+0BFDE9.B {who} is unharmed.
+0BFDF6.B It has no effect at all.
+0BFE03.8 It has no effect on {who}.
+0BFE18.E Finished off {number} {who}.
+0BFE28.9 {class} {demon} was defeated.
+0BFE32.9 The demons were defeated.
+0BFE3C.B {who} gained {number} EXP.
+0BFE49.D You got {number} in money.
+0BFE58.D You got {number} Magnetite.
+0BFE67.D You picked up Magic Stones: {number}.
+0BFE76.F You picked up Precious Orbs: {number}.
+0BFE87.7 You picked up {item}.
+0BFE90.E {who} went up a level!!
+0BFEA0.14 You are in battle. This is no time for that.
+0BFEB6.E It is in no state to talk.
+0BFEC6.9 Nothing is equipped.
+0BFED1.E No bullets are equipped.
+0BFEE1.F {who} returned to the computer.
+0BFEF2.E {who} has no special skills.
+0BFF02.E {party} took the demons by surprise.
+0BFF27.C {who}'s gun spat fire.
+0BFF35.9 {who} slashed at the target.
+0BFF40.B {who} changed places.
+0BFF4D.B {who} summoned an ally.
+0BFF5A.C {who} returned an ally.
+0BFF68.E {party} was attacked from behind.
+0BFF78.9 {who} reflected it.
+0BFF83.C Oh no! It was reflected.
+0BFF91.C {who} learned a new spell.
+0BFFB0.8 {who} is happy.
+0B802E.4 Law Hero:
+0B803E.14 Welcome to the Cathedral, holy land of the Messian Church, {hero}.
+0B8054.54 God's Thousand-Year Kingdom will soon become reality. But many demons have entered the Cathedral. We cannot await the coming of God like this.
+0B80B2.44 But some in Tokyo still dare to stand in God's way: the four oni in its four corners, who call themselves the Four Heavenly Kings.
+0B80F8.2D {hero}, please slay the Four Heavenly Kings. I cannot leave the Cathedral.
+0B8127.7 Please, I beg you...
+0B8137.1F ...Ah, at last the wrath of God has come down upon the earth.
+0B8158.28 Tokyo, which overflowed with evil power, has vanished completely.
+0B8182.1F You should go and see with your own eyes what became of Tokyo.
+0B81AA.11 Hello, {hero}. I'm glad you're safe.
+0B81C6.12 A problem has come up.
+0B81DA.34 At the Government Building in Shinjuku, Lord Vishnu is fighting the tenma Ravana, and is in grave danger.
+0B8210.20 Unless Ravana is defeated, God cannot descend to the Cathedral.
+0B8233.19 I still cannot leave the Cathedral.
+0B824E.28 Please help Lord Vishnu. {hero}, you're the only one I can count on. I beg you.
+0B8289.1F Demons still roam beyond here. It's dangerous.
+0B82AA.2F Our savior {law} also went deeper inside, but he hasn't come back yet.
+0B82DB.1B I won't tell you not to go, but please be careful...
+0B8318.19 This is a town for the Messians who came to the Cathedral.
+0B8333.26 This place is protected from the demons. It must be God's blessing.
+0B8365.1A {hero}! Are you all right!? We must treat you, quickly...
+0B8383.15 You defeated Lord Vishnu...
+0B8399.1B I have nothing more to say to you...
+0B83B6.31 When next we meet, I will strike you down as an enemy of God. I am truly sorry.
+0B83ED.2C Thank you, {hero}. Let us go on working together for God, and to build the Thousand-Year Kingdom.
+0B841B.4B I must go and do something for Lord Michael. {hero}, please slay the demons of Chaos who have entered the Cathedral.
+0B8469.C Well then, let's meet again.
+0B84AE.4 Chaos Hero:
+0B84C1.11 {hero}, you made it here at last...
+0B84D4.39 That was close. The Cathedral was nearly complete. But I won't let them have their way.
+0B850F.3F There are loads of demons in here already. They can't very well call God down to a place in this state.
+0B8550.35 Now we just have to clear out all of God's pawns who won't give up, and the Cathedral will be a fortress of Chaos.
+0B858F.28 By the way, let me tell you something good. Have you heard of the Four Heavenly Kings?
+0B85C0.3C {demon} is north, {demon} east, {demon} south, {demon} west.
+0B8600.10 Good. That makes it easy.
+0B8612.26 You need to meet them. To test your own strength, too.
+0B8641.25 Some of the Four Heavenly Kings are still left, it seems. Tokyo isn't worth protecting anymore.
+0B8667.13 We have to set them free...
+0B867F.6 ...What was that?
+0B8688.24 What on earth happened? Go and see what became of Tokyo. Please.
+0B86B5.1D Still alive, I see, {hero}. You're really something.
+0B86DE.38 It seems God sent the great flood. With the Four Heavenly Kings' power lost, it couldn't be held back.
+0B8718.2E If we hadn't taken over the Cathedral, we'd all have sunk to the bottom of the water along with Tokyo.
+0B8748.15 ...By the way, there's a problem.
+0B875E.37 At the Shinjuku Government Building, the tenma Ravana is keeping God from coming. The deity Vishnu is attacking him.
+0B8797.2B The fight is dragging on. Help Ravana and defeat Vishnu. I'm counting on you.
+0B87C8.53 The angels lost the Cathedral and are desperate. If they summon God by force and Ravana is beaten, no one will be left to guard the sky above the Cathedral.
+0B8824.5 Gaian:
+0B882C.1F It's full of demons further in. I can't guarantee your life.
+0B886D.3C This town was made by those who stormed the Cathedral. We turn no one away, but it's no place to relax.
+0B88B5.1A Are you all right, {hero}!? Get treated, quickly!
+0B88D3.15 I can't believe it. You beat Ravana...
+0B88E9.1D I helped you because we were friends once, but this is the end of it.
+0B8908.1C The next time we meet, we'll be enemies! Be ready!
+0B892A.20 You defeated Vishnu, {hero}? Looks like you've changed your mind.
+0B894C.2F Keep fighting to crush the forces of Law. We'll meet again soon enough.
+0B897D.4 See you.
+0B89A5.7 Merchant:
+0B89B5.3B I got my hands on a fine turtle. If I sell its meat as medicine for eternal youth... Heh heh heh, I'll be rich!
+0B89F5.10 If you want some, I'll sell you some later.
+0B8A07.4D You want to steal my profits? I'll never give up the turtl... Umm, er... That's a fine weapon you've got... Eh heh heh, you'd like the turtle?
+0B8A55.15 I-I'll give it to you, of course I will! Here, take it, take it!
+0B8A6E.1E ...The turtle? Oh, it wouldn't sell, so we all ate it.
+0B8A8E.C There goes my profit.
+0B8A9C.15 Oh, and it was my chance to get rich...
+0B8AD3.1A Help me! I want to swim in the sea again!
+0B8AEF.18 Help me! I'll do anything you say!
+0B8B09.C >Save the turtle?
+0B8B1C.1B Merchant's voice:|Hold it! What are you doing!
+0B8B54.10 You'll save me? Thank you!
+0B8B66.37 Take this as my thanks! Use it, and I'll swim to you any time. Bye now! Back to the sea I go!
+0B8BA5.6 >Obtained {item}.
+0B8BCA.17 In here is an offering to God.
+0B8BE6.1E You want the offering to God? You cannot have it.
+0B8C06.4E This creature is the pawn of an evil demon. As a sacrifice, it will be called to God. If this is not bliss, then what is happiness...?
+0B8C56.14 Do you insist on saving it?
+0B8C6E.1E Quite right. The offerings to God must never cease.
+0B8C92.1A You say that we must not kill in vain...
+0B8CAE.6 I understand.
+0B8CB5.27 We will not sacrifice it. Take it with you, wherever you like.
+0B8CE0.1E ...O God, what shall our next offering be?
+0B8D00.15 We must offer something else to God...
+0B8D34.1F Help me... Locked up in here, I'm gonna dry out...
+0B8D55.1D What did I ever do...? Please, I'm beggin' ya, help me...
+0B8D74.C >Save the octopus?
+0B8D87.1C Messian's voice:|What are you people doing there?
+0B8DC0.D Y-you're gonna save me...?
+0B8DCF.30 Now that I get a good look, you lot seem pretty tasty. But you saved me, so I won't eat ya.
+0B8E01.30 If ya wanna see me, use this flute. But I ain't never comin' up on land again.
+0B8F0D.9 >Heart of the Cathedral
+0B8F81.1D Old man:|The struggle for the Cathedral has not been settled.
+0B8FA0.23 Inside the Cathedral, the forces of Law and Chaos are mixed together.
+0B8FC5.21 The one who leads the army of Law is the seraph Michael, on 8F.
+0B8FE7.26 The one who leads the army of Chaos is the tenma Asura Lord, on B8.
+0B900E.1D As long as these two exist, the conflict will not end...
+0B9058.17 Law Hero:|{hero}, something terrible has happened.
+0B9071.1A {chaos} has started up the Cathedral's power reactor.
+0B908D.35 And the tenma Asura Lord has led the army of Chaos into B8 of the Cathedral.
+0B90C4.50 Lord Michael, on the top floor, is grieved by this. To win back the Cathedral, Asura Lord must be defeated...
+0B912D.1C Chaos Hero:|That {law}... He's sunk to being a pawn of God...
+0B914B.4B He's finally started the Cathedral's power reactor. And the archangel Michael has shown up on 8F, with the high angels in tow.
+0B9198.53 Asura Lord is on B8, but the forces of Law mean to summon God no matter who's in the Cathedral. I'll get rid of Michael before that... Rie, let's go!
+0B91EF.8 Chaos Heroine:|......
+0B9239.2D {hero}, {heroine}, the new Adam and Eve. The Thousand-Year Kingdom will soon appear on earth.
+0B9268.17 The path before you overflows with light.
+0B9283.22 With my power, I shall give you greater light still.
+0B92AB.8 >{class} {demon} joined the party.
+0B92C1.10 Then send away one of your allies and come back.
+0B92D4.29 So you have come, you sinners who fell to the temptation of demons and let yourselves be corrupted.
+0B92FF.14 Repent of your sins in death!
+0B931E.25 {demon}:|L-Lord Michael, the archangel, will bring heaven's punishment upon you...
+0B9391.39 Hero who fights for God, let us drive the wicked from the Cathedral and bring light to the earth.
+0B93D1.11 I shall give you my power.
+0B940E.28 You wicked ones, wrapped in darkness! Vanish from the earth, and your darkness with you!
+0B943F.20 {demon}:|...Glory... to the God of Law... and to God's Thousand-Year Kingdom...
+0B94AD.28 Oh, {hero}, child of man, overflowing with the power of Law! You have done well to come this far.
+0B94D7.2D Let us put an end to this last age of the century, with its endless destruction and slaughter.
+0B950B.1D Until peace comes to the earth, I shall follow you.
+0B9554.38 Fool! Do you mean to go on with the slaughter? {hero}, cursed child of man, drenched in blood!
+0B9597.2B {demon}:|...Though I fall here, the Thousand-Year Kingdom will soon appear on earth...
+0B95EF.22 {demon}:|Are you still led astray by demons? Will you not wake up?
+0B9613.68 People are weak. They waver, get hurt, and die... You are only wavering, {hero}. To look for a path that is neither Law nor Chaos is to chase an illusion.
+0B967E.3F Had you opened your heart, I could have awakened you at once... But I can wait no longer.
+0B96BF.2E Power without God gives birth to powerful demons. That is what you are now, {hero}...
+0B96EF.16 I cannot let a powerful demon live.
+0B9727.33 Damn, the door won't open! What do I do...? Are you saying I don't have the power to open it!
+0B975F.2B Chaos Heroine:|You do have the power. Calm down, {chaos}. There must be a way.
+0B9792.1E So you made it here, too, {hero}. I'm stuck, as you can see.
+0B97B2.23 If only this door would open, I could get to Michael...
+0B97E1.1D Oh! You have {item}!? Give it to me!
+0B9800.A >{chaos} put on {item}.
+0B980C.20 Chaos Hero:|...Ohh, p-power's welling up in me... Uoooh!
+0B984B.33 Wa ha ha ha! I opened it with one hand! Amazing! The power just keeps coming! Wa ha ha ha ha!
+0B9880.4A Ha ha ha! No one, ha ha, can beat me now! Ha ha ha! I've got power, ha ha, greater even than God's! Wa ha ha! Haa ha ha ha ha!
+0B98D3.46 Huh? Wh-what? M-my body... My... my body... aaargh!
+0B9925.5D Law Hero:|...One who sought nothing but power has met a wretched end... I pity him, but it is what he deserved, for he went on defying the will of God...
+0B9984.13 And now, {hero}, it is your turn.
+0B9998.41 You, too, will meet your end here, as one who defied God. I'm truly sorry it had to come to this...
+0B99DB.17 This is goodbye forever. Farewell!
+0B99FD.2D Law Hero:|...Is th-this... the will of God...? Am I... to die again...?
+0B9A2C.48 Wasn't I... the one God chose...? Offered up... to God... I see... I was... nothing but a sacrifice...
+0B9A81.1F Law Hero's voice:|Now, open the door and come in.
+0B9B05.31 Old man:|You have done well to come this far. Beyond here is the seraph Michael, sent by God.
+0B9B38.15 It was worth watching over you for so long...
+0B9B72.C Taishang Laojun:|Now, go.
+0B9BCC.2D The Cathedral will soon fall to Chaos. You, too, have done splendidly.
+0B9BFB.39 You humans have passion and desire. What worth is there in a peace won by suppressing them?
+0B9C42.3C I see... You want my claw? What a bold human... Very well. I shall give you {item}, which holds magical power.
+0B9C9B.20 Human... Flawed puppet, made by God.
+0B9CBD.25 You were doomed to perish from the start. I'll give you your last rites here!
+0B9CED.31 {demon}:|Urgh, to be given my last rites by one of God's flawed puppets... How low I have fallen...
+0B9D25.20 Asura Lord, who leads the army of Chaos, expects great things of you.
+0B9D8F.1F Ho ho ho ho ho! So you are the brave children of man who stand up to God.
+0B9DB2.32 If you keep on winning, I, too, who was made into a tyrant, may regain my true form. Ho ho ho ho ho!
+0B9DF0.33 You want my wing...? I can't refuse the wish of one who stands up to God. Ho ho ho ho ho!
+0B9E3F.25 Ho ho ho ho ho! Poor blind lambs who can only follow God, prepare yourselves!
+0B9E6F.2B {demon}:|...A little longer, and I'd have regained the form of Ishtar... Wh-what a shame...
+0B9EA2.2E Brave child of man, don't be drawn into the law and order that the pawns of Law preach. Ho ho ho ho ho!
+0B9F1D.23 A human who has joined the side of Chaos to fight? How admirable.
+0B9F4A.1D What? You want {item}? Very well. You need not tell me why.
+0B9F82.24 Damn you, impudent human! Taste the fangs of my revenge!
+0B9FB1.35 {demon}:|The strength of a mere human was greater than the sharpness of my fangs? It can't be...
+0B9FED.13 Do not be led astray by the pawns of God.
+0BA01B.4 Louis Cyphre:
+0BA022.1D It has been a while... What are you doing in a place like this?
+0BA045.46 You mean to defeat Asura Lord? The island to the west holds something useful. Without it, you stand no chance.
+0BA08F.3A Here's a tip. {class} {demon} has come to the western island, and would make a good ally.
+0BA0CD.26 You defeated Asura Lord? I never thought you had so much power.
+0BA0F4.23 But do you really believe you did the right thing?
+0BA151.43 Look at {law}, lying at my feet! That's the miserable end of justice without power. He's just like I used to be...
+0BA196.1D Justice doesn't create power. Power IS justice!!
+0BA1C4.7 Here I come, {hero}!
+0BA1D6.68 Chaos Hero:|...So this is the end of me, too... I never could beat {hero}. I was supposed to have power greater than God's... Was it all... a dream...? A bad dream... no... it was... a good dream...
+0BA24D.25 Chaos Heroine:|You defeated {chaos}. Do you feel nothing when you kill a friend!?
+0BA276.35 {hero}, you did well to make it here. Asura Lord is just ahead. By the way, Rie has something to say to you.
+0BA2B8.C Chaos Heroine:|...{hero}...
+0BA2DF.8 I'm Lilith.
+0BA2EC.46 {demon}:|You and I were the ones who were meant to become the new Adam and Eve. But I was kept away from you.
+0BA334.2E So I tried... to take someone dear to you... ...But I couldn't...
+0BA367.2A I'm sorry. I will never appear before you again. Goodbye, {hero}...
+0BA39D.E >{demon} left {item} behind.
+0BA3B9.24 Chaos Hero:|She was Lilith...? That woman fooled me again.
+0BA3DF.29 Damn, so I was just someone to make {hero} jealous? That really makes me mad.
+0BA40A.1F Oh, well. Asura Lord wants to see you. Hurry up and go.
+0BA42B.1B Me? Leave me alone for a bit. See you.
+0BA47A.B >{item} began to glow.
+0BA48A.15 Bathed in the light of {item}, the door opened.
+0BA4E2.49 I kept waiting for you to have a change of heart, but it was no use. Harmony, balance... they only exist to crumble someday!
+0BA543.35 Old man:|You have done well to come this far. Beyond here is the tenma Asura Lord, commander of the demon army.
+0BA57A.16 Your battle, too, will soon be over...
+0BA608.53 Haa ha ha ha ha! You've come at last, great hero who fights for God! You have a fighter's face, as one who trampled the corpse of an old friend, {chaos}, to get here.
+0BA65D.18 I shall send you to join your friend!
+0BA680.4F {demon}:|...A little more... just a little more... and I could have crushed God's Thousand-Year Kingdom... The Cathedral would be mine... and even the Great Lord Lucifer would respect me...
+0BA6D9.D Voice:|Well done...
+0BA6EE.2B But the archangel Michael must still remain. Climb the stairs of the Cathedral...
+0BA71C.E Now, come to me...
+0BA731.33 {hero}, I am {class} {demon}. To bury the Thousand-Year Kingdom, I have led the demons of Chaos into this Cathedral.
+0BA766.56 At first we meant to destroy the Cathedral, but half of it is already in our hands. And so I mean to take the whole of it.
+0BA7BE.1D We shall hand it over to the Gaians, to be their great temple.
+0BA7DD.2F There we shall worship, as equals, the ancient gods whom the God of Law once degraded to demons.
+0BA80E.37 To win the Cathedral, Michael must be done away with. Will you take on this great task, {hero}?
+0BA847.1B To reach Michael, you will need {item}.
+0BA864.18 Get {item}, {item} and {item}, and come here.
+0BA88A.1C Oh, you have all three. Then I shall turn them into {item}.
+0BA8C6.1C {demon}:|This should open the way to Michael.
+0BA8E4.2B But {item} is the source of a demon's power. Take great care not to use it too much.
+0BA911.8 I am counting on you, {hero}.
+0BA923.15 Go quickly, and get {item}, {item} and {item}.
+0BA97A.2D {demon}:|So you have come this far at last. It seems I must deal with you myself.
+0BA9A9.4D You sold your soul to the demons. You refused the hand God reached out for the sake of peace. You stand in the way of the Thousand-Year Kingdom... You false savior!
+0BA9FC.31 Or have you wavered, and shown your cowardly nature by choosing neither side, child of man?
+0BAA2F.8 In either case,
+0BAA37.1D I cannot let you live! Burn in the fires of hell!
+0BAA5F.38 {demon}:|...O God... I, {demon}, was not strong enough... I cannot be there to welcome you... Forgive me... ............
+0BAAC1.48 Mankind, the creation of God, has destroyed itself at last. The ruined world is chaos itself. The forces of Chaos must be glad.
+0BAB0B.56 But God has not abandoned mankind. In his mercy, God wishes to save mankind from the abyss of despair, and to give it the chance to begin again.
+0BAB63.E That is God's salvation: the Thousand-Year Kingdom.
+0BAB72.20 It is a world where eternal peace comes under God.
+0BAB94.30 And for the Thousand-Year Kingdom we needed the Cathedral, where God will descend, and the Messian Church, which worships God.
+0BABC6.42 To win back the Cathedral from the demons, Asura Lord must be defeated. But to reach Asura Lord, we need {item}.
+0BAC0A.2D Lord Michael says that {item} can be made by fusing three seraphim, but...
+0BAC39.1A Where could we go to have them fused?
+0BAC58.13 Oh, we must get {item} soon...
+0BAC88.1D {demon}:|You have done well. Now, go to the roof of the Cathedral.
+0BACCC.D Messian:|Welcome to the Cathedral.
+0BACDB.25 Here you, too, will be able to see God with your own eyes.
+0BAD0A.1C Old man:|Will I be able to see God, too?
+0BAD2D.21 Head of the Messian Church:|Thanks to the Cathedral, my life was unexpectedly saved.
+0BAD50.12 This, too, must be the will of God.
+0BAD71.33 The Cathedral is done at last, and now demons and heathens have got in. What shall we do with them?
+0BADA6.28 God was angered. God washed unclean Tokyo away.
+0BADD5.25 Messian:|They say the archangel is already here. I want to meet him soon.
+0BAE01.37 Man:|I don't plan to become a Messian, but if I pretend to believe, they let me stay in this town.
+0BAE3B.12 Quite a few people here think like that.
+0BAE57.21 Gaian:|We must make the Cathedral the property of our Gaian order, no matter what.
+0BAE7F.35 High priest of Gaia:|Behold! The Messians' God tried to wipe out every living thing on earth!
+0BAEB6.1B If we are to survive, we must take the Cathedral.
+0BAED8.1B Gaian:|Our plan to take over the Cathedral was a success.
+0BAEFA.31 Gaian:|It's not only lesser demons in the Cathedral. The big demons of Chaos have come, too.
+0BAF2D.14 The high priest told me in secret.
+0BAF48.29 Gaian:|No Messians have sneaked in here, have they? If I find one, they won't get off lightly!
+0BAF77.22 That great flood must have been their doing, too.
+0BAFA8.25 I came here thinking I might do some business, but...
+0BAFCF.14 All the good spots are taken.
+0BAFE5.21 If I'd stayed in Tokyo, I'd be at the bottom of the sea by now.
+0BB012.21 You hear voices from both sides. You know both of them.
+0BB035.2E Voice from the right:|{hero}! Are you still wavering? Please think again!
+0BB065.42 Voice from the left:|Don't listen to that hypocrite! You've seen it over and over: without power, you can't do anything!
+0BB0AB.15 {law} and {chaos} go on arguing.
+0BB0C7.11 You no longer hear the voice from the right.
+0BB0DE.12 You no longer hear the voice from the left.
+0BB0FA.12 Voice:|Keep going forward...
+0BB111.3F {law}'s voice:|However much I call to him, {chaos} won't listen. Has he sold his soul to the demons?
+0BB152.D >{law} no longer seems to be here.
+0BB164.46 {chaos}'s voice:|{law} just swallows whatever God and the angels say. It's as if he's stopped thinking for himself.
+0BB1AC.D >{chaos} no longer seems to be here.
+0BB218.1D It has been long since a human last appeared before my eyes.
+0BB23A.2B But now I have no wish but to defeat my old enemy, Ravana.
+0BB267.33 Ravana would stand in the way when God descends to the Cathedral. He must be removed at all costs.
+0BB29C.1D And so must the impudent human who stands in my way!
+0BB2BC.20 Oh, you are the human worthy to wield my power.
+0BB2DF.15 Let us bury Ravana together.
+0BB2F4.14 Let us open the way for God to the Cathedral.
+0BB30E.6 >{demon} joined the party.
+0BB321.4 Then send away one of your allies.
+0BB32A.31 Curse you! A mere human, standing in my way? Are you an incarnation of Ravana!?
+0BB366.32 Not a god, nor a demon... not even an incarnation of Ravana... To lose to a mere human...
+0BB404.7 A human...?
+0BB40E.28 Listen! I am about to settle things with Vishnu once and for all.
+0BB438.21 If I fall here, nothing will stand between the heavens and the Cathedral.
+0BB45D.F So you defeated Lord Vishnu.
+0BB471.1D Lord Vishnu is strong. Lend me your power!
+0BB48E.32 I shall join you, and we shall fight together to crush God's plot.
+0BB4D8.B Then I shall join you once you have sent away one of your allies.
+0BB4E8.20 You dare to face me? Is it because you have Vishnu's power?
+0BB508.11 How amusing. I shall play with you for a while.
+0BB524.1C Once again I fail to slay Lord Vishnu, and perish...
+0BB550.26 {demon}:|Wait! You killed my father, Ravana! I won't let you escape!
+0BB57F.A {demon}:|I... I have failed...
+0BB5BA.26 {heroine}:|Hey, {hero}, don't you feel something? Like a powerful presence...
+0BB5E2.11 >You sense a presence...
+0BB5F5.11 Voice:|It seems you are the ones.
+0BB60D.19 {demon}:|What, you're still just greenhorns.
+0BB62A.F Why is Louis Cyphre afraid of you?
+0BB63B.1F Then I shall sink you in a sea of blood with my own hands.
+0BB665.28 {demon}:|...So I'm the one to sink in a sea of blood. No wonder Louis Cyphre was afraid...
+0BB696.F But Louis Cyphre did ask me a favor.
+0BB6B2.15 If you wish, I'll be your ally.
+0BB6C9.6 >Make {demon} your ally?
+0BB6D1.10 {demon}:|I see. Then I'll stay here.
+0BB6E1.E I'll watch from afar.
+0BB6F3.14 Show me what you can do.
+0BB70F.17 I am {demon}. "I'm at your service..." Is that what I should say?
+0BB73F.2C Then send away one of your allies and come here, and I'll join you. Whether you come back or not is up to you.
+0BB7B4.17 ...You can't want anything from an old wreck like me.
+0BB7CE.B Have you brought the seraphim?
+0BB7DC.25 You need {item}...? You are trying to do something outrageous.
+0BB803.C The three seraphim
+0BB825.F are all here, it seems...
+0BB837.1C Then I'll fuse them for you. It's been a long time. I can't wait.
+0BB856.B Here is {item}... Take it with you.
+0BB889.1E - bring them. Unless their powers are joined, I can't make {item}.
+0BB8A9.20 And for one who can't make allies of the seraphim, {item} would be useless anyway.
+0BB8D6.11 Now that you have {item}, you can't have any more business here.
+0BB8F1.15 But even if I make it, you can't carry it. Come back with fewer belongings.
+0BB92D.8 {party} obtained {item}.
+0BB9D2.8 {party} found {item}, but could not carry it.
+0BB9DC.19 The great city of Tokyo sank to the bottom of the sea.
+0BBA3B.2A My magical power was sealed in this statue to protect the west of Tokyo.
+0BBA67.22 But now that I am your ally, it is no longer needed...
+0BBA8C.10 Who dares come near me!
+0BBAB1.30 You have come at last, human who shall command me. I, {class} {demon}, shall fight at your side.
+0BBB0C.20 My duty is to fight the likes of you. Now, have at you!
+0BBB56.35 {demon}:|...You are strong enough to defeat even me. If I follow you, my guardian deity will surely forgive me.
+0BBB8E.9 I have been waiting for you, {hero}.
+0BBBF3.2F This statue holds my sealed power, to protect the south of Tokyo by order of a certain great man.
+0BBC24.10 Now its duty, too, is over.
+0BBC37.16 To have come here, you must be no ordinary human.
+0BBC62.3D A certain great man ordered me to follow a human like you when one appeared. I, {class} {demon}, shall follow you.
+0BBCCA.1E But you are only a human. I'll teach you that you cannot win!
+0BBD12.2C {demon}:|I give up! I am humbled! I haven't lost since I lost to that great man. I shall follow you.
+0BBD41.6 You have come, {hero}.
+0BBDA3.1B This statue is my other self, which protects the east of Tokyo.
+0BBDC0.1C By order of our guardian deity, it has long stood here...
+0BBDDF.2B Are you the {hero} I have heard of? Under our guardian deity, we have protected the four corners of Tokyo.
+0BBE24.37 But our oath to him has now come to its end. I, {class} {demon}, shall fight under {hero}.
+0BBE87.24 I feel extraordinary power. It seems I'll have some fun, for the first time in ages.
+0BBEAD.13 Now, show me your strength!
+0BBEEA.26 {demon}:|It is as our guardian deity said. A human has come who can defeat us.
+0BBF12.17 {hero}, I, {demon}, shall fight at your side.
+0BBF2C.5 Oh, it is you, {hero}.
+0BBF8D.25 This statue holds my sealed magical power. It protected the north of Tokyo.
+0BBFB5.25 Human, if you set foot here, you must be prepared for what comes.
+0BBFEF.2A We, the Four Heavenly Kings, swore an oath to Taira no Masakado, the guardian deity of Tokyo:
+0BC01B.2B to protect and govern the four corners of Tokyo until a human came who could beat us.
+0BC048.20 And now you have come. I shall give {hero} my power.
+0BC093.1A In the name of {demon}, I shall fight you! Here I come!
+0BC0BD.1E {demon}:|...M-my Lord Masakado! {class} {demon} has been defeated here...
+0BC0FA.2C I never thought I would lose to a human. But now my promise to Lord Masakado is fulfilled.
+0BC128.26 From now on, {hero}, I, {class} {demon}, shall be with you and fight at your side.
+0BC151.C So you have come again, {hero}.
+0BC21D.37 Lord Masakado:|I am Taira no Masakado, who for a thousand years has been the guardian of Tokyo.
+0BC256.61 It seems my duty, too, nears its end. Tokyo became the stage for the strife of Law and Chaos, and lies in ruins. It is no longer worth protecting. And above all, a child of man like you has appeared...
+0BC2B9.69 Your strength surpasses even the kishin to whom I left the four corners. Your coming will end the conflict and open a new age. Law or Chaos: the side you take will be the victor...
+0BC324.2D I shall give you this. My duty is over, and I need it no longer. Accept it.
+0BC366.10 Lord Masakado:|Farewell, then.
+0BC382.1E If you cannot carry it, come back with fewer belongings.
+0BC3BB.20 Synthesized voice:|{item}... {item}... {item}... {item}...
+0BC3DD.C >The door is broken.
+0BC42F.27 Mad scientist:|Hee hee hee hee! It's running, it's running! The control system of the robot police!
+0BC458.2B Now men and demons alike will be slaughtered! You can all go to hell! Hee hee hee!
+0BC485.2F ...Don't tell me you came to stop me? Oh no, you don't! Go! Robot army!
+0BC4CC.14 >The control system is running. Destroy it?
+0BC4E5.14 {party} approached the control system to destroy it.
+0BC500.18 {demon}:|EMERGENCY! SYSTEM ACTIVATED.
+0BC51A.14 INTRUDERS WILL BE ELIMINATED AT ONCE.
+0BC541.11 >{party} found {item}
+0BC555.3 in the wreckage.
+0BC563.16 Mad scientist:|Oh, my army of robots...
+0BC580.3 in the wreckage, but could not carry it.
+0BC591.21 {chaos}:|Hey, you look well. I've got a lot stronger, too.
+0BC5B4.E Do you want to settle it here?
+0BC5C6.1E Ha ha, just kidding. By the way, here's some advice.
+0BC5E6.1B Never go to Ikebukuro, up ahead.
+0BC603.1F I'm saying this for your own good. Do as I say.
+0BC62F.2C Man:|Whoa, I'm not an enemy. I'm just looking around for anything worth picking up.
+0BC66B.1B {law}:|...{hero}... I came to ask you a favor.
+0BC688.37 Someone is trying to start up the control unit of the robot police, in the building that was police headquarters.
+0BC6C1.34 Please stop them. I lost my life and have no body, so there's nothing I can do.
+0BC6F7.2F Turn right up ahead for the town of Ginza. Go straight on for the building that was police headquarters.
+0BC728.18 Please, {hero}. You're the only one I can ask...
+0BC74E.2A Messian:|I came because I heard the Messiah appeared here...
+0BC77A.36 However hard I pray, our Messiah does not appear. Is my faith not strong enough?
+0BC7BE.20 Man in a wheelchair:|Well, if it isn't {hero}! So you survived, too.
+0BC7E0.17 Has the program I gave you been useful?
+0BC7F9.25 By the way, you can only summon three allies at once. Isn't that inconvenient?
+0BC822.D Surely that can't be so.
+0BC833.6 I thought so.
+0BC839.1B Then I'll make it four allies at once.
+0BC870.9 >{class} {demon} is here.
+0BC895.F {demon} came back to its senses.
+0BC8A6.14 {demon}:|What was I doing...?
+0BC8BD.14 It seems you lot saved me.
+0BC8D3.15 You can go through here as you like. So long!
+0BC8EF.9 {demon}:|I can't let you pass here.
+0BC902.14 {hero}! I-I'm so glad you're safe.
+0BC918.37 A strange machine sent me flying, and I lost my mind. I ended up as a guard dog in a place like this.
+0BC957.1A Will you let me join you once more?
+0BC975.1D I see... Then I shall wait here until you do.
+0BC9A2.F Then I shall go with you.
+0BC9C6.F >But you have no room for more demons.
+0BC9DA.10 >But you already have the same ally.
+0BCA00.30 {demon}:|Hey, {hero}, long time no see. I'm fighting to crush God's plot now.
+0BCA32.24 By the way, I've got a partner now, too. Her name's Rie.
+0BCA59.11 >The girl smiled without a word.
+0BCA70.24 So you made it to Destiny Land. I knew you had it in you.
+0BCA96.44 But you're still wavering, neither here nor there. Someone as good as you, listening to the Messians and their hypocritical rubbish...
+0BCADD.1F {chaos}:|It looks like you'll understand what I'm thinking.
+0BCAFE.1F At least you haven't fallen for the Messians' hypocrisy.
+0BCB1F.38 I've got things to do, too. If we're still alive, let's meet again... Oh, right, there's one more thing.
+0BCB59.28 The Great Earth Mother Echidna is here in Destiny Land. Go and hear what she has to say.
+0BCB84.2C {chaos}:|{hero}... Do you really believe that what you do is justice?
+0BCBB2.8 Can you answer that?
+0BCBBB.1E What you're doing is the same as what I'm doing!
+0BCBDB.21 The only difference is your excuse, that it's "for God".
+0BCBFD.22 No, you use God's name and pretend to be just. That makes you even worse!
+0BCC21.26 Rie! Stay back! I'll tear off that mask of justice!
+0BCC4D.19 {demon} suddenly attacked!
+0BCC77.28 {demon}:|You're not bad... But next time it won't go like this.
+0BCCA7.C >{chaos} and the girl left.
+0BCCC8.2E You know, I don't like that girl who was with {chaos}. I wonder why...
+0BCCF8.13 {hero}! Are you all right!? Hang in there!
+0BCD29.31 Art thou {hero}? I am the goddess {demon}, who in the distant past gave birth to all that lives.
+0BCD5C.19 I hold up this Destiny Land with my own body.
+0BCD7A.26 Now those who worship the God of Law plot to rule the world.
+0BCDA2.50 Claiming to save the people, they mean to bring the God of Law down to earth. The Cathedral being built in Tokyo Bay is made for that purpose.
+0BCDF4.4F Once the God of Law descends, the people will suffer more. In the name of faith, he will make them swear loyalty from the heart.
+0BCE45.31 Only those whose loyalty is certain will be chosen, to build the Thousand-Year Kingdom. That is their plot.
+0BCE78.63 The God of Law cast many gods, and me, down to the demon world. The age of ancient gods and humans together ended. Must that happen again?
+0BCEDD.41 The Gaians, who believe in the ancient gods, mean to take over the Cathedral. To help them, I have come here, and brought all of Destiny Land with me.
+0BCF25.44 To complete the Cathedral, Messians are sent there from Shinagawa. They are worked to death, and when they die, it is said, they are called to God.
+0BCF6C.16 The angel who commands this is in Shinagawa.
+0BCF87.12 First, that angel must be defeated.
+0BCFA5.13 Wilt thou hear my tale once more?
+0BCFBC.1B Wilt thou undertake to defeat the angel in Shinagawa?
+0BCFDC.44 As thou seest, I hold up Destiny Land and cannot go to Shinagawa. {hero}, I put my trust in thee. Please think it over...
+0BD028.10 {hero}, thou art my only hope.
+0BD03C.C Thou wilt do it!
+0BD049.16 I was right to put my trust in thee.
+0BD05F.6 I am counting on thee.
+0BD06B.24 Hast thou not defeated the angel yet? Make haste, or the Cathedral will be completed.
+0BD093.2D It seems I cannot persuade thee. {chaos} said that thou wert promising...
+0BD0C3.3 Ah, that angel...
+0BD0C6.1B Thou hast slain the angel Haniel, I hear. Well done.
+0BD0E8.29 Now, the Gaians' plan to take over the Cathedral is about to begin.
+0BD113.15 {hero}, wilt thou lend them thy aid?
+0BD12C.16 What! Thou wilt not grant my request!
+0BD145.16 Then I shall tear thee limb from limb!
+0BD16F.20 Then I shall lay a bridge to the Cathedral. Go outside, and head south.
+0BD1AD.1B Voice:|Gwah! Gwah! Gwah! Gwah! I'll test your luck! Gwah! Gwah!
+0BD1CD.19 Gwaaah! Y-you lucky thing! Gwah! Gwah! Gwah! Gwah! Gwah! Gwah!
+0BD23B.13 Gwah! Gwah! What bad luck! Gwah! Gwah! Gwah! Gwah!
+0BD250.21 Voice:|WELCOME TO|TOKYO DESTINY LAND
+0BD273.9 Welcome to Destiny Land!
+0BD27E.23 This is where people test their destiny. Now, how will you do?
+0BD2C4.22 You were lucky. With good luck, this world is heaven!
+0BD344.1F You were unlucky. With bad luck, all you can do is die!
+0BD36E.24 Man:|Come on, come on! Try your luck, and let's tell your destiny!
+0BD394.2E Go on inside, and wherever you end up is your destiny. What will you find? Wait and see!
+0BD3C4.12 It only costs 5000 Macca.
+0BD3D8.E >Pay 5000 Macca?
+0BD3EA.12 Man:|If you're not paying, it's goodbye.
+0BD409.17 There are four entrances. Go in by any one you like.
+0BD42B.14 You haven't got enough money! Don't mess with me!
+0BD44D.1B {demon}:|Those bastards of Chaos, locking me up in here...
+0BD46A.1D So you've finally come to kill me! I won't go down that easily!
+0BD4AD.1B {demon}:|Cursed pawn of God! I'll cut you down!
+0BD4EB.1D Your soul was drawn to us, to Chaos!
+0BD519.17 Now, go! Fight for us, for Chaos!
+0BD545.21 You who have reached me are a messenger of the light...
+0BD576.26 I have no strength left to do anything for you...
+0BD5B2.22 Demon Summoner:|You there, Demon Summoner! Stop! That's a nice handheld computer you've got.
+0BD5D6.20 Leave it here and keep quiet, and I'll spare your lives...
+0BD5F8.24 Hmph, so you won't leave it. Then I'll make you leave it!
+0BD67F.27 Demon Summoner:|I don't believe it... I lose... My remaining ally is yours.
+0BD6B7.11 >{demon} is here. Make it your ally?
+0BD6CE.10 Demon:|I am {class} {demon}. I'm at your service...
+0BD6F3.15 You have no room for more demons. {demon} can't join you.
+0BD70F.23 Demon Summoner:|Leave me alone. I'm busy gathering allies right now.
+0BD734.11 You took out most of them, after all.
+0BD748.21 ...But my allies are all dead. I'll give you Magnetite, so let me go.
+0BD76B.16 >{party} obtained 10000 {mag}.
+0BD796.17 No entry here! Do you have the thing?
+0BD7B6.B You don't have it. I can't let you through.
+0BD7C2.10 Could you be one of Gotou's spies?
+0BD7D9.19 Show me. ...It's the real thing, all right. Go on through.
+0BD7F8.A {hero}, isn't it? Please go in.
+0BD808.14 I'm so worried about our leader, I can't sit still.
+0BD82E.8 Thank you for your hard work.
+0BD83C.19 Everyone's gone to look for our leader. I'm minding the place.
+0BD857.25 When we find out where our leader is, the members will gather at the usual BAR.
+0BD87F.E Thank you for saving our leader.
+0BD8AD.14 Resistance man:|You did well to find our hideout.
+0BD8C6.12 {law}:|Are you the leader of the Resistance?
+0BD8DA.1D Resistance man:|Wait a moment! I'm not the leader.
+0BD8F9.1E We can't let outsiders meet our leader.
+0BD919.29 Girl's voice:|Those people are all right. I will meet them myself.
+0BD944.22 Resistance man:|Are you sure? ...Understood. Our leader is in the back.
+0BD978.10 Girl:|I'm glad you came.
+0BD989.22 {hero}... {law}... {chaos}... I have been waiting for you.
+0BD9AD.F I am {heroine}, the leader of the Resistance.
+0BD9BF.F {law}:|Your name is {heroine}, too?
+0BD9D0.1E Resistance leader {heroine}:|You should remember me.
+0BD9F0.25 In a dream, I was about to be sacrificed, and you saved me.
+0BDA17.2C And I've been waiting for you to really appear and come to save me...
+0BDA45.58 There is something I must tell you... In Tokyo, a man named Gotou is summoning demons. He means to use their power to make the world as he wants it.
+0BDA9F.3D The American ambassador, Thorman, saw him as a threat, and has sent in the army to put him down.
+0BDADE.5B We can't stop Gotou, and we can't stop the American army. At this rate, Tokyo will be destroyed. Please, work together with us.
+0BDB3B.28 First, save the people who were captured because they have the same name as me...
+0BDB66.18 {law}:|Do you know where {heroine} is!?
+0BDB80.34 {heroine}:|...... And then, crush Ozawa's gang, who now work as Gotou's pawns...
+0BDBB7.13 {chaos}:|Hey! What did you just say!?
+0BDBCB.B You said Ozawa!
+0BDBD8.17 {heroine}:|...... Please, lend us your strength.
+0BDBF1.1F {law}:|If my strength is of any use, I'll gladly lend it to you.
+0BDC12.1C {chaos}:|Ozawa's enemies are my friends. I'll lend you a hand.
+0BDC30.15 >Lend your strength to {heroine}, the leader of the Resistance?
+0BDC49.19 {law}:|{hero}, this is no time to stand by and watch.
+0BDC64.1F {chaos}:|That's right! We saved her in the dream, didn't we?
+0BDC88.A {heroine}:|Thank you so much.
+0BDC97.18 Woman's voice:|Heh heh heh... So this is where you were.
+0BDCD1.19 Yuriko:|I've finally found the real {heroine}!!
+0BDCED.14 I'm taking {heroine} to Ozawa...
+0BDD1E.19 Resistance man:|What's wrong!? What happened...?
+0BDD38.F What!? Our leader's been kidnapped!
+0BDD49.27 ...I can't believe it. There's no time to lose. We're going to save our leader!
+0BDD75.10 >The members of the Resistance left.
+0BDD88.1D You're badly hurt! Go and get treated right away.
+0BDDB6.1B {demon}:|What do you want? If you value your life, stay away!
+0BDDD3.12 Or did Ozawa send you?
+0BDDE9.18 Then go home, before I change my mind!
+0BDE07.19 Unless Ozawa comes himself, I can't let anyone through!
+0BDE31.C >Go inside?
+0BDE74.28 Man:|Who are you? I'm a poor wretch who has to work for Ozawa.
+0BDE9E.39 Ozawa catches all who disobey him and brainwashes them. I'm his tool for that: a Psycho Diver.
+0BDED9.3E Because of my psychic powers, day after day I'm forced into people's minds. The rest of the time, I'm in a cell.
+0BDF1B.3D But Ozawa has joined hands with the demons. I can't defy him. Oh, I'm so sick of it... Heh heh heh, listen to me, grumbling away.
+0BDF5D.9 ...Hm? {hero}...
+0BDF6C.27 Psycho Diver:|I knew right away that you were coming. I felt your minds moving.
+0BDF95.1D By Ozawa's orders, people hardly ever come here.
+0BDFB6.32 Something is wrong with your mind. Your partner, who is like your other half, is in danger.
+0BDFEA.10 You'd better save her soon.
+0BE000.24 Hm? You defeated Ozawa!? Then it's safe for me to go outside!
+0BE028.E Thank you. I'm free at last.
+0BE03B.23 I've been dying for a drink. Now I'm going to drink all I want!
+0BE066.1F At every full moon, a voice calls out to the mind of {hero}.
+0BE087.37 Something seems to have entered the mind of the one who is calling. It's affecting your mind, too.
+0BE0C0.39 ............ The voice belongs to a girl in Shibuya. To thank you for saving me, I'll see what I can do.
+0BE0FB.E I'll go on ahead to Shibuya.
+0BE146.1E Commander:|Welcome, all of you. I have been waiting. I am Gotou.
+0BE166.2E You must hate me for what happened to {heroine}. But first, I want you to hear me out.
+0BE197.24 At this very moment, in the name of God, a plan is under way to create the Thousand-Year Kingdom.
+0BE1BD.28 The Thousand-Year Kingdom... Those who live there, they say, are promised eternal peace.
+0BE1E7.4A But only a handful, chosen by God, may enter. All others will be wiped out by the American army, by the will of God.
+0BE233.3D Even now, unknown to you, the ancient gods are holding off a missile attack on Japan...
+0BE272.25 But we are still far too weak. I ask you to lend us your strength.
+0BE29B.24 I shall give you a little more time to find your answer...
+0BE2C2.5 Gotou:
+0BE2CD.25 It seems you have not made up your minds. Will you hear me out once more?
+0BE2F6.1D It seems you have made up your minds. Will you lend me your strength?
+0BE317.27 So you defy me? Then you shall not leave here alive!!
+0BE383.27 Gotou:|So the demons were no match for you. Then I'll bury you with my own hands.
+0BE3BF.28 Gotou:|Did you never think... about what will happen if I die...?
+0BE3F1.1D It seems the pawns of God have talked you round.
+0BE413.8 Gotou:|You will lend me your strength!
+0BE41C.11 Then go to the American embassy.
+0BE42F.2A Persuade the American ambassador to stop the army's attack. I am counting on you...
+0BE45C.A >No one is here...
+0BE475.22 Soldier:|Did you come here to join our forces, too?
+0BE49E.32 Soldier:|Commander Gotou is a great man. If he orders it, I'll do anything.
+0BE4D7.39 Soldier:|Commander Gotou even summons demons. What does he mean to do? I'm getting scared...
+0BE51D.1F Woman:|Help me! I haven't done anything wrong!
+0BE53E.8 >Save her?
+0BE54D.2C Woman:|I'm saved! Come to think of it, there was one more girl, but they took her away somewhere.
+0BE58E.F Girl:|Please, help me...
+0BE5AE.17 Thank you. Someone called {law} came here a little while ago.
+0BE5C7.27 He tried to save us, but too many guards came, and he couldn't.
+0BE603.15 Little girl:|Help me! I'm scared!
+0BE627.18 Yay! Thank you! I'm {heroine}! They kidnapped me!
+0BE67A.18 Ozawa:|You little punk! Don't get cocky with me!
+0BE694.26 What do you mean, demons!? Talking in your sleep, are you? Hey, you lot, rough him up some more!
+0BE6BC.1F >A boy is surrounded by a gang and being beaten.
+0BE6DD.21 {law}:|How awful... I can't forgive cowards like that.
+0BE700.D What are you doing! Stop it!
+0BE718.29 Ozawa:|Tch, we've got company. Oh, well. Don't you ever mess with me again.
+0BE746.32 Boy:|...I won't... lose to... scum like you... ...I'll never lose...
+0BE77C.D {law}:|Are you all right?
+0BE78B.2C Boy:|Shut up! It's too late now... If I just had the power, I'd show you...
+0BE7BB.1D {law}:|What should we do, {hero}? He's still talking like that.
+0BE7DA.17 Boy:|...H-hey... What did you just say?
+0BE7F3.C ...You said... {hero}...
+0BE80B.31 You're... {hero}? So that wasn't just a dream after all. Then you must be {law}...
+0BE83E.10 {law}:|...And you're {chaos}.
+0BE850.24 {chaos}:|I see. Looks like you saved me. Ugh... damn it all!
+0BE876.12 If only I had more power...
+0BE889.1D On my own, I can't even beat scum like them...
+0BE8A8.1D If I can't beat Ozawa's gang, there's no way I can beat demons.
+0BE8C7.14 Please! Let me join you, too!
+0BE8DD.12 I'm coming with you, even if you say no.
+0BE900.17 Ozawa:|You! Don't you set foot in here!

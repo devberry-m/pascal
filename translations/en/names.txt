@@ -1,0 +1,856 @@
+# Names, by table and entry number. See glossary.md.
+
+demon.00 Vishnu
+demon.01 Indra
+demon.02 Fudo Myo-o
+demon.03 Odin
+demon.04 Arahabaki
+demon.05 Loki
+demon.06 Lakshmi
+demon.07 Kikuri-Hime
+demon.08 Sarasvati
+demon.09 Kushinada-Hime|Kushinada
+demon.0A Ame-no-Uzume|Ame-Uzume
+demon.0B Asura Lord
+demon.0C Shiva
+demon.0D Mahakala
+demon.0E Seiten Taisei|Seiten T.
+demon.0F Indrajit
+demon.10 Yama
+demon.11 Ravana
+demon.12 Agni
+demon.13 Bishamonten
+demon.14 Nio
+demon.15 Take-Mikazuchi|Mikazuchi
+demon.16 Hinokagutsuchi|Hinokagu
+demon.17 Jikokuten
+demon.18 Komokuten
+demon.19 Zochoten
+demon.1A Nagasunehiko|Nagasune
+demon.1B Take-Minakata|Minakata
+demon.1C Omononushi
+demon.1D Kotoshironushi|Kotoshiro
+demon.1E Hitokotonushi|Hitokoto
+demon.1F Michael
+demon.20 Gabriel
+demon.21 Raphael
+demon.22 Uriel
+demon.23 Cherub
+demon.24 Throne
+demon.25 Dominion
+demon.26 Virtue
+demon.27 Power
+demon.28 Archangel
+demon.29 Angel
+demon.2A Ananta
+demon.2B Maya
+demon.2C Baek Yong
+demon.2D Vritra
+demon.2E Ganga
+demon.2F Coatlicue
+demon.30 Garuda
+demon.31 Yatagarasu
+demon.32 Phoenix
+demon.33 Jatayu
+demon.34 Feng Huang
+demon.35 Barong
+demon.36 Chimera
+demon.37 Narasimha
+demon.38 Nandi
+demon.39 Gui Xian
+demon.3A Kirin
+demon.3B Pabilsag
+demon.3C Bai Ze
+demon.3D Unicorn
+demon.3E Salamander
+demon.3F Undine
+demon.40 Sylph
+demon.41 Gnome
+demon.42 Flaemis
+demon.43 Aquans
+demon.44 Aeros
+demon.45 Erthys
+demon.46 Kali
+demon.47 Hariti
+demon.48 Rangda
+demon.49 Scylla
+demon.4A Dakini
+demon.4B Gorgon
+demon.4C Taraka
+demon.4D Lamia
+demon.4E Hanuman
+demon.4F Ganesha
+demon.50 Kinnara
+demon.51 Tengu
+demon.52 Choronzon
+demon.53 Onkot
+demon.54 Loa
+demon.55 Watcher
+demon.56 Isora
+demon.57 Apsaras
+demon.58 Kinnari
+demon.59 Vampire
+demon.5A Succubus
+demon.5B Incubus
+demon.5C Calon Arang
+demon.5D Celuluk
+demon.5E Lilim
+demon.5F Nightmare
+demon.60 Khyak
+demon.61 Imp
+demon.62 Oberon
+demon.63 Senko
+demon.64 Cu Chulainn
+demon.65 Tam Lin
+demon.66 Troll
+demon.67 Senri
+demon.68 Hobgoblin
+demon.69 Elf
+demon.6A Kelpie
+demon.6B Rusalka
+demon.6C Gandharva
+demon.6D Dryad
+demon.6E Jack-o'-Lantern|Jack-o'-L.
+demon.6F Jack Frost
+demon.70 Goblin
+demon.71 Pixie
+demon.72 Flauros
+demon.73 Fleurety
+demon.74 Abaddon
+demon.75 Samael
+demon.76 Marchosias
+demon.77 Ose
+demon.78 Decarabia
+demon.79 Leonard
+demon.7A Orobas
+demon.7B Sitri
+demon.7C Berith
+demon.7D Forneus
+demon.7E Gamigin
+demon.7F Andras
+demon.80 Pendragon
+demon.81 Yamata-no-Orochi|Orochi
+demon.82 Itzamna
+demon.83 Quetzalcoatl
+demon.84 Yurlungur
+demon.85 Naga Raja
+demon.86 Siren
+demon.87 Badb Catha
+demon.88 Gu Huo Niao
+demon.89 Harpy
+demon.8A Griffon
+demon.8B Cerberus
+demon.8C Rakchalango
+demon.8D Orthrus
+demon.8E Tammuz
+demon.8F Stonka
+demon.90 Nekomata
+demon.91 Tangki
+demon.92 Cu Sith
+demon.93 Sanki
+demon.94 Yaksha
+demon.95 Nata
+demon.96 Mezuki
+demon.97 Gozuki
+demon.98 Yakshini
+demon.99 Spartoi
+demon.9A Shuten-doji
+demon.9B Turdak
+demon.9C Ibaraki-doji
+demon.9D Pulukishi
+demon.9E Momunofu
+demon.9F Bogle
+demon.A0 Azumi
+demon.A1 Atlas
+demon.A2 Giant
+demon.A3 Sarutahiko
+demon.A4 Kawancha
+demon.A5 Dwarf
+demon.A6 Bucca-boo
+demon.A7 Tsuchigumo
+demon.A8 Fachan
+demon.A9 Kobold
+demon.AA Knocker
+demon.AB Brownie
+demon.AC Werewolf
+demon.AD Werecat
+demon.AE Weredog
+demon.AF Scanner
+demon.B0 Magus
+demon.B1 Temple Knight|T.Knight
+demon.B2 Zealot
+demon.B3 Assassin
+demon.B4 Dark Priest
+demon.B5 Oni Courtesan|Courtesan
+demon.B6 Fallen Monk
+demon.B7 Execution Rider|Exec.Rider
+demon.B8 Suicide Corps|S.Corps
+demon.B9 Tao Tie
+demon.BA Orcus
+demon.BB Tezcatlipoca|Tezcatli
+demon.BC Mishaguji-sama|Mishaguji
+demon.BD Beelzebub
+demon.BE Mara
+demon.BF Bael
+demon.C0 Dagon
+demon.C1 Arioch
+demon.C2 Fafnir
+demon.C3 Serpent
+demon.C4 Basilisk
+demon.C5 Wyvern
+demon.C6 Wyrm
+demon.C7 Cockatrice
+demon.C8 Worm
+demon.C9 Hresvelgr
+demon.CA Gurulu
+demon.CB Furiae
+demon.CC Fu Xi Bird
+demon.CD Fenrir
+demon.CE Kraken
+demon.CF Manticore
+demon.D0 Tamamo
+demon.D1 Ya Yu
+demon.D2 Nue
+demon.D3 Girimekhala
+demon.D4 Cyclops
+demon.D5 Rakshasa
+demon.D6 Barbegazi
+demon.D7 Lakhe
+demon.D8 Wendigo
+demon.D9 Orc
+demon.DA Tunkou
+demon.DB Gremlin
+demon.DC Lich
+demon.DD Vetala
+demon.DE Sanni Yaka
+demon.DF Sawa Bhakku|Sawa Bhaku
+demon.E0 Baykok
+demon.E1 Man-Eater
+demon.E2 Ghoul
+demon.E3 Oshichi
+demon.E4 Gaki
+demon.E5 Legion
+demon.E6 Phantom
+demon.E7 Larvae
+demon.E8 Pisaca
+demon.E9 Lemures
+demon.EA Shade
+demon.EB Ghost
+demon.EC Corpse
+demon.ED Zombie Army
+demon.EE Bodyconian
+demon.EF Zombie Cop
+demon.F0 Obatarian
+demon.F1 Lady Zombie
+demon.F2 Zombie
+demon.F3 Backbeard
+demon.F4 Black Ooze
+demon.F5 Slime
+demon.F6 Mouryou
+demon.F7 Yakuza
+demon.F8 Punk
+demon.F9 T95D
+demon.FA T95C/P
+demon.FB T93G
+demon.FC Bit Ball
+demon.FD Bigfoot
+demon.FE Kugutsu
+demon.FF No Fusion
+
+boss.00 Orias
+boss.01 Ama-no-Sakugami|Sakugami
+boss.02 Douman
+boss.03 Gotou
+boss.04 Thor
+boss.05 Strange One
+boss.06 Strange One
+boss.07 Take-Minakata|Minakata
+boss.08 Arachne
+boss.09 Belial
+boss.0A Nebiros
+boss.0B Security System|Security
+boss.0C Kafziel
+boss.0D Haniel
+boss.0E Yama
+boss.0F Nio
+boss.10 Ladon
+boss.11 Echidna
+boss.12 Vishnu
+boss.13 Ravana
+boss.14 Indrajit
+boss.15 Gabriel
+boss.16 Uriel
+boss.17 Raphael
+boss.18 Arioch
+boss.19 Astaroth
+boss.1A Surt
+boss.1B Law Hero
+boss.1C Chaos Hero
+boss.1D Lilith
+boss.1E Beelzebub
+boss.1F Michael
+boss.20 Asura Lord
+boss.21 Zenki
+boss.22 Goki
+boss.23 David
+boss.24 Pale Rider
+boss.25 Daisoujou
+boss.26 Lord Masakado|Masakado
+boss.27 Turtle
+boss.28 Octopus
+boss.29 Bishamonten
+boss.2A Deva King
+boss.2B Renki Sword
+boss.2C Wind God Sword|Wind Swd
+boss.2D Thunder God Sword|Thunder S.
+boss.2E Fire Dragon Sword|Fire Swd
+boss.2F Kusanagi
+boss.30 Futsu-no-Mitama|Futsu
+boss.31 Ame-no-Murakumo|Murakumo
+boss.32 Hinokagutsuchi|Hinokagu
+boss.33 Angel Ring
+boss.34 Pascal
+boss.35 Waruo
+
+class.00 Deity
+class.01 Megami
+class.02 Tenma
+class.03 Kishin
+class.04 Seraph
+class.05 Angel
+class.06 Dragon God|D.God
+class.07 Avian
+class.08 Divine Beast|Div.Beast
+class.09 Holy Beast|Hol.Beast
+class.0A Element
+class.0B Femme
+class.0C Eerie Spirit|Eerie Sp.
+class.0D Night Spirit|N.Spirit
+class.0E Fairy
+class.0F Fallen Angel|Fallen
+class.10 Dragon King|D.King
+class.11 Raptor Fay|R.Fay
+class.12 Beast
+class.13 Fiend
+class.14 Brute
+class.15 Jirae
+class.16 Beast Man|BeastMan
+class.17 Messian
+class.18 Gaian
+class.19 Vile God
+class.1A Tyrant
+class.1B Evil Dragon|E.Dragon
+class.1C Raptor
+class.1D Wild Beast|W.Beast
+class.1E Foul Oni
+class.1F Haunt
+class.20 Spirit
+class.21 Undead
+class.22 Foul
+class.23 Machine
+class.24 Dog
+class.25 Superhuman|S.Human
+class.26 Sword
+
+skill.00 Agi
+skill.01 Agilao
+skill.02 Maragi
+skill.03 Maragion
+skill.04 Bufu
+skill.05 Bufula
+skill.06 Mabufu
+skill.07 Mabufula
+skill.08 Zio
+skill.09 Zionga
+skill.0A Mazio
+skill.0B Mazionga
+skill.0C Zan
+skill.0D Zanma
+skill.0E Mazan
+skill.0F Mazanma
+skill.10 Tentarafoo
+skill.11 Rimudora
+skill.12 Megido
+skill.13 Megidolaon
+skill.14 Matrapo
+skill.15 Hama
+skill.16 Mahama
+skill.17 Mudo
+skill.18 Mudoon
+skill.19 Dormina
+skill.1A Shibaboo
+skill.1B Pulinpa
+skill.1C Hapirma
+skill.1D Marin Karin
+skill.1E Makajama
+skill.1F Makatranda
+skill.20 Tarunda
+skill.21 Rakunda
+skill.22 Sukunda
+skill.23 Tarukaja
+skill.24 Rakukaja
+skill.25 Sukukaja
+skill.26 Makakaja
+skill.27 Tetraja
+skill.28 Makarakarn
+skill.29 Tetrakarn
+skill.2A Dia
+skill.2B Diarama
+skill.2C Diarahan
+skill.2D Media
+skill.2E Mediarahan
+skill.2F Patra
+skill.30 Penpatra
+skill.31 Posumudi
+skill.32 Paraladi
+skill.33 Petradi
+skill.34 Recarm
+skill.35 Samarecarm
+skill.36 Recarmdra
+skill.37 Makatora
+skill.38 Mapper
+skill.39 Traesto
+skill.3A Traport
+skill.3B Trafuri
+skill.3C Estoma
+skill.3D Sabbatma
+skill.3E Sabbatmaon
+skill.40 Paralyze Eye|Para Eye
+skill.41 Petra Eye
+skill.42 Road to Death|To Death
+skill.43 Blood Steal
+skill.44 Bael's Curse
+skill.45 Sexy Dance
+skill.46 Happy Step
+skill.47 Joyful Song
+skill.48 Lullaby
+skill.49 Panic Voice
+skill.4A Bind Voice
+skill.4B Devil's Kiss
+skill.4C Devil's Kiss
+skill.4D Devil Smile
+skill.4E Fire Breath
+skill.4F Ice Breath
+skill.50 Poison Breath|Psn.Breath
+skill.51 Fog Breath
+skill.52 Fireball
+skill.53 Lightning
+skill.54 Death Touch|D.Touch
+skill.55 Water Wall
+skill.56 Fire Wall
+skill.57 Bite
+skill.58 Poison Bite
+skill.59 Stun Bite
+skill.5A Stone Bite
+skill.5B Charm Bite
+skill.5C Claw
+skill.5D Poison Claw
+skill.5E Stun Claw
+skill.5F Poison Needle|Psn.Needle
+skill.60 Stun Needle
+skill.61 Wing Flap
+skill.62 99 Needles
+skill.63 Tackle
+skill.64 Constrict
+skill.65 Rampage
+skill.66 Crush
+skill.67 Deathblow
+skill.68 Tail
+skill.69 Critical
+skill.73 Guard
+skill.74 Flee
+skill.75 Call Ally
+
+item.00 Attack Knife
+item.01 Machete
+item.02 Tonfa
+item.03 Spike Rod
+item.04 Imitation Sword|Imit.Sword
+item.05 Nameless Katana|Nameless
+item.06 Azure Dragon Blade|AzureDrgn
+item.07 Scorpion Whip|Scorpion
+item.08 Battle Hammer|B.Hammer
+item.09 Three-Part Staff|3-P.Staff
+item.0A Bizen Dagger|Bizen Dgr
+item.0B Chainsaw
+item.0C Athame Knife|Athame
+item.0D Gladius
+item.0E Kotetsu
+item.0F Tomoe Naginata|Tomoe N.
+item.10 Crescent Tachi|Crescent
+item.11 Kodachi of Light|Kodachi L.
+item.12 Guillotine Axe|Guillotine
+item.13 Crimson Whip|Crim.Whip
+item.14 Bizen Osafune|Osafune
+item.15 Raiden Whip
+item.16 Lance of Curse|Curse Lnc
+item.17 Sword of Kamudo|Kamudo
+item.18 Plasma Sword|Plasma S.
+item.19 Kusanagi
+item.1A Brionac
+item.1B Tokkosho
+item.1C Serpent Sword|Serpent S.
+item.1D Futsu-no-Mitama|Futsu
+item.1E Sonic Blade
+item.1F Claiomh Solais|Claiomh S.
+item.20 Seven-Star Sword|7-Star Swd
+item.21 Higyo Sanko|Higyo S.
+item.22 Kikusui Kodachi|Kikusui K.
+item.23 Nihil Blade
+item.24 Gift for the Grave|Grave Gift
+item.25 Gae Bolg
+item.26 Muramasa
+item.27 Deathbringer|Deathbr.
+item.28 Headhunt Spoon|Headhunt
+item.29 Nine-Tail Whip|9-Tail W.
+item.2A Renki Sword
+item.2B Ame-no-Nuboko|Nuboko
+item.2C Yatsuka Sword|Yatsuka
+item.2D Valhalla Sword|Valhalla
+item.2E Conqueror's Sword|Conq.Swd
+item.2F Meifu Hazuki
+item.30 Angel's Trumpet|Angel Trp
+item.31 Luna Blade
+item.32 Reaper's Bell|Reaper B.
+item.33 Witch's Fan
+item.34 Lotus Wand
+item.35 Longinus
+item.36 Sol Blade
+item.37 Stradivari
+item.38 Ame-no-Murakumo|Murakumo
+item.39 Wind God Sword|Wind Swd
+item.3A Thunder God Sword|Thunder S.
+item.3B Fire Dragon Sword|Fire Swd
+item.3C Heavenly Sword|Heaven Swd
+item.3D Masakado's Katana|Masak.Swd
+item.3E Kurikara Sword|Kurikara
+item.3F Hinokagutsuchi|Hinokagu
+item.40 New Nambu
+item.41 Beretta 92F
+item.42 MP5 SMG
+item.43 M16 Rifle
+item.44 SPAS 12
+item.45 M249 Minimi
+item.46 Browning M2
+item.47 Pauza P50
+item.48 Kiraihou
+item.49 Golden Gun
+item.4A Giga Smasher|Giga Sm.
+item.4B Kunitomo Gun|Kunitomo
+item.4C M134 Minigun|M134 Mini
+item.4D Railgun
+item.4E Megido Fire
+item.4F Peacemaker
+item.50 Normal Rounds|Normal
+item.51 Shotshells
+item.52 Poison Rounds|Poison
+item.53 Nerve Rounds|Nerve
+item.54 Cursed Bullets|Cursed
+item.55 Holy Bullets
+item.56 Silver Bullets|Silver
+item.57 Uranium Rounds|Uranium
+item.58 Plutonium Rounds|Plutonium
+item.59 Magic Bullets|Magic
+item.5A Medusa Bullets|Medusa
+item.5B Seal Bullets
+item.5C Flash Rounds|Flash
+item.5D Happy Shot
+item.5E Bullets of Light|Light
+item.5F Bullets of Dark|Dark
+item.60 Headgear
+item.61 Full Helm
+item.62 Fritz Helm
+item.63 Metal Crown
+item.64 Dullahan Helm|Dullahan
+item.65 Pointed Hat
+item.66 Dark Crown
+item.67 Ogre-Eater Helm|Ogre-Eater
+item.68 Spirit Crest
+item.69 Dragon Helm
+item.6A Scarlet Helm|Scar.Helm
+item.6B Puzzle Ring
+item.6C Masquerade
+item.6D Golden Circlet|Gold.Circ
+item.6E Hermes Helm|Hermes
+item.6F Panzer Helm
+item.70 Jagd Helm
+item.71 Sturm Helm
+item.72 Mage's Mask
+item.73 Moonlight Cord|Moon Cord
+item.74 Suwa Hossho|Suwa H.
+item.75 Jesus Helm
+item.76 Tenma Helm
+item.77 Masakado's Helm|Masak.Hlm
+item.78 Survivor Vest|Survivor
+item.79 Kevlar Vest
+item.7A Fire Guard
+item.7B Thunder Guard|Thunder G.
+item.7C High-Cut Armor|High-Cut
+item.7D Swallowtail Dress|Swallowt.
+item.7E Italian Armor|Ital.Armor
+item.7F Tetra Jammer|Tetra J.
+item.80 Conqueror's Mail|Conq.Mail
+item.81 Dharma Robe|Dharma R.
+item.82 Dragon Mail
+item.83 Scarlet Armor|Scar.Armor
+item.84 Devil Corset
+item.85 Jet-Black Armor|Jet-Black
+item.86 Powered Suit|Powered
+item.87 Snow Demon Armor|Snow Armor
+item.88 Panzer Suit
+item.89 Jagd Armor
+item.8A Sturm Suit
+item.8B Earth Mail
+item.8C Argama Suit
+item.8D Jesus Armor|Jesus Arm
+item.8E Tenma Armor|Tenma Arm
+item.8F Masakado's Armor|Masak.Arm
+item.90 Leather Gloves|Lthr Glove
+item.91 Rivet Knuckles|Rivet Kn.
+item.92 Kaiser Knuckles|Kaiser Kn.
+item.93 Gauntlets
+item.94 Cyber Arms
+item.95 Iron Claw
+item.96 Atlas Gauntlets|Atlas G.
+item.97 Kishin Gauntlets|Kishin G.
+item.98 Draupnir
+item.99 Scarlet Gauntlets|Scarlet G.
+item.9A Panzer Fists|Panzer F.
+item.9B Jagd Gloves
+item.9C Sturm Gloves|Sturm G.
+item.9D Jesus Gloves|Jesus G.
+item.9E Tenma Gauntlets|Tenma G.
+item.9F Masakado Gauntlets|Masak.Gnt
+item.A0 Leather Boots|Lthr Boots
+item.A1 Combat Boots|Combat B.
+item.A2 Rider Boots
+item.A3 Jet Boots
+item.A4 Sky Heels
+item.A5 Metal Boots
+item.A6 Dancing Heels|Dance Heel
+item.A7 Dragon Boots|Dragon B.
+item.A8 Warrior Greaves|Warrior G.
+item.A9 Scarlet Greaves|Scarlet Gr
+item.AA Panzer Legs
+item.AB Jagd Legs
+item.AC Sturm Legs
+item.AD Jesus Legs
+item.AE Tenma Greaves|Tenma Gr.
+item.AF Masakado's Greaves|Masak.Grv
+item.B0 Salve
+item.B1 Niu Huang Dan|Niu Huang
+item.B2 Magic Stone
+item.B3 Muscle Drink|MuscleDrk
+item.B4 Precious Orb|Prec. Orb
+item.B5 Hiranya
+item.B6 Dis-Poison
+item.B7 Dis-Paralyze|Dis-Para.
+item.B8 Dis-Stone
+item.B9 Soma
+item.BA Golden Pill
+item.BB Hangon Incense|Hangon
+item.BC Magic Bottle
+item.BD Incense of Power|Power Inc.
+item.BE Incense of Wisdom|Wis. Inc.
+item.BF Incense of Magic|Magic Inc.
+item.C0 Incense of Vigor|Vigor Inc.
+item.C1 Incense of Speed|Speed Inc.
+item.C2 Incense of Luck|Luck Inc.
+item.C3 Fire Bottle
+item.C4 Hand Grenade|Grenade
+item.C5 Stinger
+item.C6 Dragon ATM
+item.C7 Poison Bottle|Psn.Bottle
+item.C8 Agilao Stone
+item.C9 Maragi Stone|Maragi St.
+item.CA Zionga Stone|Zionga St.
+item.CB Mazio Stone
+item.CC Mabufu Stone|Mabufu St.
+item.CD Holy Water
+item.CE Spirit Return|Spirit Ret
+item.CF Hamaya
+item.D0 Hell Orb
+item.D1 Charm
+item.D2 Poison Arrow|Psn.Arrow
+item.D3 Flying Needle|Fly.Needle
+item.D4 Angel Hair
+item.D5 Asura's Hand|Asura Hnd
+item.D6 Pentagram
+item.D7 Hungry Ghost Rice|Ghost Rice
+item.D8 Kodoku Dish
+item.D9 Smoke Bomb
+item.DA Buddha Statue|Buddha
+item.DB Amida Beads
+item.DC Rosary
+item.DD Amulet
+item.DE Talisman
+item.DF Fuma Bell
+item.E0 Core Shield
+item.E1 Wakimi Jar
+item.E2 Fortune Slip
+item.E3 Indulgence
+item.E4 Garnet
+item.E5 Amethyst
+item.E6 Aquamarine
+item.E7 Diamond
+item.E8 Emerald
+item.E9 Pearl
+item.EA Ruby
+item.EB Onyx
+item.EC Sapphire
+item.ED Opal
+item.EE Topaz
+item.EF Turquoise
+item.F0 ID Card
+item.F1 Angel Ring
+item.F2 Fake ID Card|Fake ID
+item.F3 Bar Matches
+item.F4 Golden Apple|Gold Apple
+item.F5 Memory Board|Memory B.
+item.F6 Tortoise Bell|Tort.Bell
+item.F7 Octopus Flute|Oct.Flute
+item.F8 Surt's Claw
+item.F9 Astaroth's Wing|Astaroth
+item.FA Arioch's Fang|Arioch F.
+item.FB Devil Ring
+item.FC Belial's Jar
+item.FD Orb of the Gate|Gate Orb
+item.FE Wad of Yen
+
+drink.00 House Blend
+drink.01 Mocha
+drink.02 Blue Mountain|Blue Mtn
+drink.03 On the Rocks|On Rocks
+drink.04 Gin Fizz
+drink.05 Vodka Tonic
+drink.06 Speed Cocktail|Speed Ck.
+drink.07 Magical Fizz
+drink.08 Miracle Tonic|Miracle T.
+
+choice.00 Restore HP & MP
+choice.01 Cure status
+choice.02 Revive
+choice.03 Lift a curse
+choice.04 Buy items
+choice.05 Record
+choice.06 Transfer
+choice.07 Fuse two
+choice.08 Fuse three
+choice.09 View status
+choice.0A Computer
+choice.0B Leave the room
+choice.0C Go to my room
+choice.0D Sleep
+choice.0E Go out
+choice.0F Go rescue the girl
+choice.10 Go to Ozawa's hideout
+choice.11 Sell
+choice.12 Leave the shop
+choice.13 Hanging scroll
+choice.14 Ink painting
+choice.15 Stone lantern
+choice.16 Golden Buddha
+choice.17 Trade for items
+choice.18 Trade for elements
+choice.19 Go outside
+choice.1A Stop buying
+choice.1B Fuse with a sword
+choice.1C File 1
+choice.1D File 2
+choice.1E Quit
+choice.1F Left box
+choice.20 Middle box
+choice.21 Right box
+choice.22 Hear an explanation
+choice.23 Sort weapons first
+choice.24 Sort items first
+choice.25 Quit
+
+talk.00 Take a stance
+talk.01 Stay calm
+talk.02 Accept the challenge
+talk.03 Soothe
+talk.04 Threaten
+talk.05 Laugh back
+talk.06 Ignore
+talk.07 Laugh harder
+talk.08 Smile
+talk.09 Beckon
+talk.0A Make them stay
+talk.0B Leave them be
+talk.0C Lower your weapon
+talk.0D Approach
+talk.0E Flatter
+talk.0F Get angry
+talk.10 Run
+talk.11 Apologize
+talk.12 Fight
+talk.13 Force a smile
+talk.14 Give your name
+talk.15 Glare
+talk.16 Threaten further
+talk.17 Intimidate
+talk.18 Mock
+talk.19 Join me
+talk.1A Begone
+talk.1B Laugh
+talk.1C Joke
+talk.1D Make them stay
+talk.1E Answer
+talk.1F Take the bait
+talk.20 Persuade
+talk.21 Sing
+talk.22 Dance
+talk.23 Pretend to flinch
+talk.24 Stare
+talk.25 Shake hands
+talk.26 I want nothing
+talk.27 Raise your hands
+talk.28 Give up
+talk.29 Make them stop laughing
+talk.2A Agree
+talk.2B Recruit
+talk.2C Money
+talk.2D Magnetite
+talk.2E Drive them off
+talk.2F Friendly
+talk.30 Menacing
+
+fusion.00 Now, the first one.
+fusion.01 And the second.
+fusion.02 Last, choose the third.
+fusion.03 Choose the sword to fuse.
+fusion.04 1ST SELECT
+fusion.05 2ND SELECT
+fusion.06 3RD SELECT
+fusion.07 RESULT
+fusion.08 Fuse whom with the sword?
+
+terminal.00 Echo Building|Echo Bldg
+terminal.01 Laboratory|Lab
+terminal.02 Shinjuku
+terminal.03 Ikebukuro
+terminal.04 Ginza
+terminal.05 Shinagawa
+terminal.06 Ueno
+terminal.07 Cathedral: Chaos|Cath.Chaos
+terminal.08 Cathedral: Law|Cath.Law
+terminal.09 Roppongi
+terminal.0A T.D.L.
+terminal.0B Shibuya
+terminal.0C Tokyo Tower|T.Tower
+terminal.0D Government Bldg|Govt Bldg
+terminal.0E Home
+terminal.0F Kongou Shinkai|Shinkai
+terminal.10 Hospital
+terminal.11 Sugamo Prison|Sugamo
+terminal.12 ERROR
+
+shop.00 Buy
+shop.01 Sell
+shop.02 Equip
+shop.03 View status
+shop.04 Leave the shop
+shop.05 Go outside
+shop.06 Stop buying
+shop.07 Sort belongings

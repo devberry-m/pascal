@@ -1,0 +1,122 @@
+#include "ui/speech.h"
+
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "config/runtime_config.h"
+
+/* A backend starts on first use; Start fails where there is no speech. */
+typedef struct Backend {
+  bool (*start)(void);
+  void (*say)(const char *utf8);
+  void (*stop)(void);
+} Backend;
+
+#if defined(_WIN32)
+#define COBJMACROS
+#include <initguid.h>
+#include <windows.h>
+#include <sapi.h>
+
+static ISpVoice *s_voice;
+static bool SystemStart(void) {
+  const HRESULT com = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+  if (FAILED(com) && com != RPC_E_CHANGED_MODE) return false;
+  return SUCCEEDED(CoCreateInstance(&CLSID_SpVoice, NULL, CLSCTX_ALL, &IID_ISpVoice, (void **)&s_voice));
+}
+static void SystemSay(const char *utf8) {
+  WCHAR text[1024];
+  if (!MultiByteToWideChar(CP_UTF8, 0, utf8, -1, text, 1024)) return;
+  ISpVoice_Speak(s_voice, text, SPF_ASYNC | SPF_PURGEBEFORESPEAK | SPF_IS_NOT_XML, NULL);
+}
+static void SystemStop(void) { ISpVoice_Speak(s_voice, NULL, SPF_ASYNC | SPF_PURGEBEFORESPEAK, NULL); }
+
+#elif defined(__linux__) && !defined(__ANDROID__)
+#include <dlfcn.h>
+#include <pthread.h>
+
+/* From libspeechd's stable C interface; loaded at run time so that the game
+ * does not depend on it. Its calls wait for the service to answer, so they are
+ * made on a thread of their own, which only ever says the newest text. */
+enum { kThreaded = 1, kPriorityText = 3 };
+static void *(*s_open)(const char *client, const char *connection, const char *user, int mode);
+static int (*s_say)(void *connection, int priority, const char *text);
+static int (*s_cancel)(void *connection);
+static pthread_mutex_t s_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t s_changed = PTHREAD_COND_INITIALIZER;
+static char s_next[1280]; /* "" only stops what is being said */
+static bool s_pending;
+
+static void *SpeechThread(void *unused) {
+  (void)unused;
+  void *connection = s_open("Pascal", "main", NULL, kThreaded);
+  if (!connection) {
+    fprintf(stderr, "[pascal] the speech service did not answer\n");
+    return NULL;
+  }
+  for (;;) {
+    char text[sizeof(s_next)];
+    pthread_mutex_lock(&s_lock);
+    while (!s_pending) pthread_cond_wait(&s_changed, &s_lock);
+    s_pending = false;
+    memcpy(text, s_next, sizeof(text));
+    pthread_mutex_unlock(&s_lock);
+    s_cancel(connection);
+    if (*text) s_say(connection, kPriorityText, text);
+  }
+}
+static bool SystemStart(void) {
+  void *library = dlopen("libspeechd.so.2", RTLD_NOW);
+  if (!library) return false;
+  *(void **)&s_open = dlsym(library, "spd_open");
+  *(void **)&s_say = dlsym(library, "spd_say");
+  *(void **)&s_cancel = dlsym(library, "spd_cancel");
+  pthread_t thread;
+  if (!s_open || !s_say || !s_cancel || pthread_create(&thread, NULL, SpeechThread, NULL)) return false;
+  pthread_detach(thread);
+  return true;
+}
+static void SystemSay(const char *utf8) {
+  pthread_mutex_lock(&s_lock);
+  snprintf(s_next, sizeof(s_next), "%s", utf8);
+  s_pending = true;
+  pthread_cond_signal(&s_changed);
+  pthread_mutex_unlock(&s_lock);
+}
+static void SystemStop(void) { SystemSay(""); }
+
+#else
+static bool SystemStart(void) { return false; }
+static void SystemSay(const char *utf8) { (void)utf8; }
+static void SystemStop(void) {}
+#endif
+
+/* With PASCAL_LOG_SPEECH set, prints what would be said and stays silent. */
+static bool LogStart(void) { return true; }
+static void LogSay(const char *utf8) { fprintf(stderr, "[pascal] say: %s\n", utf8); }
+static void LogStop(void) {}
+
+static const Backend kSystem = {SystemStart, SystemSay, SystemStop};
+static const Backend kLog = {LogStart, LogSay, LogStop};
+
+void PascalSpeech_Say(const char *utf8) {
+  static const Backend *backend;
+  static int state; /* 0 not started, 1 ready, -1 no speech here */
+  static char last[1280];
+  if (!g_pascal_config.speech) {
+    if (state > 0 && *last) backend->stop();
+    *last = 0;
+    return;
+  }
+  if (!state) {
+    backend = getenv("PASCAL_LOG_SPEECH") ? &kLog : &kSystem;
+    state = backend->start() ? 1 : -1;
+    if (state < 0) fprintf(stderr, "[pascal] no speech service was found\n");
+  }
+  if (!*utf8) *last = 0;
+  if (state < 0 || !*utf8 || !strcmp(utf8, last)) return;
+  snprintf(last, sizeof(last), "%s", utf8);
+  backend->say(utf8);
+}

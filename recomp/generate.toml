@@ -1,0 +1,23 @@
+schema = 1
+identity_file = "rom_identity.txt"
+cfg_roots = true
+# Charge compiled code for each memory access as it happens. The default charges
+# a whole block up front, which moves mid-frame scroll and HDMA writes by a line
+# or two and shows as single-frame glitches.
+instruction_blocks = true
+region_paced = true
+# Make every compiled instruction an entry point, so a routine interrupted by
+# the end of a frame or by a task switch continues in compiled code.
+aot_resume = true
+
+# The recompiler reads this folder: the files here plus every routine and jump
+# table that the hook below finds in the ROM.
+generation_cfg_dir = "{out_dir}.cfg"
+
+[[prepare]]
+script = "tools/find_routines.py"
+args = ["--rom", "{rom}", "--cfg-dir", "{project_root}/recomp", "--out-dir", "{cfg_dir}"]
+
+[[postprocess]]
+script = "tools/fix_stack_guard.py"
+args = ["--gen-dir", "{out_dir}"]

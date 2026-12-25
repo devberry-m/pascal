@@ -1,0 +1,901 @@
+# Dialogue in ROM bank $0A: address.length, then the English. See ../README.md.
+0A9278.8 I am the great {class} {demon}!
+0A9281.7 Hya ha ha ha!
+0A9289.12 Today I'm thirsting for blood!
+0A929C.9 I'll do anything!
+0A92A6.9 You! Could it be!?
+0A92B0.F knelt at {hero}'s feet.
+0A92C0.9 Tell me your business.
+0A92CA.8 I'll knock you flying.
+0A92D4.12 You've got more guts than it looks!
+0A92E7.A Fwo ho ho!
+0A92F2.17 W-what are you? Are you really human?
+0A930A.E We can talk this over... right?
+0A9319.13 I-I didn't mean anything by it...
+0A932D.9 held something out.
+0A9337.7 Groooar!
+0A933F.A >{demon} is laughing.
+0A934A.A I am {class} {demon}!
+0A9355.B Guh, guh, guh, guh!
+0A9361.10 Smash this rock with your bare hands.
+0A9372.20 It holds out a rock to {hero}. Will you try to do the same?
+0A9393.B Y-you...!
+0A939F.8 Grrr...!
+0A93A8.5 You nasty thing!
+0A93AE.C Bring it on!
+0A93BB.A Grrrrrr...
+0A93C6.13 Who do you think I am!
+0A93DA.F Tch... You're creepy!
+0A93EA.10 >{demon} is ready to listen.
+0A93FB.19 {demon} lifted up a rock and smashed it...
+0A9416.12 If you're going to talk big, smash this rock with your bare hands!
+0A9429.7 Gya ha ha ha!
+0A9431.11 I've never met a human like you!
+0A9443.9 Hya hya hya!
+0A944D.10 You want me to join a human?
+0A945E.17 Take care of that life of yours until we meet again.
+0A9476.5 I like you.
+0A947C.9 What do you wish for?
+0A9486.12 Then I'll show you that strength!
+0A9499.B I'll hear you out.
+0A94A5.5 Are you mocking me?
+0A94AC.12 Take this and get lost!
+0A94BF.9 Never heard of it.
+0A94C9.6 Too slow!
+0A94D0.14 I'll send you to the next world right now!!
+0A94E5.F I'll give you one more chance.
+0A94F5.D Let's hear what you have to say.
+0A950D.7 wants it.
+0A9515.6 {demon} wants {ask}.
+0A951C.A You won't say no, will you?
+0A9527.D Hmm, that's still not enough.
+0A9535.6 What did you say!?
+0A953C.10 I want your life!
+0A954D.13 Then hand over your life!
+0A9561.E So you're after money after all!
+0A9570.9 No way!
+0A957A.8 Is this enough?
+0A9583.4 No.
+0A9588.7 Is that all?
+0A9590.C {demon} turned on its heel.
+0A959D.13 {demon} caught {hero}'s clothes in its teeth to hold you back.
+0A95B1.15 I'll take {ask} from you. Then I'll join you.
+0A95C7.D That's all I want...
+0A95D5.9 And {ask} while you're at it.
+0A95DF.8 {demon} also wants {ask}.
+0A95E8.9 Then make it {ask}.
+0A95F2.C Now, if you'll excuse me!
+0A95FF.A I can go, right!?
+0A960A.1A Groooar! {demon} gave a howl of frustration.
+0A9625.17 >{hero}'s sharp glare pierced {demon}!
+0A963D.B >{demon} went on a rampage!
+0A9649.5 Of the clan
+0A964F.6 I'll remember this!
+0A9656.13 You think I fear a human?
+0A966A.19 For the sake of that courage, I'll hear you out.
+0A9684.15 Talking isn't so bad, is it?
+0A969A.11 Take this and leave me alone!
+0A96AC.B Ha ha ha ha ha!
+0A96B8.A Gufufufufu...
+0A96C3.9 I'll listen to you.
+0A96CD.13 Stop that! You'll drive me mad!
+0A96E1.13 You've got nerve... Come over here.
+0A96F5.14 If you want to talk, come here!
+0A970A.11 I have no use for cowards!
+0A971C.8 You've lost your nerve!
+0A9725.8 I'm going home.
+0A972E.9 What are you after?
+0A9738.17 Take this. And start over from scratch, fool.
+0A9750.19 I have no time to talk with worthless creatures. Farewell...
+0A976A.15 I am of the noble clan of {class}.
+0A9780.B I am {class} {demon}. Tell me your business.
+0A978C.13 Y-yes! W-what can I do for you?
+0A97A0.D Do you... want something... from me?
+0A97AE.9 What are you doing?
+0A97B8.7 Haaa ha ha ha!
+0A97C0.E I'll smash everything!
+0A97CF.B You're good... Tell me your business.
+0A97DB.F If you have business with me, give your name.
+0A97EB.8 So you're...
+0A97F4.C What? You're the one...
+0A9801.6 Interesting.
+0A9808.16 Give me {ask}. Then I'll join you.
+0A981F.9 I'd like {ask}. Can you pay that?
+0A9829.F I'd like {ask} as well. That will settle it.
+0A9839.5 And {ask} while you're at it. You won't say no, will you?
+0A983F.5 Then make it {ask}. You won't say no, will you?
+0A9845.F Then I'd like {ask}. That will settle it.
+0A9855.16 Grrr... I'm not that cheap!
+0A986C.10 I'm still not satisfied...
+0A987D.10 I'll take your life!
+0A988E.E Give me your life, too!
+0A989D.8 Something's missing!
+0A98A6.D What else do I want...?
+0A98B4.14 Then I'd like your life.
+0A98C9.11 Money!? Did you say money!?
+0A98DB.C Then take it!
+0A98E8.12 Take this and get out of my sight!
+0A98FB.8 I see. Very well.
+0A9904.9 I'm satisfied with this.
+0A990F.26 From today, I, {class} {demon}, am your servant. Command me as you wish.
+0A9936.F The contract is sealed!
+0A9946.F You haven't said anything yet.
+0A9956.C Give me {ask}. That's all I want...
+0A9963.A I'd like {ask}. What do you say?
+0A996E.B Could I have {ask} as well? That will settle it.
+0A997A.5 And {ask} while you're at it. That's all I want...
+0A9980.C Then how about {ask}?
+0A998D.D >{demon} is on its guard.
+0A999B.8 Ho ho ho ho!
+0A99A4.8 Kya ha ha ha ha!
+0A99AD.9 I'll listen to you.
+0A99B7.1A It seems you've truly angered me, {class} {demon}...
+0A99D2.8 Heh heh heh heh...
+0A99DB.D Hey, do you like me?
+0A99E9.9 Enough! Stop it!
+0A99F3.8 Devil Buster
+0A99FC.11 I'll do anything you want.
+0A9A0E.12 I've never met anyone like you!
+0A9A21.16 Women are weak for presents, you know?
+0A9A38.17 Come, my bloodthirsty kin!
+0A9A50.F I'm happy even if it's a lie! I'll listen to you!
+0A9A60.15 A mere child of man, and you do not know your place.
+0A9A76.16 You filthy, smooth-tongued lout!
+0A9A8D.C You don't mean a word of it!
+0A9A9A.D Dost thou want something of me?
+0A9AA8.9 What do you wish for?
+0A9AB2.4 I know of no such thing.
+0A9AB7.8 It makes me sick!
+0A9AC0.15 Hey, close your eyes! I'll make you feel good.
+0A9AD6.7 Give me {ask}.
+0A9ADE.C Do not regret this!
+0A9AEB.26 Give me thy life... and I shall give thee the greatest of pleasures! Ho ho ho ho!
+0A9B12.F No, no! That won't do at all!
+0A9B22.13 I want everything you are!
+0A9B36.13 I see. Then I'll offer you up in blood!
+0A9B4A.B Huh? Let me see...
+0A9B56.B You lout! So you're after money after all!
+0A9B62.6 How boring!
+0A9B69.A There, I gave it to you!
+0A9B74.6 Agreed.
+0A9B7B.17 From this day, thou art my master...
+0A9B93.8 I'd like {ask}.
+0A9B9C.8 Then make it {ask}!
+0A9BA5.E This {ask} is defiled!
+0A9BB4.1D You traitor to God! I'll make you regret it!
+0A9BD2.5 I refuse.
+0A9BD8.7 I won't do it!
+0A9BE0.6 Hand over {ask}.
+0A9BE7.F Could I have {ask} as well?
+0A9BF7.A I see! Then
+0A9C02.11 Hand over what you've got...
+0A9C14.E Who are you? Give your name!
+0A9C23.9 You look suspicious!
+0A9C2D.D >{demon} whistled.
+0A9C3B.9 What did you come here for!?
+0A9C45.6 Scum...
+0A9C4C.6 Fool.
+0A9C53.6 Fraud.
+0A9C5A.1A >{hero} did not have as much as {demon} demanded.
+0A9C75.5 My friends
+0A9C7B.7 Be good to my friends.
+0A9C83.6 Be nice to
+0A9C8A.9 my friends.
+0A9C94.8 BE GOOD TO MY FRIENDS.
+0A9C9D.D - do you feel nothing when you kill them?
+0A9CAB.7 What will you do?
+0A9CB3.E >{demon} is provoking you.
+0A9CC2.D >{hero} obtained {ask}.
+0A9CD0.A >{demon} mocked you.
+0A9CDB.9 >{demon} is calling you.
+0A9CE5.D >{demon} called its friends!!
+0A9CF3.C >{demon} is on its guard.
+0A9D00.9 >{demon} laughed at you.
+0A9D0A.A >{demon} threatened you.
+0A9D15.A >{demon} is angry.
+0A9D20.D >{demon} asked for your name.
+0A9D2E.E >Some of the {demon} ran away.
+0A9D3D.11 >{demon} does not seem to know who {hero} is.
+0A9D4F.D >Make {demon} your ally?
+0A9D5D.D >{demon} was angered by your flattery.
+0A9D6B.D >{demon} is teasing you.
+0A9D79.E >{demon} is about to leave.
+0A9D88.4 It's no use!
+0A9D8D.C It's too late now!
+0A9D9A.9 {demon} is flinching.
+0A9DA4.D >You failed to persuade it.
+0A9DB2.C >{demon} is trying to scare you.
+0A9DBF.C >Give it {ask}?
+0A9DCC.F >What will you demand?
+0A9DDC.F >{demon} dropped {ask} and left.
+0A9DEC.10 >{hero} smashed the rock to pieces.
+0A9DFD.10 >{hero} could not smash the rock.
+0A9E0E.E >{class} {demon} joined the party.
+0A9E1D.A >{demon} left.
+0A9E28.B >{demon} ran away!
+0A9E36.C It's no use, you can't escape!!
+0A9E43.B >{hero}'s party ran away.
+0A9E4F.13 >{hero}'s song enchanted {class} {demon}.
+0A9E63.D >The demon is ignoring you.
+0A9E71.B >{demon} came closer.
+0A9E7D.16 >{demon} let its guard down. Attack?
+0A9E94.1D >{demon} started dancing, too! Keep dancing?
+0A9EB2.17 >{hero} and {demon} danced the whole night away!
+0A9ECA.F >This is getting very awkward.
+0A9EDA.13 ............. . . .
+0A9EEE.14 >{hero}'s gaze captivated {demon}.
+0A9F03.E >{demon} is about to run away.
+0A9F12.F >{demon} is getting conceited.
+0A9F23.22 >{hero} was overcome by drowsiness and fell asleep...
+0A9F46.C >{hero} was bewitched by {demon}.
+0A9F53.1A >{hero}'s party is full, so {demon} left.
+0A9F6E.17 >{demon} took {ask} from {hero} and left.
+0A9F8F.10 What attitude will you take?
+0A9FAB.10 >{demon} will not listen to you!
+0A9FBE.F >It's no use, there is no talking to it!!
+0A9FDD.10 >{demon} handed {ask} to {hero}.
+0AA216.A >{demon} is fawning on you.
+0AA2A5.9 >Go closer?
+0AA342.1F {demon} whispered something to the girl and gave her a gift.
+0AA3FD.14 >{demon} does not seem very shaken.
+0AA5F5.B >{demon} is asking you a question.
+0AA9BC.10 >Some of the {demon} left in disgust.
+0AAA1B.E >{demon} is getting carried away.
+0AAB8F.E >{demon} does not seem to mind much.
+0AABAE.A >{demon} humbled itself.
+0AABD7.A >{demon} is frightened.
+0AAC16.C >{demon} calmed down.
+0AB466.F >{demon} wants to make peace.
+0AB4E7.9 {demon} is fawning on you.
+0AB50F.9 >{demon} began to cry.
+0AB5A1.A >Close your eyes?
+0ABB45.12 >{demon} ran away in terror.
+0ABDA2.21 >{demon} wanted to join you, but your party was already full.
+0ABE22.B >Your threat had no effect.
+0AC537.5 Do you feel nothing when you kill yakuza?
+0AC594.D What will you demand?
+0AC62B.1A You! Who do you think I am? I am the great {class} {demon}! How dare you speak to me!
+0AC646.13 You're all going to hell together! Hya ha ha ha!
+0AC65A.13 Today I'm thirsting for blood! Are you ready for it!?
+0AC66E.7 I EAT YOU!
+0AC676.6 Take that!
+0AC67D.4 Go!
+0AC688.1C Oho, you challenge me? You will regret it!
+0AC6A5.21 Hya hya! You wanna fight? Act tough all you like, it's no use!
+0AC6C7.1F You wanna go? Then come on! You'd better entertain me!
+0AC6E7.11 >{demon} is trying to provoke you.
+0AC6F9.26 Urgh! Wait! I wasn't serious! Please forgive me! I'll do anything!
+0AC720.1C Eek! You! Could it be!? I-I didn't mean anything by it...
+0AC73E.25 I-it was just a little joke! I love you all! Please forgive me!
+0AC764.1D Whoa, forget that! It was my fault! I-I'll do anything!
+0AC782.13 >{demon} grudgingly bowed its head and knelt at {hero}'s feet.
+0AC796.E Waah! S-stop it!
+0AC7A5.15 I'll let you off this time! Hya hya!
+0AC7BB.9 You'll pay for this!
+0AC7C8.1C So you finally understand how great I am? Well? Tell me your business.
+0AC7E9.22 Whoa! A human wants something from me! Fine, fine, what is it!
+0AC81A.E Haaa ha ha! On your knees!
+0AC829.1A Hyaaa ha ha! I'll knock you flying! I'll knock you flying! I'll knock you flying to the ends of the earth!
+0AC844.24 Come on, hurry up and cheer me up, or I'm gonna blow!
+0AC869.7 Groaaaaar!
+0AC872.10 >{demon} got carried away and made a racket.
+0AC883.E You dare defy the great {demon}!
+0AC892.D Eeek! How scary!
+0AC8A0.F Don't mess with demons!
+0AC8B0.C >{demon} flinched a little.
+0AC8BD.5 You've got more guts than it looks! Tell me your business.
+0AC8C6.27 Hah! Don't act so tough, human. You've got a favor to ask, right!
+0AC8EE.C {demon} grinned.
+0AC8FB.D Let's talk this over, okay?
+0AC909.5 W-what are you? Are you really human? We can talk this over... right?
+0AC90F.18 Urk! You! Could it be!? I-I didn't mean anything by it... Huh? Did you want to talk?
+0AC92F.1E D-damn it, what are you? Take this and let me go.
+0AC94E.17 W-what are you? Are you really human? I'll give you this, just leave me alone!
+0AC966.28 Urgh! You! Could it be!? P-please take this... Now, if you'll excuse me...
+0AC98F.E >{demon} looked up at you and held something out.
+0AC9A1.8 Bye-bye!
+0AC9AA.4 So long!
+0AC9BE.9 You! Who do you think I am? I am the great {class} {demon}!
+0AC9C8.1A You're way too cheeky! I'll knock you flying, I swear I'll knock you flying!
+0AC9E3.16 You bastard! Are you ready for it!?
+0AC9FE.D >{demon} is furious.
+0ACA0C.19 Ha ha ha! You're a funny one! I am {class} {demon}! What do you want?
+0ACA26.27 Hya hya hya! What a funny human! Do you want to make love to me?
+0ACA4E.1C Hee-ho! I like you! I'm {class} {demon}! What do you want?
+0ACA6B.B GUH, GUH, GUH, GUH! WHAT YOU WANT?
+0ACA77.19 Will you show me your strength? Smash this rock with your bare hands!
+0ACAC6.13 What're you grinning at, stupid face?
+0ACADA.10 Hya ha ha ha! A picture-perfect idiot!
+0ACAEE.6 Grin...
+0ACAF9.11 If you don't want anything, don't talk to me!
+0ACB0B.17 See ya! I'll let you off this time!
+0ACB23.17 Hmph! This is boring. I'm leaving!
+0ACB42.19 Who are you? Do you know that I am {demon}?
+0ACB60.11 Hya hya hya! Try it if you can!
+0ACB76.1D Are you a Devil Buster? Then I'll show no mercy!
+0ACB9F.E Haa ha ha ha! Naive! You're so naive!
+0ACBAE.10 Hya ha ha ha! Now nothing scares me!
+0ACBBF.C Gya ha ha ha! What a dolt!
+0ACBCC.D THE STRONG EAT THE WEAK!
+0ACBDA.11 If you want to talk, come over here.
+0ACBEC.1E You've got guts! Then can you come over here, I wonder?
+0ACC0B.16 I won't do anything. Just come over here.
+0ACC22.C {demon} is beckoning to you.
+0ACC2F.10 I've never met a human like you! I like you.
+0ACC40.22 Hee-ho! You're crazy! I'm falling in love with you!
+0ACC63.1F I've never met a human like you! I'm so deeply moved right now...
+0ACC83.D {demon} bowed its head and knelt at {hero}'s feet.
+0ACC94.15 Hya hya hya! You'd never have the courage for that.
+0ACCAD.3 Hmph!
+0ACCB2.C >{demon} snorted at you.
+0ACCBF.19 You mean to make a name for yourself by defeating me?
+0ACCD9.20 Eek! S-s-stop it! You seriously want to kill me?
+0ACCFA.10 Is it my life you're after?
+0ACD0B.11 YOU FEEL NOTHING WHEN YOU KILL DEMONS?
+0ACD1D.12 Eek! Lord Lucifer, save me!
+0ACD30.17 Eeeek! Monster! Demon! Murderer!
+0ACD48.4 Daaah!
+0ACD4D.5 Awoooo!
+0ACD53.15 You want me to join you?
+0ACD69.10 You're asking me to join you?
+0ACD7D.18 >{demon} is wondering whether to join {hero}.
+0ACD96.16 I have many friends on my side, you know.
+0ACDAD.12 Let me introduce my buddies!
+0ACDC6.1B I am {class} {demon}! Did you come because you heard of my fame?
+0ACDE2.35 I'm sick and tired of being me... If I join you, will you fuse me with a cute girl?
+0ACE18.28 You humans are beyond saving. Right? There's no saving you...
+0ACE41.8 YOU LIKE ME?
+0ACE4A.13 I see, I see. How admirable. I'll hear you out.
+0ACE65.1A Then I'd like you to show me your sincerity.
+0ACE87.16 Right? So hurry up and die!
+0ACEA1.C THEN GIVE ME SOMETHING...
+0ACEB5.13 Good, good. I'll give you this.
+0ACECE.E I knew it, I can't trust you.
+0ACEE1.11 That's why I'm saying I'll save you.
+0ACEF9.8 I HATE YOU!
+0ACF06.10 You must be from the sticks!
+0ACF19.11 I'm just gonna keep going till I die!
+0ACF2E.14 I'll see for myself if you can be saved.
+0ACF46.6 MEANIE...
+0ACF51.E Get lost, you idiot!
+0ACF66.E I'm just not popular...
+0ACF77.17 Messiah or not, all humans are scum!
+0ACF91.19 BUT I LIKE YOU... ENOUGH TO EAT YOU UP!
+0ACFAE.1A It's just bad luck for you that you met me.
+0ACFC9.1D Go home and have your mama cuddle you! Hya ha ha ha!
+0ACFE7.13 A brat playing the hero and hunting demons?
+0ACFFB.B YOU ARE MEAT...
+0AD007.24 That's right! I am simply magnificent!! Ha ha ha!
+0AD02C.13 Hya hya hya! Flattery will get you nothing!
+0AD040.12 You've got a way with words... Heh heh.
+0AD053.C >{demon} is grinning.
+0AD060.1D Fwa ha ha ha! I feel wonderful! Ask me anything.
+0AD07E.19 Hya hya hya! This is too good to be true! What are you after?
+0AD098.11 You have good taste. I'll hear you out.
+0AD0AA.14 YOU GOOD... WHAT YOU WANT?
+0AD0BF.13 What an obvious lie! Don't mess with me!!
+0AD0D3.17 Hya hya hya! That line sets my teeth on edge!
+0AD0EB.21 You really think I'm an ugly demon, don't you! Are you mocking me!?
+0AD10D.9 YOU LIAR!
+0AD117.15 Now, wait. Can't you do better than that?
+0AD12D.12 Hya hya hya! Don't run, we're not done talking.
+0AD140.14 What's the hurry? Stay and talk a bit more.
+0AD15C.11 Hmph... I'm bored with you. Take this and get lost!
+0AD16E.16 Hya hya hya! How pathetic... You're the best!
+0AD185.8 How stupid. Take this and get lost!
+0AD18E.10 >{demon} was fed up and gave you something.
+0AD1A2.1C Hya hya hya! Run home and suck on your mama's breast!
+0AD1CA.10 >{demon} smiled in disbelief.
+0AD1DB.10 I am {class} {demon}! What on earth do you want?
+0AD1EC.19 I'm {demon}. You want something, right? I'll listen.
+0AD206.14 Hmph... Putting on airs, are you? Well... I'll hear you out.
+0AD21F.D >{demon} answered your introduction.
+0AD230.B Huh? Who'd you say?
+0AD23C.7 Never heard of you!
+0AD244.6 NOT KNOW YOU...
+0AD24B.9 Please be good to my friends.
+0AD255.16 Hee-ho! Be nice to my buddies!
+0AD26C.7 Take care of my friends!
+0AD27A.F It's too late for regrets.
+0AD297.7 TOO LATE NOW...
+0AD2A2.C Yes? What can I do for you?
+0AD2AF.F I-I'll do whatever you ask...
+0AD2C2.14 Is scrunching up that stupid face some kind of trick?
+0AD2D7.F Don't stare at me like that!
+0AD2EA.B >{demon} glared back.
+0AD2F6.11 Feel my power!
+0AD308.F Hya ha ha ha! Die! Die! Die!
+0AD318.5 Today I'm thirsting for blood! I'll send you to the next world right now!!
+0AD324.A Do whatever you want!
+0AD332.8 SNIFF... SOB...
+0AD33B.14 Y-you're no ordinary human, are you? Let's hear what you have to say.
+0AD350.12 Hya ha ha ha! You got me! I'll listen.
+0AD363.D You! Could it be!? W-what do you want?
+0AD371.7 YOU GOOD...
+0AD37C.8 And who are you?
+0AD385.A Who the hell are you?
+0AD390.6 WHO YOU?
+0AD397.5 So you're... Let's hear what you have to say.
+0AD39D.1E Oh, so that's you... And what does the great {hero} want?
+0AD3BC.5 Tell me your business. Let's hear what you have to say.
+0AD3C2.C SO THAT IS YOU...
+0AD3D2.1E I want {ask}. Then I'll join you.
+0AD3F1.15 Give me {ask}. Then I might think about it.
+0AD407.5 {demon} wants {ask}.
+0AD410.F I want {ask}, too. That's okay, right?
+0AD420.F And {ask}, too. You've got it, don't you?
+0AD430.7 {demon} also wants {ask}.
+0AD43B.E Then {ask} should be okay, right?
+0AD44A.E Then {ask}. You've got it, don't you?
+0AD462.11 Heh heh heh. You've got more, don't you!
+0AD474.B It's still not enough.
+0AD480.6 GIVE MORE!
+0AD48A.5 Oh, yeah!?
+0AD493.8 GRRRR...
+0AD49C.C Hmm, that's not enough!
+0AD4A9.9 I changed my mind!
+0AD4B3.15 Why am I even doing this!
+0AD4CC.D What!? I-I won't forgive you!
+0AD4DA.C I don't want anything but {ask}!
+0AD4E7.12 What!? Don't you mess with me!
+0AD4FD.5 Hmm, that's still not enough. I'll take your life!
+0AD503.6 And I want your life while I'm at it!
+0AD50A.9 Not enough! Give me your life, too!
+0AD514.9 I WANT YOU!
+0AD533.5 Then I want your life!
+0AD53C.8 THEN BLOOD!
+0AD545.6 So you're after money after all!
+0AD561.A Then have it!
+0AD572.D >{demon} held something out.
+0AD583.4 No way!
+0AD58B.F >{demon} shook its head.
+0AD59B.7 Understood.
+0AD5AF.19 Hee-ho! Now I'm on your side!
+0AD5CC.8 SATISFIED...
+0AD5D5.13 W-wait! Give me one more chance.
+0AD5E9.8 Don't say that!
+0AD5F2.17 Hold on, don't give up so quickly.
+0AD60D.11 I am of the noble clan of {class}. Do you wish to see my power!
+0AD61F.13 You'd do well to stay away from me!
+0AD633.17 I am hungry and in a bad mood!
+0AD64B.4 Here I come!
+0AD650.6 Prepare yourself!
+0AD657.5 Uraaah!
+0AD65D.17 I would like to see your strength.
+0AD675.D Do it, if you can.
+0AD683.21 My supper's a lively one! I like something to sink my teeth into!
+0AD6A5.27 Please forgive my rudeness, and let me be your vassal.
+0AD6CD.16 I lose. I'll do as you say.
+0AD6E4.1A I have lost... I shall grant any wish.
+0AD6FF.5 Farewell!
+0AD70B.1C What could a human possibly want from me?
+0AD728.F What is it? Tell me your business.
+0AD738.11 What do you want from me, human?
+0AD750.D Do you want to make me angry?
+0AD764.18 Ha ha ha! What nerve! Tell me your business.
+0AD783.1A I don't like violence. Let's talk it over.
+0AD7A1.E I shall show you my power!
+0AD7B0.11 I'll send you to the next world!
+0AD7C2.F I'll take everything you have!
+0AD7D2.1A Take this. I want nothing more to do with you!
+0AD7ED.A What are you!? I'll give you this, just leave me alone!
+0AD7FB.1E Farewell! Foolish yet brave warrior, child of man!
+0AD832.10 Now you've really made me angry!
+0AD843.E Taste my wrath!
+0AD852.22 Ha ha ha ha ha! I like you! You're the most amusing human in centuries.
+0AD876.11 My name is {demon}! Tell me your wish!
+0AD888.11 Fwo ho ho! You're a funny one. I'll listen to you.
+0AD89A.21 Gufufufufu... You're too good to end up in my belly. What do you wish for?
+0AD8D1.19 You are naive, {hero}... I am tired of your stupid face.
+0AD8EB.8 What is that supposed to be?
+0AD8F4.D Stop this silly farce.
+0AD905.F I am bored with you. I'm going home!
+0AD915.B I'm going home now.
+0AD921.12 I suppose I'll let you off this time.
+0AD937.5 Stop that! You're driving me mad!
+0AD93D.4 Stop that! You'll drive me mad!
+0AD942.1A You're only a human. What is this... aura?
+0AD961.8 You're a Devil Buster, aren't you?
+0AD974.9 Ha ha ha ha ha! How naive!
+0AD97E.A You've dug your own grave!
+0AD989.11 Gufufufufu... You think too much of yourself!
+0AD9A1.10 I won't eat you. If you want to talk, come here!
+0AD9B2.1E I've never met a human like you. Please, let me join you.
+0AD9D1.1A I like you! I'll be your ally or anything else.
+0AD9EC.3C Eating you would give me a long life. A pity. For now I'll give up, and be your ally or anything you like.
+0ADA2C.7 Coward.
+0ADA37.10 You mean to kill me, {demon}?
+0ADA48.E Is it my life you're after?
+0ADA57.B Do you mean to kill me?
+0ADA66.E You want me, {demon}, to join you?
+0ADA78.14 Are you telling me to join you?
+0ADA90.14 Hey, brothers, come over here!
+0ADAA5.17 Maybe I'll let my friends have a taste, too...
+0ADABD.3D Child of man... However much you resist, once God rises, God will destroy this world. Do you not find it futile?
+0ADAFB.12 Hey, you got any booze?
+0ADB0E.1F We, who are called demons, once sat upon the seats of the gods...
+0ADB2F.28 What is wrong, then, with seeking those seats again? Do you not agree?
+0ADB58.1F You give up so easily. How pitiful. Accept my charity.
+0ADB7D.10 Luckily, {hero} had some liquor.
+0ADB8F.1A Oh, much obliged! Aah... That hits the spot. I'll listen to you.
+0ADBB1.1C You think so? Then let us join our strength!
+0ADBD4.10 It is futile, so give up! Ha ha ha ha ha!
+0ADBEB.10 {hero} didn't have any liquor!
+0ADBFD.9 Liar! I'm going home.
+0ADC0D.16 If you think so, show it by your actions.
+0ADC2E.23 You don't know when to give up! I shall sever your karma!
+0ADC55.D If you haven't got any, it can't be helped.
+0ADC65.16 Those who think that way cannot be allowed to live!
+0ADC7F.2F Life is to resist, though you know it is futile. We merely return to the demon world when we die...
+0ADCB0.1E Just this once, I shall lend my strength to a child of man...
+0ADCD5.14 You're no help at all! Take this!
+0ADCED.12 If you change your mind, let us meet again.
+0ADD09.E Give it up, greenhorn!
+0ADD18.25 Heh heh... Why don't you children go and play somewhere safer?
+0ADD41.15 Ha ha ha ha! What a flatterer. What are you after?
+0ADD57.10 Fwo ho ho! What do you wish for? Speak!
+0ADD68.10 Gufufufufu... You have a smooth tongue. What are you after?
+0ADD7F.21 Gufufufufu... Such lies will burn your tongue after you die...
+0ADDA7.A Receive my mercy.
+0ADDB5.E I'll give you this, so get lost!
+0ADDC7.D You take all the fight out of me. I'm going home.
+0ADDD5.1F Eating one like you would only spoil my Magnetite!
+0ADDF5.9 I am {demon}, of the noble clan of {class}. I shall listen to you.
+0ADE02.B I am {class} {demon}. I shall hear you out.
+0ADE11.C Fwo ho ho! I've never heard of you.
+0ADE1E.A I'll remember that.
+0ADE29.9 I ask you to take care of my friends!
+0ADE33.E Be nice to my friends, will you?
+0ADE42.8 I leave my friends in your care!
+0ADE5D.8 What do you think you're doing?
+0ADE6C.1B Heaven! Earth! Rage with me! Haa ha ha ha!
+0ADE8B.21 Haa ha ha ha! Blood! Blood! Offer up blood to calm my heart!
+0ADEAD.C Are you still here?
+0ADEBA.8 Are you getting in my way?
+0ADEC3.E Where is my offering?
+0ADED2.14 This aura... You're no ordinary human. I'll listen to you.
+0ADEED.D What is your name?
+0ADF01.7 So you're... How amusing. I'll listen to you.
+0ADF09.5 What? You're the one... Tell me your business.
+0ADF0F.E I know you... How amusing. Tell me your business.
+0ADF59.F What I need is blood after all!
+0ADF6C.14 Hmm, enough of this farce!
+0ADF81.1C You must take me for a fool. I'll make you regret it!
+0ADFA1.12 Don't take a deal with a demon lightly!
+0ADFB4.5 I'm still not satisfied... I'll take your life!
+0ADFBA.5 Hmm, that's still not enough. Give me your life, too!
+0ADFC0.E Something's missing! That's it! ...Blood!
+0ADFCF.5 Then I'll take your life!
+0ADFE1.F Fool! Why money!?
+0ADFFD.9 Uhh, I give you this.
+0AE007.5 Then take it! Take this and get out of my sight!
+0AE010.7 Not a chance!
+0AE027.11 I am {demon}. At your service!
+0AE03C.10 Now, wait, what's the hurry? You haven't said anything yet.
+0AE04D.D Wait a minute! You haven't said anything yet.
+0AE08A.B You want to fight me?
+0AE096.4 What!?
+0AE09B.4 Prepare thyself!
+0AE0A0.5 Here I come!
+0AE0A6.4 Hyaah!
+0AE0AE.F I'll take good care of you, little boy.
+0AE0BE.12 I'll play with you for a little while!
+0AE0D1.B Pray forgive me. From this day, thou art my master...
+0AE0DD.C Oh! I can't take it! I'll do anything you want.
+0AE0EA.1B Strong people are so wonderful! Do whatever you want with me!
+0AE106.4 Eeek!
+0AE10B.A No! That's awful!
+0AE116.9 Help me! Kya ha ha ha ha!
+0AE126.4 I'll listen to you!
+0AE12B.11 Offer thy life to me!
+0AE13D.13 From today, you're my slave.
+0AE151.11 Then do everything I say, okay?
+0AE163.F I care not for fools.
+0AE173.10 But you're not quite my type.
+0AE184.11 You know what? I... hate you! Kya ha ha ha ha!
+0AE196.25 Ho ho ho ho! What a gallant youth. For thy spirit, I shall hear thee.
+0AE1BC.1B Heh, you've got nerve. I'll listen to what you have to say...
+0AE1D8.A Ooh, nice! I'll listen to you!
+0AE1E3.E W-what dost thou wish for...?
+0AE1F2.16 What are you doing? Stop it! What do you want?
+0AE209.1E No! Don't make such a scary face! What do you want?
+0AE228.18 Oh, what wilt thou do to me? Pray, be gentle.
+0AE241.1C Hey, don't look so scary. Let's do something nice!
+0AE25E.F Aah! Tease me, tease me!
+0AE26E.11 I shall give thee this. Pray, stop.
+0AE280.12 Eek! I'll give you this, so let me go!
+0AE293.11 I'll give you this! Don't be mean to me anymore!
+0AE2A5.5 Farewell.
+0AE2AB.6 Goodbye!
+0AE2B2.4 Bye!
+0AE2C3.A I won't forgive you now!
+0AE2CE.9 Grr! How infuriating!
+0AE2D8.11 Ho ho ho ho! How amusing. Speak thy wish.
+0AE2EA.12 Heh heh heh heh... All right, tell me about it.
+0AE2FD.1F Tee hee! You're fun! Will you do something even funnier?
+0AE31D.13 Dost thou desire my favor?
+0AE337.7 How rude...
+0AE33F.3 Hmph!
+0AE343.8 I've had it with you!
+0AE34C.B Entertain me.
+0AE358.A This is kind of boring.
+0AE363.10 Do something funny!
+0AE374.A What art thou smirking at?
+0AE37F.11 Stop drooling over me.
+0AE391.6 What a weird face!
+0AE398.7 Very well, I shall come.
+0AE3A0.7 I'm coming over!
+0AE3A8.8 What, what, what?
+0AE3B1.9 I am bored. I shall go home.
+0AE3BB.6 How boring.
+0AE3C2.8 I'm going home!
+0AE3CE.D Stop! You're killing me!
+0AE3DC.E Eek! S-stop it! Kya ha ha ha ha!
+0AE3EB.19 A mere child of man, and yet... what is this aura?
+0AE405.7 You're a Devil Buster, aren't you?
+0AE40D.7 I'm scared...
+0AE415.7 How foolish...
+0AE41D.9 What are you talking about?
+0AE427.8 I don't really get it.
+0AE430.9 Ho ho ho ho! How naive!
+0AE43A.A You silly thing! Heh heh heh heh...
+0AE445.B You're so stupid! Kya ha ha ha ha!
+0AE451.F Now, come to me!
+0AE461.12 Now, little boy, come over here.
+0AE474.F Mmm! Come over here!
+0AE484.18 Thou hast touched my heart. Pray, let me stay by thy side.
+0AE49D.5 I've never met anyone like you! I'll do anything you want.
+0AE4A3.11 I've never met anyone like you! Do whatever you like with me!
+0AE4B8.D Heh heh heh heh... Are you afraid of me?
+0AE4C6.C Ooh! You coward!
+0AE4D3.B Wouldst thou slay me?
+0AE4DF.13 You're not going to kill me, are you?
+0AE4F3.5 Do you feel nothing when you kill demons?
+0AE4F9.C How cruel thou art...
+0AE506.E That's awful! Sniff... sob...
+0AE515.B Waaah! You're mean!
+0AE521.F Thou wouldst have me join a child of man?
+0AE53D.7 Hey, come here!
+0AE545.14 Dost thou say thou wilt save this world?
+0AE55A.16 Hey, do you think I'm good-looking?
+0AE571.F Will you love me, even though I'm a demon?
+0AE581.D Then I shall lend thee my strength.
+0AE5A9.A Thou dost not know thy place!
+0AE5BA.12 Now I feel more confident! Thanks!
+0AE5D3.10 I want your true heart!
+0AE5EE.17 How pathetic... Let this be of some help to thee.
+0AE60B.4 Oh, really?
+0AE616.4 Waaah!
+0AE621.14 How pathetic... Mend thy ways.
+0AE639.3 Grrr!
+0AE640.4 I hate you!
+0AE64B.E Nobody asked for you.
+0AE65A.C You're in the way. Move it.
+0AE667.A Wilt thou give me plenty?
+0AE672.E You have to give me lots.
+0AE681.F Then give me something good!
+0AE691.15 Ho ho ho ho! Good, good. What dost thou wish for?
+0AE6A7.14 Heh heh heh heh... Oh, stop it! What are you after?
+0AE6BC.B Kya ha ha ha ha! How sweet!
+0AE6CB.8 You don't mean a word of it! You're the worst!
+0AE6D4.5 Liar!
+0AE6DA.D Ho ho ho ho! Thou needst not fear me.
+0AE6E8.1C Heh heh heh heh... Aren't you cute, little boy? I'm starting to want you.
+0AE705.8 So cute! Kya ha ha ha ha!
+0AE70E.8 Oh, what joy!
+0AE717.8 Heh heh heh heh... I'm so happy.
+0AE720.9 Eek! I'm so happy!
+0AE72A.E Poor thing. Accept my mercy.
+0AE739.13 You're the worst! I'll give you this, so go away!
+0AE74D.E Kya ha ha ha ha! Here, take this!
+0AE75F.E You take all the fight out of me. Bye.
+0AE76E.11 You're so stupid! I won't play with you!
+0AE780.A I am {class} {demon}.
+0AE78F.A I'm {demon}. What do you wish for?
+0AE79A.B I'm {demon}! I'll listen to you!
+0AE7A9.5 Who's that?
+0AE7AF.8 Oh... never heard of you.
+0AE7B8.B I ask thee to take care of my friends.
+0AE7C4.C Be sweet to my friends, okay?
+0AE7D1.D Kya ha ha ha ha! Pleeease be nice to my friends!
+0AE7E2.5 It is too late!
+0AE7E8.12 Kya ha ha ha ha! It's no use, no use, no use at all!
+0AE7FB.F Whatever you say... Please...
+0AE80B.11 Please, do as you like with me...
+0AE81D.12 I'm under your spell! Kya ha ha ha ha!
+0AE833.6 You're ugly.
+0AE83A.6 You're so stupid!
+0AE841.1A Close thine eyes. Bliss shall embrace thee.
+0AE878.11 Mwah! We'll be together forever!
+0AE88A.A A token of my feelings.
+0AE895.12 Pay me back double next time!
+0AE8A8.9 This is for you!
+0AE8B2.E Who art thou? Give thy name!
+0AE8C1.D And what are you supposed to be?
+0AE8CF.B Who are you?
+0AE8DB.C So thou art... How amusing.
+0AE8E8.15 Oh, so that's you... You interest me.
+0AE8FE.D I know you! What is it?
+0AE90C.8 Offer me {ask}.
+0AE915.D Give me {ask}. Then I'll think about it.
+0AE923.3 Give me {ask}!
+0AE927.C Offer me {ask} as well.
+0AE934.A And {ask}, too. Please!
+0AE93F.C More! More! Give me {ask}!
+0AE94C.C Then offer me {ask}.
+0AE959.E Then {ask}. That's okay, right?
+0AE968.B Let's see... Give me {ask}. No?
+0AE977.F Not yet! Don't be hasty...
+0AE987.A More! More!
+0AE992.4 But why?
+0AE997.7 Why not...?
+0AE9A2.14 I would rather have thy young life after all.
+0AE9BA.6 I quit!
+0AE9C4.B Don't mess with me!
+0AE9D0.9 Argh! You cheapskate!
+0AE9E1.5 No, no! That won't do at all! I want everything you are!
+0AE9ED.5 Ho ho ho ho! I see. Then I shall offer thee up in blood!
+0AE9F6.5 Huh? Let me see... I want everything you are!
+0AE9FF.15 Instead of money, I'll give you terror!
+0AEA15.6 You're horrible!
+0AEA1C.5 How dull!
+0AEA31.4 I refuse.
+0AEA36.4 No!
+0AEA3B.4 Nyah!
+0AEA43.5 All right.
+0AEA49.3 Okay!
+0AEA4D.8 I am content...
+0AEA57.14 From this day, thou art my master... Command me as thou wilt.
+0AEA6C.B I'm satisfied. Now, I'll do anything you want.
+0AEA78.1A That's enough... Be good to me from now on!
+0AEA93.C Do not be so hasty. I shall listen to thee.
+0AEAA0.14 You're so impatient! The fun's only just beginning.
+0AEAB5.13 Don't go yet. I'll really listen to you!
+0AEACA.6 Die!
+0AEAD2.E Be good to my brethren!
+0AEAE8.6 I'd like {ask} as well.
+0AEAEF.6 Then I'd like {ask}.
+0AEAF6.A It's still not enough.
+0AEB01.B I see...
+0AEB10.7 What did you say!!
+0AEB1E.A You want my money!?
+0AEB29.A I have no such thing!
+0AEB34.B Then take it with you.
+0AEB46.17 Very well. Now we are allies.
+0AEB5E.D Now, wait a moment.
+0AEB8B.11 Do you want me to join you?
+0AEB9D.11 Are you a Messian?
+0AEBAF.C I see! Then by all means, let me join you!
+0AEBBC.18 I see! Then it isn't much, but please put this to good use.
+0AEBD5.12 Then you're a pawn of the Gaians!?
+0AEBE8.2B Won't you join the Messian Church, too? A saving hand will surely reach out to you!
+0AEC14.12 Then make a donation to our order.
+0AEC27.2B We shall become God's chosen ones! Now, let us fight together!
+0AEC53.A Who are you!?
+0AEC5E.16 I've heard of you... So, what do you want?
+0AEC78.1C Come any closer and I can't guarantee your life!
+0AEC98.A Leave at once!
+0AECA8.4 Die!
+0AECAE.11 Take good care of our friends!
+0AECC7.9 Hand over {ask}, too.
+0AECDA.E I'm starting to get sick of this.
+0AECEC.26 You've got quite a lot. I changed my mind. I'll take it all!
+0AED13.7 Don't mess with me!!
+0AED3A.12 All right! Now we're on your side.
+0AED5D.B I'll take good care of you!
+0AED69.C You want us to join you?
+0AED76.D Are you one of the Gaians?
+0AED84.17 I see. Good luck! Take this with you...
+0AED9C.E You're a Messian, aren't you!
+0AEDAB.22 You should join the Gaian Church, too! The strong are always welcome!
+0AEDCE.6 Then hand over what you've got...
+0AEDE2.11 Don't you value your life!
+0AEDF7.9 Get out of here!
+0AEE01.1C I don't say I want your life... Just be good and hand over what you've got...
+0AEE21.10 Why, you little... I'll kill you!
+0AEE35.1D Forgive me, I had you all wrong! Please take this and let me go!
+0AEE53.E You sense another {demon} nearby.
+0AEE62.F Talking to it had no effect.
+0AEE72.B {demon} is staring at you.
+0AEE7E.F {demon} is sending a signal.
+0AF12B.14 >Who seeks to pass this way!
+0AF140.13 None may pass without giving a name.
+0AF156.B State thy name.
+0AF166.D Is thy name {hero}?
+0AF179.13 If thou art {hero}, thou must have a hidden power.
+0AF195.2 {hero}...
+0AF198.56 What awaits thee beyond this door? Law and order, for the people chosen by the light? Or chaos, where those who trust in power struggle with one another?
+0AF1F0.26 Place both upon thy scales, and walk so that neither spills.
+0AF26C.1A Messenger of God:|This is a soul offered up to God.
+0AF288.16 If you call his name, he will awaken.
+0AF2A1.14 Please, call out his name.
+0AF2B9.E Did you call him {law}?
+0AF2CD.14 There is a hidden power within him.
+0AF2FD.E {law}:|Where am I...?
+0AF30C.19 I was supposed to accomplish something...
+0AF327.35 You saved me, didn't you? If I stay with you, I might find the answer... Please, take me with you.
+0AF38D.1B Demon:|This is a parched soul that thirsts for power.
+0AF3AA.1B If you call his name, he will awaken.
+0AF3C8.D Now, call his name.
+0AF3D9.D Did you call him {chaos}?
+0AF3EC.11 There is still much power left in him.
+0AF416.11 {chaos}:|...Why did you wake me!
+0AF428.13 I was having such a good dream...
+0AF43D.17 Damn it! Anyway, you're getting me out of here.
+0AF46F.13 >A woman is bathing in the spring.
+0AF484.14 Woman:|Who's there?
+0AF49E.D Oh... You're {hero}...
+0AF4AD.B My name is Yuriko.
+0AF4B9.26 I've been waiting for you all this time... as your eternal partner...
+0AF4F1.12 Yuriko:|I'm glad to see you again, {hero}.
+0AF505.20 I'll always be at your side. Don't forget that...
+0AF543.13 {law}:|Hello, {hero}. We meet again.
+0AF56A.18 {chaos}:|Hey, {hero}. Another weird dream, huh?
+0AF5B5.17 >An eerie ritual is about to begin.
+0AF5CE.16 {chaos}:|What the...? What is this creepy ritual?
+0AF5E6.18 {law}:|Are they trying to summon a demon?
+0AF600.32 Bishop:|...O our king of darkness, sleeping in the depths! Accept this young soul!
+0AF637.19 >A girl is about to be sacrificed.
+0AF652.11 Save the girl?
+0AF667.14 {law}:|Are you going to let her die!?
+0AF683.29 {chaos}:|Hey, the ones at the back have swords. We're unarmed. It's crazy!
+0AF6B1.1C Bishop:|Who are you! Who dares to disturb my rite!
+0AF6CF.14 Girl:|{hero}! You came to save me!
+0AF6E7.11 Quickly, call my name!
+0AF6FD.1B Bishop:|What! Is this girl's name {heroine}?
+0AF71E.E Th-that name is...
+0AF72D.9 ...G-graaaah!
+0AF76E.4F {heroine}:|Thank you, {hero}. I was about to be sacrificed. If they had done it, a terrible Demon King would have been summoned...
+0AF7BF.1E Ahh... My lost power has come back to me.
+0AF7F0.28 {heroine}:|It will be some time before we meet. And once, we are destined to part...
+0AF81A.12 Someday, come and find me...
+0AF851.20 Girl's consciousness:|In my dream, {hero} saved me...
+0AF873.2C I wasn't afraid of anything. I knew all along that {hero} would come to save me.
+0AF8A1.D I don't know why, but I knew...
+0AF8C2.C Mother:|No! {hero}!
+0AF8CF.16 It's dangerous past here! Stop it, all of you!
+0AF8E7.33 ...I know I can't stop you. But if you were gone, what would I do...?
+0AF927.2C Yuriko:|So you're going on ahead. With your strength, you'll be fine, whatever comes.
+0AF97A.1F >A suspicious man seems to be performing some kind of rite.
+0AF99B.21 Summoner:|My brethren! Come forth now from the demon world!
+0AF9BE.9 Hmm!?
+0AF9CA.1B What business brings you to set foot here?
+0AF9E7.1B Now that you have seen the rite, I shall not let you leave alive.
+0AFA05.10 You never learn, do you? Here you are again.
+0AFA17.C >Run from here?
+0AFA27.2F Summoner:|Your blood shall not defile this place, where I welcome my demon brethren.
+0AFA58.7 Get outside!
+0AFA7A.13 Summoner:|This time I won't let you escape!
+0AFA8F.E No one gets in my way!
+0AFAF1.13 >There is a machine here. You cannot tell what it is for.
+0AFB14.C Pascal the dog:|...Grrrr... Woof! Woof!
+0AFB22.F >Pascal the dog is barking at the machine.
+0AFB3E.A {demon}:|Grrrrrr...
+0AFB4A.23 >{demon} is growling at the machine. It leapt at the machine!
+0AFB7E.D And it vanished...
+0AFBAB.2A Messian priest:|All who believe shall be saved. Pray, O lost lamb.
+0AFBDC.13 What brings you here?
+0AFBFE.10 May God's blessing be upon you...
+0AFC23.E No one here seems to need treatment.
+0AFC4D.B No one here seems to be cursed.
+0AFC61.14 O you who overflow with dark power,
+0AFC76.14 you may not enter the Messian Church!
+0AFCAE.8 Gaian bishop:
+0AFCC5.1E All that lives must die. All that has form must break.
+0AFCE5.14 O you who would bring Chaos to this world,
+0AFD00.11 what brings you here?
+0AFD20.10 Let us bring Chaos to this world...
+0AFD32.D O you who hold the power of light,
+0AFD40.18 you may not enter the Gaian Temple!
+0AFD5A.29 ...That is what I should say, but if you pay a fitting sum, I might let you in.
+0AFD85.C Offering to the Gaian|Temple, in
+0AFD94.1 yen:
+0AFD95.D 1000. Will you pay?
+0AFDA5.18 If you do not mean to pay, leave at once!
+0AFDBF.1 Macca:
+0AFE2A.27 Healer:|We reach out a saving hand to all who are wounded and suffering.
+0AFE58.13 What brings you here?
+0AFE7A.8 Then let us meet again.
+0AFEEB.A {party} used {item}.
+0AFF0D.17 Turtle:|Leave travel over water to me.
+0AFF4C.18 Octopus:|On the sea, I'm yer man!

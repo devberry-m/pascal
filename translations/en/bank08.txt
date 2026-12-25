@@ -1,0 +1,922 @@
+# Dialogue in ROM bank $08: address.length, then the English. See ../README.md.
+08801A.5 Girl
+088020.5 Boy
+088026.4 We
+08802B.5 You all
+088031.5 You lot
+088037.6 Magnetite
+08803E.7 Your room
+088046.5 Message
+08804C.5 Program
+088052.6 Computer
+088059.8 Pascal the dog
+088062.6 ...
+088069.6 Woof! Woof!
+088070.5 Thank you
+088076.7 No entry
+08807E.8 Martial Law Command
+088087.6 Cooperation
+08808E.7 Doctor next door
+088096.9 - speak with them?
+0880A0.8 Demon Summoning
+0880A9.9 Remodeling surgery
+0880B3.6 Resistance
+0880BA.4 Leader
+0880BF.5 Coup d'etat
+0880C5.5 Shinjuku
+0880CB.4 Ichigaya
+0880D0.A Inokashira Park
+0880DB.4 America
+0880E0.5 Tokyo
+0880E6.5 Heh heh heh...
+0880EC.7 Suspicion of murder
+0880F4.9 Government Bldg Plaza
+0880FE.5 Commander
+088104.8 Thousand-Year Kingdom
+08810D.5 Self-Defense Force
+088113.7 Lord Lucifer
+08811B.8 I.C.B.M.
+088124.D >Downloading...
+088132.1A >Distribute 18 points among your parameters.
+08814D.A Is this all right?
+088158.C Will you lend me your strength?
+088165.B You could not be saved.
+088171.D Something is written on the wall.
+08817F.D I can't let you pass.
+08818D.6 No one is here.
+088194.5 obtained
+08819A.A >What will you do?
+0881A5.A joined the party
+0881B0.6 Martial law
+0881B7.B Thank you very much.
+0881C3.8 Welcome.
+0881CC.6 Messian Church
+0881D3.6 Gaian Church
+0881DA.5 Hospital
+0881E0.8 Kongou Shinkai
+0881E9.6 En no Ozuno
+0881F0.9 Something is lying here.
+0881FA.3 >Something is lying here.
+088203.9 Obtained 10 {mag}.
+088212.D >{demon}, once your ally, is here.
+088230.15 {demon}:|If it isn't {hero}! You look well.
+088249.15 {demon}:|Why, it's {hero}! It's been so long.
+088260.6 >Let {demon} join you again?
+088270.5 {demon}:|I'm at your service once more...
+08827A.F But they pretend not to know you.
+08828D.C I'm at your service...
+08829A.7 Private police
+0882A2.C Then send away one of your allies.
+0882AF.C That's how I can sit here drinking.
+0882BC.1B Woman's voice:|...Help me...|{hero}... Help me...
+0882D9.1A >A woman's voice echoed in {hero}'s mind...
+0882F5.7 Psycho Diver
+0882FD.9 - none here, it seems.
+088307.B You all seem well.
+088313.C You all seem to be alive.
+088320.7 Please.
+088328.9 The door won't open.
+088332.5 Roppongi
+088338.B Control system
+088344.B You have no jewels.
+088350.11 Which jewel will you trade?
+088362.7 Red Count
+08836A.7 Black Baron
+088372.6 Uncle Red
+088379.6 Uncle Black
+088380.34 ...............|Done. Now you can stock two more allies. And my Demon Summoning Program
+0883B5.7 can be mastered
+0883BD.5 Energy
+0883C3.E DATE:199X-10-X
+0883D2.B NAME:STEVEN
+0883DE.8 Auto-Mapping
+0883E7.E Your game has been saved.
+0883F7.C Continue the game?
+088404.5 Cathedral
+08840B.2E Hurry... cut... the power... please...
+08843B.B What will it be?
+088447.11 I'm sorry, but you don't have enough money.
+088459.7 And for your friend?
+088461.9 Destiny Land
+08846B.5 God of Law
+088471.7 Gwah! Gwah!
+088479.5 Master Ozawa
+08847F.6 Law Hero
+088486.7 Chaos Hero
+08848E.B Go inside?
+08849A.C The door is sealed.
+0884A7.7 Chaos Heroine
+0884AF.8 Ha ha ha ha!
+0884B8.8 Louis Cyphre
+0884C1.6 Demon Summoner
+0884C8.B Nothing is on the screen.
+0884D4.11 May God's blessing be upon you...
+0884E6.12 This seems to be the heart of the Cathedral.
+0884F9.8 Inside the mind
+088502.E But your bag is full. You had to leave it.
+088511.19 Tools, tools, handy tools!
+088530.A >There is a treasure chest.
+08853C.6 Open it?
+088545.F {party} left the chest alone.
+088557.B It was empty.
+088563.A >There is a statue of {demon}.
+088571.8 {item} {item}
+08857A.F Then come back with fewer belongings.
+08858A.A Ho ho ho ho ho!
+088595.11 >Listen to more of the sermon?
+08865C.C - make it your ally?
+088669.21 Suddenly {item} began to glow. As its light fell upon the water,
+08868B.C {item} rose to the surface.
+088699.17 >{item} glowed, and its light fell upon the door.
+0886B6.25 Mother's voice:|{hero}, how long are you going to sleep? It's a day off, but that's no excuse!
+0886DD.C Hurry up and come down.
+0886EB.9 Man in a wheelchair
+0886F5.F >The iron bars won't budge.
+088706.C Has it been useful to you?
+088713.5 Manual
+088719.6 Seraph
+088720.11 Then come back when you've gained more levels.
+088733.9 Go outside?
+08873D.9 Taishang Laojun
+088747.6 have closed
+08874E.B Mad scientist
+08876A.6 Auto-lock
+088771.5 Director
+088777.9 Terminal System
+088781.B Shabby man:
+0887CC.D >You can't carry any more items.
+088821.B You have nothing to sell.
+088830.E You have nothing to equip.
+088842.5 What will you do?
+08885A.B Finished sorting.
+088868.38 Survival Shop clerk:|Welcome! We stock everything you need to survive the coming end of the century.
+0888A1.10 How may I help you?
+0888B2.C Which would you like?
+0888BF.17 {item} will be {number} yen. Is that all right?
+0888D7.15 All our prices are list prices.
+0888ED.12 Would you like anything else?
+088900.D What would you like to sell?
+08890E.1E {item}? I can give you {number} yen for it. Is that all right?
+08892D.13 Anything else to sell?
+088941.D What will you equip?
+08894F.11 Will you equip anything else?
+088961.29 Thank you very much. We guarantee you a full and rewarding survival life.
+08898B.38 Survival Shop clerk:|Welcome! You're my first customer in ages. The streets have emptied out, you see.
+0889C4.C Well, take your time.
+0889D5.1F These are already bargain prices. I can't go any lower...
+088A01.9 Thank you very much. Please come again.
+088A0B.23 Drugstore clerk:|Welcome! When it comes to medicine, leave it to me.
+088A2F.9 What do you need?
+088A39.D Which one do you want?
+088A47.14 {item}? That's {number} yen. Is that okay?
+088A5C.10 Sorry, not enough money.
+088A6D.11 Do you need anything else?
+088A7F.10 Which one will you sell me?
+088A90.19 {item}? I'll buy it for {number} yen. Is that okay?
+088AAA.14 Anything else to sell me?
+088ABF.E Thanks, as always!
+088AE2.1E Knife Shop clerk:|Welcome. When it comes to knives, leave it to me.
+088B01.E Every one is my pride.
+088B10.B Which will it be?
+088B1C.13 {item}? That's {number} yen. Is that all right?
+088B30.17 Sorry, I can't go lower.
+088B48.14 Would you like anything else?
+088B5D.14 What will you sell me?
+088B72.1F {item}? I'll take it for {number} yen. Is that all right?
+088B92.10 Shall I take anything else?
+088BA7.19 Thank you very much. Please don't use it to hurt people.
+088BD9.14 I'll sell you just what you need right now.
+088BEE.F They all work. I guarantee it.
+088BFE.A Which one?
+088C09.9 {item}: {number} yen.
+088C13.25 I risked my neck to get this stuff. You'd better pay for it.
+088C39.E Want anything else?
+088C48.F What am I taking?
+088C58.21 {item}. I'll take it for {number} yen. That's as high as I go.
+088C7A.15 Got anything else for me?
+088C94.2B In the end, all you can count on is a good gun and your own skill. Take care of that life of yours.
+088CC0.23 Offer up your devotion to God, and holy goods shall be granted to you.
+088CE4.18 All carry God's blessing.
+088D09.F {item}? Then make an offering of {number} yen.
+088D19.14 Your devotion is lacking...
+088D2E.13 Do you need anything else?
+088D42.12 Always give God thanks.
+088D64.17 Pay up for useful things.
+088D7C.12 Each holds magical power.
+088D8F.D Choose what you like.
+088D9D.13 {item}? Hand over {number} yen and it's yours.
+088DB1.17 I told you: pay, and I'll share.
+088DD8.12 Come back with the money.
+088DEB.15 We can share what you need.
+088E01.17 Please donate to our dojo.
+088E19.B Which do you want?
+088E25.16 For {item}, we ask a donation of {number} yen.
+088E3C.10 Too little to part with it.
+088E4D.11 Do you need anything else?
+088E5F.17 Then we ask for your donation another time.
+088E77.18 Weapon dealer:|You really a customer?
+088E90.16 You can't trust humans.
+088EA7.17 This is it. Which one?
+088EBF.E {item} is {number} Macca. All right?
+088ECE.24 Not enough money!? You're not planning to take it by force, are you?
+088EF3.11 Buying anything else?
+088F05.E What are you selling me?
+088F14.10 {item}... {number} Macca is about right.
+088F25.12 Selling me anything else?
+088F3C.40 A good weapon's no use if you can't handle it. So don't botch it, blame the weapon and hold a grudge against me.
+088F7D.1A Armor dealer:|Everything I've got is a real find.
+088F98.15 Some I had to dig up.
+088FAE.D Quite a choice, isn't it?
+088FBC.D {item} is {number} Macca. O.K.?
+088FCA.16 Pay me every last bit.
+088FE1.E Need anything else?
+088FF0.17 Sure, I buy, too. What?
+089008.F {item}, eh? How about {number} Macca?
+089018.12 Got anything else to sell me?
+08902F.27 Like they always say: be prepared and you'll have no regrets. Come again!
+089057.14 Junk dealer:|...What, a customer...?
+08906C.B You want something?
+089078.A Which one?
+089083.D {item}... {number} Macca. That okay?
+089091.B You're short...
+08909D.3 Well?
+0890A2.D Come on, show me the goods.
+0890B2.9 Is there more?
+0890BC.12 If you're done, get out.
+0890E4.10 Weapon dealer:|Need a weapon...?
+0890F5.B You want a weapon?
+089101.5 Which one?
+089110.C What is it? Show me already.
+08911F.8 Is there more?
+08912D.9 ............
+08914F.A Junk dealer:|Tools, tools, handy tools!
+089167.11 We have handy tools.
+089179.D Which would you like?
+089187.1E {item}...? {item} is {number} Macca. Would that be all right?
+0891A6.B Not... enough money.
+0891B2.5 What's next?
+0891B9.13 And what are you selling?
+0891CF.A Is there more?
+0891DA.A Thank you as always! Tools, tools, handy tools!
+0894EC.D {item}? Then offer up {number} Macca.
+089512.13 {item}? Hand over {number} Macca and it's yours.
+089542.16 For {item}, we ask a donation of {number} Macca.
+0895C0.13 Master:|Welcome! ...Oh, it's you, {hero}.
+0895D4.B Something to drink?
+0895E0.B >{who} drank {drink}.
+0895EC.1E It's not on the house today. You'll have to pay up.
+08960B.7 And for your friend?
+089613.7 >Talk to the master?
+08961B.6 Master:
+089627.24 Those police sirens last night were something, weren't they? What, you didn't hear?
+08964C.7 Come again.
+089654.8 Bartender:|Welcome.
+089668.7 >Talk to the bartender?
+089670.46 Bartender:|The Americans aren't the only ones in Commander Gotou's way. There's a group led by a woman named {heroine}. They call themselves the Resistance.
+0896D6.39 Bartender:|The Resistance keeps getting in the Americans' way. They can't be Gotou's men, though...
+089713.E Bartender:|You want something?
+089722.9 You drinking?
+08972C.13 Just a kid, and already on the booze.
+089740.7 You've got no money.
+089748.9 Your friend there...
+08975A.6 Bartender:
+08976E.9 Hurry up and go home.
+08979E.2B Gotou, the American ambassador... none of them has the right to do as they please in our Shinjuku.
+0897CA.3 Thanks.
+0897CE.C Bartender:|Hey, welcome.
+0897DB.C What'll you have?
+0897EA.C Bring me money. Macca.
+0897F7.5 And you there...?
+08980F.21 There was a drunk in here who said he could enter people's minds.
+089832.E Haven't seen him lately, though.
+089841.5 Thanks for coming.
+08985C.1E Drinking for free, day after day... Damn it all...
+08987C.2F But I'm scared of brainwashing and the private police. Nobody in this town stands up to Ozawa.
+0898BA.1D Bartender:|Well, I get by, running my little place here.
+0898E6.17 Bartender:|Take it easy and enjoy yourself.
+0898FF.44 By the way, one guy did make it back from Roppongi. He barely got away with his life, and could only get out a few words.
+089945.25 "The count is afraid of the jar..." What do you suppose that means?
+089979.48 Bartender:|So the ones who came here after hearing the rumors about Roppongi were tricked by Belial's magic, and had their souls taken by Nebiros.
+0899C4.1C They say there was a murder in the park! It gave me a shock.
+0899E2.3F That's why it was closed off, but they say it'll open again soon. There's a weird old man at the entrance, though.
+089A22.29 You know the Echo Building by the south exit of the station hasn't been used in years, right?
+089A4D.1D Have you heard the rumor? They say monsters came out of there.
+089A6B.16 I don't know your faces... ...Hm? You are...
+089A83.12 Do you have the Demon Summoning Program?
+089A97.A ...The wrong person, then...
+089AA2.24 Demons are running wild. Do you think it is right to leave things as they are?
+089AC9.2C Do you think it is wrong to use a greater force in order to bring back peace?
+089AFA.F There is something I must give you.
+089B0E.1A Take this with you. You should be able to meet the one you seek.
+089B2A.B >{party} obtained {item}.
+089B37.5 I see...
+089B3D.3 However...
+089B42.13 You're carrying too much. Come back with less.
+089B59.37 That woman Yuriko was coming here to get at our leader... I was careless. This could be the end of the Resistance.
+089B91.15 Thank you so much for saving our leader.
+089BA7.1A You're just kids. Don't hang around in a place like this.
+089BC2.C You lot be careful too.
+089BCF.18 This is Roppongi, the oasis in the ruins of Tokyo.
+089BE8.2B I've been paying Ozawa bribes all this time, and now it's all gone to waste.
+089C14.1D Serves you right, Ozawa! He finally got what was coming to him.
+08A367.3 >Inokashira Park
+08A36C.1B Policeman:|An investigation is in progress. No entry.
+08A396.D Old man:|So you are {hero}.
+08A3A8.19 You may be able to master a great power.
+08A3C3.4A Light and dark, law and chaos... The world's balance is failing. Whichever way it tips, the end is the same. What would you do?
+08A40F.2A In any case, there is no turning back now. First, let me see your strength.
+08A465.14 {law}:|What's going to happen this time?
+08A48D.17 {chaos}:|You serious? I must be dreaming in broad daylight.
+08A4B7.41 Old man:|It seems it is beyond you as you are now. If it is fate, you shall face him once again. Go with care...
+08A4FD.21 Old man:|You are in a terrible state. Heal yourself, then come back.
+08A52F.1E >The station entrance is shut. A notice reads:
+08A54F.1D All trains are currently out of service.
+08A588.23 Soldier:|All transport is under the control of Martial Law Command. No entry!
+08A5CE.21 Policeman:|We've set up a cordon to search for the culprit.
+08A5F1.9 We ask for your cooperation.
+08A5FD.1B Policeman:|What do you want? This road is closed!
+08A633.11 Soldier:|Martial law has been declared!
+08A646.F No one gets through!
+08A66B.15 Policeman:|Wait a minute. You're {hero}, aren't you?
+08A682.12 You're under arrest! Get him!
+08A6B5.20 Man:|They arrested a vicious murderer right here.
+08A6D9.6 >Echo Building
+08A6E3.11 Voice:|Please use {item}...
+08A6F9.A {party} used {item}.
+08A719.A Waitress:|Welcome.
+08A72E.A Waitress:|Thank you very much.
+08A73E.3 >Hospital
+08A75F.18 Man:|You want something from me!? Stay back!
+08A77C.1B Come any closer and my knife will...
+08A799.12 Ugh... Urgh... Uuuagh... Gyaaagh!
+08A7C6.18 {class} {demon} appeared! {demon} leapt at you!
+08A7ED.A >{demon} ran away.
+08A7FD.8 {item} is lying here.
+08A807.8 {hero} obtained {item}.
+08A818.3 >No one is here.
+08A822.5 Man:
+08A82A.16 {hero}, some weird old geezer was looking for you.
+08A842.11 So the weird geezer was in Inokashira Park, huh?
+08A86A.1F Master:|Welcome, {hero}. The usual coffee, right?
+08A88B.2D The money? I'll deliver it to your house and collect it then. Don't worry, you're a regular.
+08A8CF.4 Girl:
+08A8D6.26 {hero}, they say the girl killed in the park was in our year. I'm scared.
+08A8FE.16 Someone named Ozawa was looking for {heroine}.
+08A925.5 Woman:
+08A930.2C You know the hospital southeast of the station? They say its director has been acting strange lately.
+08A95E.24 Something seems to have happened over in Shinjuku. The trains have all stopped.
+08A984.A I can't go anywhere.
+08A990.22 I saw the police taking people they'd arrested to the hospital.
+08A9B4.E What on earth is going on?
+08A9E1.1F There's a man with a knife going wild behind the drugstore.
+08AA02.1B Are you all right? You'd better go home and rest.
+08AA1F.23 The place next to the Survival Shop has become a hangout for thugs.
+08AA51.2C They dragged some young guy into the thugs' hangout. He's going to get beaten to a pulp.
+08AA7F.2C We can't leave Kichijoji, the trains have stopped... What's going on?
+08AAC7.2A Did you know there was a murder in Inokashira Park, south of the station? They say it was horrible.
+08AAF3.13 They've finally opened the park again.
+08AB08.1C There was a strange building in the woods in the park.
+08AB3B.27 Yuriko:|We meet again, {hero}. Seeing you in a place like this is just like a dream. Heh heh heh...
+08AB73.35 Man:|I wonder why nobody uses the Echo Building by the south exit. It's such a good spot.
+08ABAF.25 Man:|Damn that antique dealer! He won't sell to me.
+08ABD6.1B Do you know what he's really selling in there?
+08ABF8.17 Man:|I got the Demon Summoning Program from DDS-NET.
+08AC11.40 It was creepy, so I deleted it right away. Files have been turning up out of nowhere lately. Have you checked your computer at home?
+089C47.10 Policeman:|Get in there!
+089C75.2E Boy:|...So they caught you, too... Oh... you're... {hero}!?
+089CA5.1D So it wasn't a dream! I'm {law}. Do you remember me?
+089CC4.27 {hero}, please listen. My girlfriend has gone missing.
+089CED.1D While I was looking for her, demons attacked me...
+089D0C.17 I was fighting them when the police arrested me.
+089D29.3 {law}:
+089D2C.12 I have to find her, quickly...
+089D40.13 Won't you help me look for her?
+089D57.2E I see... I'm sorry. I thought we were still in the dream, and asked too much of you.
+089D8E.F Really? Thank you so much.
+089DA2.6 >{law} joined the party.
+089DAC.11 {law}:|Her name is {heroine}.
+089DBF.1F What? {hero}, you live next door to {heroine}...?
+089DE0.18 Anyway, let's think of a way to escape.
+089E0C.19 Attendant:|Time for your operation. Come out.
+089E2C.3 >{law}
+089E2F.F leapt at the attendant!
+089E51.10 {law}:|Now's our chance! Let's get out!
+089E70.3 >{hero}
+089E7A.16 >You hear a noise from the room on the right...
+089E9D.1D Patient:|They arrested me. Why would they put me in a hospital?
+089EC7.1A Patient:|Help me! I don't want to be remodeled!!
+089EEE.3B Attendant:|The director is trying to make invincible soldiers. I'll be a test subject, too...
+089F38.4 Man in a wheelchair:
+089F41.12 They've beaten you badly. Are you all right?
+089F61.1B I see you have the program I made. Has it been useful to you?
+089F7E.48 I once worked on a teleportation device... the Terminal System. But during an experiment, I called up a demon by accident.
+089FC8.55 I managed to defeat it, but I was badly injured... From that bitter experience, I created a program that can turn demons into allies... the Demon Summoning Program.
+08A01F.53 A man named Gotou found the Terminals now led to the demon world. He means to summon and control demons. So I sent the program to many people.
+08A074.40 I hoped that more people who can control demons would stop their lawless rampage. But it seems the program is hard to master.
+08A0B6.11 Did you understand what I said?
+08A0CD.3D Then I'll give you this program too. It analyzes and records the demons you have met, so you can look at their data at any time.
+08A10D.14 >{hero} obtained the Devil Analyze Program.
+08A127.19 If you are ever in trouble, come here.
+08A142.12 Would you like to save here, just in case?
+08A177.1D Now, go to the director's office on 2F. I've opened the door.
+08A196.1F Turn off the other switch there, and you should be able to get out.
+08A1C2.6 >Director's office
+08A1CB.D The auto-lock is on. The door won't open.
+08A1DA.A The auto-lock is off.
+08A20A.13 Director:|Have you had your remodeling surgery?
+08A221.2B I see. Then you are still wicked humans who will not do as I say.
+08A251.D Heh heh heh... You're a poor liar.
+08A25F.14 I see through everything you do.
+08A275.16 I'll remodel you into puppets.
+08A2AF.11 >{party} turned off the auto-lock switch.
+08A2C5.15 >It seems remodeling surgery was performed here.
+08A2EC.C >The auto-lock is on. The door won't open.
+08A2FA.B >The auto-lock is off.
+08A30A.6 Go into the hospital?
+08A314.D Leave the hospital?
+08AC6E.17 >Your computer seems to have received a file.
+08AC87.8 DDS-NET
+08AC92.1F DATE:199X-10-XX|NAME:STEVEN|To everyone connected to this NET:
+08ACB3.4B A grave crisis is upon us humans. The demons of legend have awakened from the darkness. They will soon attack.
+08AD00.31 To fight demons, use the power of demons. This program will make it possible.
+08AD33.32 I pray that someone with courage will receive this... to fight the demons and save the people.
+08AD68.E >Downloading...|Obtained the Demon Summoning Program.
+08AD7B.1A DATE:199X-10-XY|NAME:STEVEN|The Auto-Mapping Program is complete. I am sending it to you.
+08AD98.E >Downloading...|Obtained the Auto-Mapping Program.
+08ADAB.A >The connection was cut.
+08ADB7.13 Mother's voice:|{hero}, how long are you going to sleep!
+08ADF2.F >Connecting the computer to the network.
+08AE03.14 DDS-NET|Accessing...
+08AE1E.16 DATE:199X-10-XX|NAME:STEVEN|To those who received the Demon Summoning Program:
+08AE36.3C The next program is not finished yet. Please wait a little longer. I am sending the Demon Summoning Program manual. Learn how to use it.
+08AE74.48 >Downloading...|Demon Summoning Program Manual:|This program lets you| - talk to demons and recruit them| - summon the demons you recruited
+08AEBE.57 How to use it|1 When you encounter a demon, select -TALK-.|2 Next, choose your attitude:| - Friendly| - Menacing
+08AF17.1F Your responses to the demon are shown as two commands...
+08AF39.16 DATE:199X-10-XY|NAME:STEVEN|To those who received the Auto-Mapping Program:
+08AF51.12 I am sending you the Auto-Mapping manual. Please accept it.
+08AF65.34 >Downloading...|Auto-Mapping Manual:|This program records the places you have walked and shows them on screen.
+08AF9B.6E The marks on the screen mean:| - Yellow  You are here| - Red  Entrance or exit| - U  Stairs up| - D  Stairs down| - E  Elevator|Places you have not walked are not shown...
+08B00C.16 DATE:199X-10-XZ|NAME:STEVEN|To those who received the Demon Summoning Program:
+08B024.77 Some points to note about the program:| - At full moon demons are too excited to talk.| - Even the right clans will not join you if their alignment differs from the user's.
+08B09D.30 - You can have up to 3 demons summoned at once.|Please keep these points in mind.
+08B0CF.45 I have more programs to send, but cannot stay connected any longer. If only we could meet, I could hand them over... I am in danger myself...
+08B12B.10 It's still too early to sleep.
+08B144.D Mother's voice:|Good night, {hero}.
+08B155.A >{hero} fell asleep...
+08B1A9.4 Mother:
+08B1BD.6 Good morning, {hero}.
+08B1CD.10 You slept soundly last night.
+08B1DF.25 The police cars were so loud, and you slept right through it.
+08B206.11 Something big must have happened...
+08B21C.14 Oh, right. Here's your allowance for this month.
+08B236.F >{hero} obtained 10000 yen.
+08B247.E Mother:|Don't waste it!
+08B257.27 Go and buy some coffee at the CAFE in the arcade. Pay for it yourself for now.
+08B283.9 Did you hear, {hero}?
+08B28E.14 They say a girl was killed in Inokashira Park.
+08B2A4.1C It's become so dangerous. You can't walk around safely anymore...
+08B2C2.1A Oh, and look after Pascal once in a while.
+08B2E2.1D What was wrong last night? You were having a nightmare and calling out to someone.
+08B301.36 It was a girl's name... {heroine} from next door, I think... Why are you blushing? I'm only joking.
+08B33C.24 The doctor next door has a daughter that age, too. It must be such a worry.
+08B362.D I'm glad you're a boy, {hero}.
+08B372.10 >Your mother seems to be out.
+08B394.1D Mother:|Be careful, {hero}. Don't stay out too late.
+08B3CC.F Welcome home, {hero}. Where have you been?
+08B3DD.2C Don't be out too late. I worry. But I suppose boys should be lively.
+08B40C.21 Oh, my! What happened? Go next door and have the doctor see you right away.
+08B43A.52 Mother:|Welcome home, {hero}. I'm always worrying about you. You came home safe again today. I'm so happy. Now, come over here...
+08B48E.3B What's wrong? Hurry, come here. I always, always love you. Come on! Hurry!
+08B4CC.D {law}:|Something's strange here.
+08B4DB.D {chaos}:|There's a funny smell.
+08B4EA.33 Demon:|Tch... Sharp, aren't you? ...I ate your mother. Oh, don't be sad.
+08B51F.2D You'll be with her soon enough. In my belly! But first, let me have some fun with you.
+08B572.7 >{party} obtained {item}.
+08B585.34 {law}:|Nothing I say at a time like this will comfort you, I know... but... please, don't lose heart...
+08B5BB.28 {chaos}:|Save your words, {law}. His mother's just been killed. Leave him be.
+08B5F0.A Pascal the dog:|Woof! Woof! Woof! Woof! Woof! Woof!
+08B5FC.D >Pascal the dog runs in and
+08B60C.5 >Pascal the dog
+08B611.15 seems to be begging you to take him along.
+08B628.9 Take him with you?
+08B635.D Pascal the dog:|Whine... Whine...
+08B647.8 Pascal the dog:|Woof! Woof! Woof! Woof!
+08B654.A >Pascal the dog came with you.
+08B665.1D But your bag is full. You had to leave it.
+08B695.7 >Pascal the dog is here.
+08B69E.9 Talk to him?
+08B6AB.8 Pascal the dog:|Whine...
+08B6DA.9 Doctor next door:
+08B6EF.8 Oh, it's you, {hero}.
+08B700.B Are you keeping well?
+08B70D.F My daughter is out.
+08B71E.21 My daughter is in her room. Hey, {heroine}! {hero} is here!
+08B742.12 {heroine}'s voice:|Yes! I can hear you!
+08B756.13 {heroine} went out and hasn't come back.
+08B76B.23 If you have any idea where she could be, won't you look for her? Please, {hero}.
+08B790.1A {heroine} said she was going to Shinjuku when she left...
+08B7AE.11 Have you found any trace of {heroine}?
+08B7C1.2E The police won't take a missing person report, and the roads are all blocked, so I can't even look for her.
+08B7F1.21 If anything were to happen to that girl... oh, what will I do...?
+08B824.3 {heroine}:
+08B827.23 Oh, {hero}, what is it? What, a dream? I didn't have any dream.
+08B84F.20 I had a date today, but thanks to the police I can't go anywhere.
+08B871.1B With who? It's my business who I go out with.
+08B890.12 This is terrible. I'll treat you right away.
+08B8AD.C >{party} recovered.
+08B8C7.2B Man:|Gotou's coup forces and the American troops called in by Ambassador Thorman...
+08B8F4.31 Shinjuku is full of both. But for now, there's no sign of an open clash.
+08B939.10 Man:|Wh-what do you want?
+08B950.D >There is a man standing here.
+08B962.18 {chaos}:|Ozawa! It's time to pay you back!
+08B97C.2A Ozawa:|If it isn't the brat from Kichijoji. Still playing demon hunter?
+08B9AB.30 {law}:|Why are you people trying to catch {heroine}? Where is my {heroine}?
+08B9DD.2F Ozawa:|I don't care about Gotou or {heroine}. All that attracts me is Gotou's power.
+08BA0E.2C One day I'll take Gotou's place. I can already summon demons.
+08BA3C.1D I've got no time to waste on you. Go play with this one!
+08BA71.10 >Ozawa vanished...
+08BA87.12 {chaos}:|Damn! Where did he run off to?
+08BAA7.5 Soldier:
+08BAB2.7 No entry here.
+08BABE.14 The public execution will begin soon.
+08BAE3.2D >Soldiers of the coup forces, demons and a crowd are gathered in the plaza.
+08BB12.15 {law}:|It's {heroine}! We have to save her, quickly!
+08BB29.1E {chaos}:|Stop! Calm down! What good will it do to run out into the plaza?
+08BB49.22 Yuriko:|The leader of the Resistance, who stood in the way of the great Lord Gotou...
+08BB6D.C {heroine} is in our hands at last!
+08BB7B.37 This woman ordered countless acts of sabotage. Lord Gotou, in his generosity, has forgiven them.
+08BBB4.19 But the crime of defying Lord Gotou cannot be erased!
+08BBCF.11 This woman, {heroine}... is sentenced to death!
+08BBE2.35 Wait... There are rats hiding over there! Come out quietly. I'll show you to the best seats.
+08BC20.F And so you say goodbye to {heroine}, {hero}.
+08BC31.28 If only you'd chosen me from the start, you'd have been spared this sorrow...
+08BC5B.B Now, finish them off!
+08BCD7.13 Yuriko:|This time I admit defeat...
+08BD00.1A {heroine}:|You saved me, just like in the dream. Thank you.
+08BD27.33 We can't use our hideout anymore. Come to the usual BAR. You must get away from here too, quickly...
+08BD76.23 {demon}:|Another new face, I see. You've come a long way from the demon world.
+08BD9B.26 You make a fine human disguise. ...Hm? You ARE human!
+08BDDA.13 {demon}:|You! How did you get in here!
+08BE0C.2C Researcher:|...You made it in here alive... What's... going on out there?
+08BE3A.2C This was a secret project. We were developing the Terminal System, using computer networks.
+08BE68.2A Two or three days ago the demons attacked. Everyone was killed, or turned into a zombie...
+08BE94.14 ...Quickly... get... ...out of here...
+08BED2.26 Are you all right, {hero}? Pull yourself together. Can you hear me?
+08BF01.A You've done well to come here, {hero}.
+08BF0D.2E This is the laboratory where the Terminal System was developed. But Gotou's reach extended even here.
+08BF3F.F ...By the way, has the Demon Summoning Program been useful to you?
+08BF52.16 Perhaps you're not using it properly.
+08BF6A.18 Can you recruit as many demons as you need?
+08BF87.F Do you really think so?
+08BF9C.2F I see. And here I was going to increase the number of demons you can recruit...
+08BFD0.15 Then I'll expand your computer's memory.
+08BFE7.B ...............|Done. Now you can stock two more allies. You should get more out of my Demon Summoning Program now.
+08C00E.19 Man:|I am Gotou, Commander under martial law!
+08C029.78 The world's civilization is rotten to the core! For it was built upon the exploitation of Gaia, the earth! Now, as discrimination, poverty and war cover the world, we have awakened the ancient gods whom men call demons.
+08C0A3.7B We did so to prepare for the true crisis: a plan to wipe Japan off the map! To stop this terrible plot, we borrowed the power of the ancient gods. We shall build a utopia where gods and mankind live side by side!
+08C121.D >The speech goes on.
+08C130.3 >Nothing is on the screen.
+08C141.3A Yakuza boss:|A coup, American soldiers, and now even demons... all doing as they damn well please on my turf!
+08C17D.2E They've got no honor and no code. Rotten scum. Leave them be, and what'll become of Tokyo...
+08C1D3.11 No civilians past this point! Go home!
+08C1EB.1A What? You have {item}? ...Very well. You may pass.
+08C211.7 All right, go through!
+08C23C.1B Shabby man:|Hey, you there, mate. Spare me something, will you?
+08C259.1A I haven't eaten in days. Please, come on.
+08C275.12 >Give the man some money?
+08C28B.16 {law}:|I feel sorry for him. Let's give him a little.
+08C2A6.11 {chaos}:|It's a waste of money. Don't do it.
+08C2BE.14 >{hero} tried to give him some money.
+08C2D4.26 Shabby man:|...What the hell is this!? Give me Macca. You can't buy a thing with anything else.
+08C2FC.3F You beggars. Go be slaves to Ozawa in Shinjuku. ...You don't even know Shinjuku? Go out north from here, then west, and you're there.
+08C33E.1E >The yen {party} carried had become worthless scraps of paper.
+08C377.E Shabby man:|Hmph. Get lost!
+08C387.1E Shabby man:|What, no money? Go and earn some Macca.
+08C3BD.1E Middle-aged man:|You are young and full of spirit. How nice.
+08C3DD.1C I am Ozawa. I rule this town.
+08C3FB.21 I think only of how everyone can live in safety.
+08C421.29 {chaos}:|You're Ozawa... Ozawa! Don't tell me you've forgotten me!
+08C44C.29 Ozawa:|I have no idea what you mean... I'm a busy man. Another time.
+08C483.5 Ozawa:
+08C48D.33 ...Hold on. You have {item}. That could seal even {class} {demon} away.
+08C4C2.27 Get rid of that dangerous thing, and I'll see you again. Now, if you'll excuse me.
+08C4EE.F Do you want something from me?
+08C502.1C {chaos}:|Ozawa! You haven't changed a bit.
+08C520.24 You still rule by crushing the weak, just like you did back then!
+08C546.32 Ozawa:|Oh? Such nonsense from a young pup. You don't care for my methods?
+08C57A.2F If you obey me, no demon will attack you, and you can survive in this ruined world.
+08C5AB.1A {chaos}:|Shut up! You're the one man I'll never forgive!
+08C5C7.2E Ozawa:|You won't listen to reason... Lord {demon}! Please get rid of these annoying brats!
+08C608.8 {class} {demon} appeared!
+08C612.13 A demon suddenly attacked!
+08C635.1A {law}:|It's no use! We can't beat this one! Let's run!
+08C654.10 {chaos}:|Damn it! And after coming this far...
+08C668.E >{party} barely managed to escape.
+08C67A.1A You're a noisy lot. I let you roam free, and you got too big for your boots.
+08C696.26 Come to think of it, there were some cocky brats just like you, a long time ago.
+08C6C1.13 {chaos}:|Ozawa! This time we won't lose!
+08C6D6.49 Ozawa:|So you still defy me? The Psycho Diver will twist your minds and make you my slaves. Lord {demon}, please seize them!
+08C724.17 {chaos}:|The way I am now, I can take him on!
+08C74E.1A Ozawa:|I-impossible! You defeated {demon}...
+08C76A.1C I was wrong. Please, s-spare my life... I beg you!
+08C78D.31 Th-that's it! I'll heal your wounds. I know a little healing magic, you see...
+08C7C6.B H-how's that...?
+08C7D3.D >Kill Ozawa?
+08C7E5.1B {chaos}:|Hey, are you serious? You're going to spare this scum?
+08C807.16 {chaos}:|I'm the one who finishes Ozawa off!
+08C81E.4 All right?
+08C83E.10 >{chaos} dealt Ozawa the final blow.
+08C85A.19 {chaos}:|I've finally settled the score with Ozawa...
+08C875.31 ...{hero}! {law}! Go on being that soft and you won't even stay alive out there!
+08C8A8.30 Fusion gave me power. I don't need to stick with you anymore...
+08C8DA.11 So long. If we're still alive, we'll meet again.
+08C8F2.A >{chaos} left.
+08C903.16 That man must not be allowed to live!
+08C93A.16 Woman's voice:|Aaah! Help me!!
+08C952.10 >{hero} heard a woman scream.
+08C967.10 {law}:|{hero}, what's wrong?
+08C97C.10 {chaos}:|A scream? I didn't hear one.
+08C991.19 The strength drained from {hero}'s body...
+08C9C5.24 Private police chief:|I am the chief of the private police, who keep the peace in Shinjuku.
+08C9EB.33 Master Ozawa himself appointed me. As long as I'm here, the peace of Shinjuku is assured.
+08CA26.11 There's a note here. Read it?
+08CA3B.54 To {hero}:|The private police chief had Ozawa behind him, and used his officers to do every kind of evil. I couldn't let a man like that live! So I took care of him.
+08CA90.10 {chaos}
+08CAC1.9 Man:|You lot
+08CACD.6 with the Resistance?
+08CAD5.11 can defy Master Ozawa all you like. It's no use, no use at all.
+08CAED.2E Messian:|The former Government Building in the west of Shinjuku has become a nest of demons.
+08CB1D.25 I sense very strong presences from the two towers at the top.
+08CB4E.15 {demon}:|You got business in our office?
+08CB72.9 Private police:
+08CB7E.11 Do you have business at Master Ozawa's office?
+08CB9B.43 {chaos}:|I need more power to beat Ozawa. That's it! The power of demons! I'll take a demon's power into my own body.
+08CBE3.45 {law}:|What are you saying!? Fuse with a demon, {chaos}, and you won't be human anymore! What good is winning if that's the price?
+08CC2B.17 {chaos}:|{law}! You wouldn't understand...
+08CC46.1F M-Master Ozawa, defeated... What am I supposed to do now?
+08CC67.18 >{chaos}'s voice echoed in the minds of {party}.
+08CC8B.21 Woman:|Excuse me, may I? Do you believe in God?
+08CCB0.2C That will not do. Join us in the Messian Church, and let us pray to God together.
+08CCE2.20 That is good. You are one of us, then. One of the Messian Church.
+08CD03.3F If everyone offers prayers to God, God will surely send a savior to deliver us.
+08CD4C.2B Man:|...The end is drawing near. The one we must turn to now...
+08CD79.9 ...is Lord Lucifer.
+08CD83.22 Lord Lucifer, who was once in heaven, the most beautiful angel of all.
+08CDA7.22 Lord Lucifer, who came down to earth to grant wisdom to us, mankind.
+08CDCB.36 Lord Lucifer, who earned God's wrath for it and was made a demon, yet fought God bravely for our sake.
+08CE03.18 Now is the time for us to worship Lord Lucifer...
+08CE2F.3E Researcher:|Gotou's demons have taken over the laboratory. I only just got away.
+08CE6F.19 A man in a wheelchair had come there. I wonder what became of him.
+08CE92.2D Woman:|Martial law will be lifted in no time. And the coup? Let them do as they like.
+08CEC1.1C It's stupid to defy the coup forces, and dangerous too.
+08CEEF.20 The Resistance, huh? Fighting the coup forces and the American army... They're amazing.
+08CF11.1F I bet their leader's smart, and brave too.
+08CF32.19 There's a rumor that the leader of the Resistance is a girl.
+08CF4C.9 I can't believe it.
+08CF5F.5 Drag queen:
+08CF67.2B They say girls are being kidnapped lately. If it were me, I'd kidnap the boys.
+08CF94.28 A girl's going to be executed, they say. Well, I'm glad it's not a boy.
+08CFD0.3A Man:|You looking for a woman? Then ask J.B. He's dancing at the disco.
+08D014.27 Man:|...Th-the Americans are going to fire missiles, I know it! Help me!
+08D045.25 Woman:|There are creepy monsters coming out, and the roads are blocked by martial law.
+08D06C.1C I can't get home. ...What am I supposed to do...?
+08D092.2E Woman:|Black shadows, so many, flying about... A great light starts to shine...
+08D0C2.35 I hear the groans of many people... but the shadows won't go away... ...Ah, my head hurts...
+08D101.26 Girl:|A weird guy came up to me and said, "Are you {heroine}?"
+08D129.1B I said no, and he went and asked some other girl.
+08D158.7 SDF soldier:
+08D162.38 Ozawa, Commander Gotou's right-hand man? I'm not too fond of him. He's in the building northwest of Shinjuku.
+08D19C.36 They finally caught the leader of the Resistance. That woman gave us no end of trouble. She'll probably be executed.
+08D1E6.30 SDF soldier:|The American ambassador sent in troops without even trying to understand Commander Gotou's ideas.
+08D22A.50 SDF soldier:|If civilization goes on like this, only the road to ruin is left for mankind. Commander Gotou feared that, so he took action.
+08D28E.39 American soldier:|OUR AMBASSADOR, MR. THORMAN, COULD NOT WATCH TOKYO'S CHAOS. HE TOOK A STAND. HE IS JUSTICE.
+08D2DB.3D American soldier:|GOTOU CALLS DEMONS. HE SAYS HE MAKES IDEAL NATION. OUR ARMY MOVED TO STOP THAT.
+08D32C.2C American soldier:|AMBASSADOR THORMAN IS WONDERFUL MAN. WHATEVER HE SAYS, I DO.
+08D372.26 Yuriko:|Oh, we meet again. I like a quiet place like this.
+08D3A9.8 Resistance man:
+08D3B4.D Something terrible has happened.
+08D3C3.2C Our leader is going to be executed! They're holding a public execution in front of the Government Building!
+08D3F1.C Please, help us...
+08D401.17 Thank you so much for saving our leader.
+08D41D.14 {heroine}'s voice:|Is that {hero} and the others?
+08D433.F Resistance man:|Yes, it is.
+08D44F.1D {heroine}:|{hero}... {law}... {chaos}... Thank you so much.
+08D46E.37 You saved more than my life. You also saved our last hope of averting Tokyo's destruction.
+08D4A7.20 In return, I'll tell you what we have learned.
+08D4C9.2E {law}, the {heroine} you are looking for seems to have been taken to the coup headquarters in Ichigaya.
+08D4FA.C {law}:|So that's where she is...
+08D508.35 {heroine}:|{chaos}, there's Ozawa, a man you know well. We've located the hideout he shares with his group.
+08D53F.24 We're about to launch an operation to raid it and capture them.
+08D570.2E {law}:|{hero}, I'm going to save {heroine}. If I don't hurry, it could be too late.
+08D5B0.31 {chaos}:|Sorry, {hero}, but I'm joining the Resistance operation. I just can't let Ozawa go.
+08D5F0.36 {heroine}:|You're on your own now, aren't you...? Please, act together with me.
+08D628.2D We must meet with Gotou in Ichigaya and the American ambassador, to save Tokyo from destruction.
+08D658.6 >{heroine} joined the party.
+08D663.25 {heroine}:|The coup headquarters in Ichigaya is east of Shinjuku.
+08D68A.35 The American embassy is in Roppongi. We'll have to go underground from Yotsuya, south of Ichigaya.
+08D6C3.26 With this {item} we've prepared, we can get into both.
+08D6EB.9 >{hero} obtained {item}.
+08D6F8.C {heroine}:|Now, let's go.
+08D709.2E {heroine} is being treated right now. You'd better get your wounds seen to as well.
+08D74B.27 Man:|If it comes down to it, there's no telling what the Americans will do.
+08D786.2D Woman:|Why do we have to do whatever that Gotou says?
+08D7C7.2C Woman:|There's a BAR full of American soldiers. I wonder what they're here for.
+08D807.26 J.B.:|Gotou's man Ozawa is after {heroine}, the leader of the Resistance.
+08D82F.2D But they don't know what she looks like. So they're grabbing every woman with the same name.
+08D866.45 American soldier:|IF COUP SUCCEEDS AND DEMONS RULE TOKYO, AMBASSADOR THORMAN WILL DROP MISSILES ON TOKYO. HE SAID SO.
+08D8AD.B I RAN AWAY.
+08D8C4.8 Hostess:|Welcome.
+08D8DA.8 Hostess:|Thank you very much.
+08D91C.6 Doorman:
+08D930.22 We're very crowded right now, so I'm afraid I can't let you in.
+08D954.12 ...Well, two or three of you might just fit...
+08D97A.1C Doorman:|Thank you very much. We look forward to seeing you again.
+08D99A.26 Messian:|The dawn is drawing near. The time of trials is about to end.
+08D9C2.29 Our holy land, the throne of God on earth... the Cathedral will soon be complete.
+08D9ED.27 When the Cathedral is complete, the Thousand-Year Kingdom ruled by God will become reality.
+08DA16.24 Gaian:|Now the world is ruled by fear and violence!
+08DA3C.22 Power is everything! And God has no such power!
+08DA60.16 The only one who has that power is Lord Lucifer!
+08DA7D.20 Man:|Rumor has it that Roppongi is as lively as it ever was.
+08DAAC.2F Ozawa has a pact with the demons. That's why no demons come into Shinjuku.
+08DADD.19 With Ozawa dead, demons will come to Shinjuku too...
+08DB05.25 It's true that if you do what Ozawa says, no demon will attack you.
+08DB2C.A But is that really how it should be?
+08DB38.23 Without Ozawa, who will protect Shinjuku from the demons?
+08DB62.5 Messian:
+08DB6A.22 Ah, I long to go to our Messiah in Shibuya...
+08DB8E.D but I'm so afraid of the private police...
+08DB9D.11 Now, perhaps, I can go to Shibuya...
+08DBB5.1C Man:|They say Roppongi is a really nice place to live.
+08DBD3.1D Lots of people slip out of Shinjuku to go there, and not one has come back.
+08DBF7.5 Child:
+08DBFF.27 I worked hard for that Macca, and they took every bit of it as tax.
+08DC28.1E Ozawa, you big jerk! ...Whoops. There's no private police around, right?
+08DC48.1B If they'd heard that, they'd catch me and brainwash me.
+08DC65.18 So I don't have to be scared of Ozawa anymore.
+08DC8C.39 The private police took away so many of my friends... Rumor says they're being brainwashed underground.
+08DCC7.17 I'll take down every last one of those private police!
+08DCE0.D It's revenge for my friends!
+08DCF4.13 Old man:|Run away to Roppongi or Shibuya?
+08DD0A.10 A good many have, they say.
+08DD1C.16 If the private police find you, they shoot you on the spot.
+08DD34.16 You'd only end up as food for the demons.
+08DD59.27 To survive in a world overrun by demons, we have to live alongside them.
+08DD82.D In other words, Master Ozawa is right!
+08DD91.15 I think Ozawa was handling things well...
+08DDB0.10 Private policeman:|Police!
+08DDC2.1B Suspicious types, and anyone who defies Master Ozawa, will be arrested!
+08DDDF.13 Try to run and you'll be executed on the spot!
+08DDF9.20 Man:|I'm not private police. J-just an ordinary guy.
+08DE22.E Old man:|You want something?
+08DE35.21 Oh, you've got yen, the money they used before the great destruction.
+08DE58.1C Let me have it. Not for free, of course. Well, how about it?
+08DE81.9 Then I'll give you Macca for it.
+08DE97.13 >{party} got a little Macca from the man.
+08DEAC.19 Man:|My collection has grown again.
+08DEC7.3 And now
+08DECA.11 I have no use for you. Go away.
+08DEE5.2B Private police:|We work for Master Ozawa, and it is we who keep the peace in Shinjuku!
+08DF12.21 You should be grateful. Bring us some booze!
+08DF3A.2A Man:|With Ozawa gone, the private police can't show their faces in here.
+08DF66.1A They've been doing whatever awful things they liked, after all.
+08DF8A.2A Private police:|We are the police who protect the citizens! Thank us! Come on, thank us!
+08DFBB.2E Woman:|They did terrible things to me. Next time I see them, they're dead!
+08DFFE.19 I can sit here drinking because Master Ozawa rules this town.
+08E019.15 In the end, even with Ozawa gone, I can sit here drinking like this.
+08E035.2E Man:|I heard a while back that a girl, a savior, had come to Shibuya.
+08E065.1C There's been no word of her lately. I wonder what happened.
+08E090.1F Thanks to Master Ozawa's power, demons don't attack people here.
+08E0B1.12 We just have to put up with a few things.
+08E0C5.1B Without Master Ozawa, who's going to rule this town?
+08E0E7.37 Man:|Don't be fooled by the rumors. Stay away from Roppongi. It's a city of the dead, crawling with zombies.
+08E12D.28 Master Ozawa, the ruler of Shinjuku, is so wonderful. A man has to be strong, after all.
+08E157.D What? Master Ozawa is dead?
+08E173.19 I hear there's an even bigger disco in Roppongi.
+08E18E.18 But I'd rather be in Shinjuku, with Master Ozawa in charge!
+08E1A7.12 I mean, I don't want to get killed by demons.
+08E1BB.10 Hmm, maybe I'll go to Roppongi after all.
+08E1D5.13 Man:|You're not from around here, are you?
+08E1EA.2C Do you know Ozawa, the ruler of this town? Do you know the dirty way he does things?
+08E218.28 Ozawa has joined hands with the demons, and uses their power to rule the town.
+08E242.36 Thanks to Ozawa, demons don't attack the people here. In exchange, they can never disobey him.
+08E27A.28 If they do, his private police take them away and brainwash them.
+08E2A4.2F They call themselves private police, but they're just Ozawa's thugs, and they do whatever they like...
+08E2D5.21 ...Damn, the private police! See you. If we're still alive, let's meet again.
+08E303.1A Private police:|Hey! What was that man telling you!?
+08E32E.13 Psycho Diver:|It's thanks to you that I can sit here drinking like this.
+08E346.23 ...I've decided not to use my power to enter people's minds anymore.
+08E374.15 Hostess:|Welcome. I'll give you a good price.
+08E392.C Hostess:|Come again.
+08E3A7.1A Barker:|Come on in! Pay up and you can drink all you want.
+08E3C8.C Barker:|Come again.
+08E3EB.10 You'll have to pay to get in.
+08E401.10 If you've got no money, forget it.
+08E422.C Woman:|Come again.
+08E43A.2C This is the {place} COMP Terminal. Please access it to use our services.
+08E46B.9 What would you like to do?
+08E47D.11 We look forward to serving you again.
+08E49F.16 Please turn off the power and rest well.
+08E4B7.25 Take care that no demon takes over your body while you sleep...
+08E4E1.10 There is nowhere to transfer to.
+08E4F8.13 Please choose where to transfer.
+08E50F.F Transferring to {place}.
+08E524.F Transfer complete.
+08E5AA.20 Elder:|Young ones, the townsfolk have told me about you.
+08E5CB.2C This place looks as it did in the old days again. It is all thanks to you...
+08E5F9.2B On everyone's behalf, I want to thank you. I'll give you one of these boxes.
+08E635.A Now, choose.
+08E64A.9 I see. You don't want one.
+08E662.3B Elder:|Young ones, go on using your strength for everyone's sake. We expect great things of you...
+08E6C4.9 {item} was inside.
+08E6CE.B {hero} obtained {item}.
+08E6DF.F It seems you can't carry any more items.
+08E701.A Man:|You are awake.
+08E70D.6 I am En no Ozuno.
+08E715.49 ...Now, it seems two others have drifted here. You know them well, too. Go and find them. We will talk once all three of you are here.
+08E760.3B If you are hurt or tired, go and see my familiars Zenki and Goki, on either side of here.
+08E7A9.4 En no Ozuno:
+08E7C8.E The three of you are not all here yet.
+08E7E5.11 It seems all three of you are here.
+08E7F8.1A This is Kongou Shinkai. You would call it the demon world.
+08E814.1E Now, the world you came from has been laid to waste.
+08E834.26 {law}:|What on earth happened? What became of the surface?
+08E85C.F En no Ozuno:|There is no need to worry.
+08E86C.10 Mankind has not perished yet.
+08E87E.16 {chaos}:|Then send us back!
+08E896.33 En no Ozuno:|Nothing good awaits you there. The ruined surface may be a worse place than the demon world.
+08E8CB.31 {law}:|All the more reason to go back! Let's defeat the demons and bring back a peaceful world!
+08E904.20 If you want to return to your world, will you do something for me?
+08E928.14 You cannot leave this place with the strength you have.
+08E940.24 Deep in Kongou Shinkai there is a spring. Bring me the {item} that wells up there.
+08E966.2B If you miss this chance, you will have to wait a while. I have opened the south door. I'm counting on you.
+08E995.1F You are in a terrible state. Hurry, have Goki treat you.
+08E9B9.E Oh, you've brought it. My thanks.
+08E9CC.B >{party} handed over {item}.
+08E9D9.C En no Ozuno drank the {item} dry.
+08E9E9.22 En no Ozuno:|...Hmm, not enough yet. Bring it to me once more. I'm counting on you.
+08EA10.1D Well done. I need no more {item}. You may have that one.
+08EA34.31 By the way, two strange beings live here in Kongou Shinkai. They are said to have fine weapons.
+08EA67.10 Go and get those from them. Will you?
+08EA7B.11 And after I went to the trouble of telling you...
+08EA90.19 I have opened the north door. Only {hero} will go.
+08EAAB.13 {law} and {chaos} have something else to do.
+08EAC8.18 This is terrible. Have Goki treat you at once.
+08EAE2.2F What are you dawdling for? {law} and {chaos} have both set out for their goals. Go, quickly.
+08EB13.11 You have only been to one of them.
+08EB26.A You have returned, {hero}.
+08EB3D.D {law}:|I'm so glad you're safe.
+08EB59.D {chaos}:|Took you long enough.
+08EB79.1A Well done. {hero}, this is for you.
+08EBA3.26 En no Ozuno:|It seems the time has come to return you to your world.
+08EBCB.1E I have opened the east door. Go through whenever you wish.
+08EBED.D What, you haven't brought them?
+08EBFC.19 ...Ah, I see. You are carrying too much. Come back with fewer belongings.
+08EC20.3 {demon}:
+08EC26.1F Master Ozuno has ordered us to record your deeds.
+08EC47.E Record your deeds?
+08EC59.8 So you won't record them.
+08EC6E.6 It is recorded.
+08EC75.A Will you continue, then?
+08EC87.11 Well, that's entirely up to you.
+08EC9C.1C Unless you can beat us, you can't return to your world.
+08ECCA.21 Master Ozuno has ordered us to heal and treat you.
+08ECF6.D Do your best out there.
+08ED07.1B We don't fight you because we hate you, you know.
+08ED2F.9 {law}:|.........
+08ED39.7 Who's there!
+08ED46.14 ...{hero}! So you were here, too.
+08ED5C.59 What is this place...? I was looking for {heroine} when a white light suddenly wrapped around me... When I came to, I was here. Anyway, we have to get out.
+08EDD4.18 {chaos}:|...H-help me... Somebody, help me...
+08EDEE.C {hero}!? You saved me.
+08EE05.32 I let Ozawa get away, and then I got blown all the way out here. Damn, what a mess.
+08EE39.28 Anyway, the demons here are too tough for me alone. I'm coming with you again.
+08EE64.6 >{chaos} joined the party.
+08EE7E.6 >The spring of {item}
+08EE8E.D {item} is not flowing yet.
+08EE9E.10 {item} is flowing. Draw some?
+08EEB3.6 {party} obtained {item}.
+08EECE.3 >The door is sealed.
+08EEE3.21 {demon}:|Well done. Beyond here you can return to your world...
+08EF06.1C {demon}:|...But unless you beat us, you shall not pass!
+08EF59.45 En no Ozuno:|You have beaten Zenki and Goki...? That is enough. Return to your world. ...And do not be shocked, however much it has changed...
+08F075.34 En no Ozuno:|You must cut your own path. Your own will decides what is right and what is not.
+08F0AA.11 And your alignment follows your will.
+08F0C9.26 En no Ozuno:|"Do you feel nothing when you kill demons?" If asked that, how will you answer?
+08F0F0.E Beware of the demons you have killed.
+08F10C.3B En no Ozuno:|You who command demons: even if you control them by your own will, they will influence your alignment.
+08F19E.3 >Go inside?
+08F1CC.E {demon}:|Who are you?
+08F1DC.A It seems you are
+08F1EA.1A of an alignment different from mine. I cannot let you live!
+08F212.4B of the same alignment as I. Let us walk the path of order and justice together. I give you this.
+08F261.7 >{hero} obtained {item}.
+08F2BD.E {demon}:|Who are you?
+08F2CD.5 You are
+08F2D6.1F of an alignment different from mine. Perish here!
+08F303.49 of the same alignment as I. Let us walk the path of chaos, which gives birth to all. I shall give you this.
+08F386.C >Open the door?
+08F417.12 >The soul of {heroine} appeared.
+08F42A.2A {heroine}:|We'll both die at this rate. You, at least, must live!
+08F45B.1A There's no time. ...Goodbye, {hero}...
+08F476.12 >{heroine} cast Traport.

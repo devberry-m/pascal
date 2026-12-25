@@ -1,0 +1,31 @@
+# The endings and the lines during the credits: address.length, then the English. See ../README.md.
+1AF00A.28 Taishang Laojun:|{hero}... {heroine}...|You have done well, both of you.
+1AF035.40 God's Thousand-Year Kingdom...|Men need law and order, but|none bound by them take wing.
+1AF078.37 The world that chaos brings|brims with thrills, yet|strife leaves it no peace.
+1AF0B2.28 Neither must prevail over the other...|What matters above all is balance.
+1AF0DD.38 Multitudes wander the ruined earth|with no path to follow.|Go, and lead them.
+1AF118.2C Look to neither gods nor demons.|Man's future must be made by man's own hands...
+1AF213.24 Messenger of God:|{hero}... {heroine}...|You have done well.
+1AF238.2F Do not grieve for {law}.|He is with God now,|and knows only bliss.
+1AF268.23 Those left behind on earth|still suffer, still wander lost.
+1AF292.36 You two must save them all...|as their Messiahs...
+1AF2CB.48 Then it shall begin...|for all the ages to come, without end,|a world filled with bliss and joy...
+1AF316.23 The eternal paradise under God...|the Thousand-Year Kingdom!!
+1AF40A.32 Louis Cyphre:|You have done well.|{hero}... {heroine}...
+1AF43D.52 Lucifer:|The God of Law's plan failed.|Gods cast to the demon world|rise. A golden age returns.
+1AF492.4A Chaos is the world's true face!|Stronger, fairer things arise.|Ruin and rebirth go on forever!
+1AF4DF.3D But the God of Law has not perished.|He is the true destroyer,|the one who brings silence to the world...
+1AF523.66 And I am no more than a part of Him.|What does that mean?|Think on it well, child of man...
+1AF80F.22 Yuriko:|{hero}... I wanted to see you|just once more.
+1AF8A4.1B {heroine}:|Hey, {hero}, this statue...|Doesn't it look just like {law}?
+1AF91D.40 Psycho Diver:|The girl made it...|My part ends here.|The rest is up to you. Heh heh heh.
+1AF9E0.34 Ozawa:|Oho. Big words from a little whelp.|So you don't care for the way I do things?
+1AFA4E.2B En no Ozuno:|...Hmm. Still not enough.|Go and fetch me more. I'm counting on you.
+1AFA97.11 U-KIKAKU CO.LTD
+1AFAB6.29 {heroine}:|...{hero}...|You saved me, just like in the dream.|Thank you.
+1AFB24.1A Ozawa:|Getting cocky, are you, you little punk!
+1AFB3F.28 What do you mean, demons!?|Talking in your sleep, are you?|Boys, rough him up some more!
+1AFB9E.15 Mother:|Welcome home, {hero}. Where have you been?
+1AFBC1.44 So many people died...|So much sorrow, so much joy...|Even the hatred has faded away...
+1AFC06.2A But, {hero}...|everyone will come back to life,|just as I have...
+1AFC31.1B Destruction is over.|Creation begins...
