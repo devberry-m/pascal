@@ -119,6 +119,13 @@ class ScanTest(unittest.TestCase):
         rom[0x7FDC:0x7FE0] = b'\xcb\xed\x34\x12'
         self.assertIn('an SNES ROM', found('picture.png', bytes(rom)))
 
+        # COFF short import library members inside ar (.a) archives have an
+        # ASCII ar_hdr followed by Sig1=0x0000, Sig2=0xFFFF (0 ^ 0xFFFF == 0xFFFF).
+        ar = bytearray(b'!<arch>\n' + b'\0' * (0x8000 - 8))
+        ar[0x7FC0:0x7FDC] = b'member.o/       0         `\n'
+        ar[0x7FDC:0x7FE0] = b'\x00\x00\xff\xff'
+        self.assertEqual(found('toolchain/x86_64-w64-mingw32/lib/libncrypt.a', bytes(ar)), [])
+
     def test_reads_folders(self):
         with tempfile.TemporaryDirectory() as folder:
             Path(folder, 'src').mkdir()

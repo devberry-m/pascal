@@ -35,10 +35,14 @@ STEP, SIZE, ENOUGH = 32, 24, 3
 
 def looks_like_rom(data):
     """An SNES cartridge header whose checksum and complement agree."""
+    if data.startswith(b'!<arch>\n'):
+        return False
     for start in (0, 512):
         for header in (0x7FC0, 0xFFC0):
             h = data[start + header:start + header + 0x40]
             if len(h) < 0x40 or not all(32 <= c < 127 or 0xA0 <= c < 0xE0 for c in h[:21]):
+                continue
+            if h[0x17] > 0x10 or h[0x18] > 0x10:
                 continue
             complement, checksum = (int.from_bytes(h[i:i + 2], 'little') for i in (0x1C, 0x1E))
             if checksum and complement ^ checksum == 0xFFFF:
