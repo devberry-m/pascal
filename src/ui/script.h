@@ -85,3 +85,5 @@ int PascalScript_GameOverRows(PascalTextRow *rows);
 
 /* A name of up to eight characters as the game stores it, in letters. */
 void PascalScript_Name(const uint8_t *name, char *out, size_t size);
+struct PascalRollback;
+void PascalScript_Rollback(struct PascalRollback *r);

@@ -118,8 +118,13 @@ static void EndOld(const OldFile *old) {
 /* The next line with a setting. */
 static bool NextSetting(FILE *f, char key[64], int *value) {
   char line[128];
-  while (fgets(line, sizeof(line), f))
+  while (fgets(line, sizeof(line), f)) {
+    if (!strchr(line, '\n')) {
+      int c;
+      while ((c = fgetc(f)) != EOF && c != '\n') {}
+    }
     if (sscanf(line, " %63[A-Za-z] = %d", key, value) == 2) return true;
+  }
   return false;
 }
 

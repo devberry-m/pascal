@@ -14,5 +14,6 @@ typedef enum {
 
 /* Softens `pixels` in place; rows are `pitch` pixels apart. Does nothing while the setting is off. */
 void PascalSoften_Apply(PascalSoften place, uint32_t *pixels, int width, int height, int pitch);
+void PascalSoften_Forget(void);
 
 #endif

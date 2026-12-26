@@ -69,6 +69,8 @@ void PascalUi_PartyHealed(const PascalPage *page) {
   }
 }
 
+void PascalUi_ForgetParty(void) { memset(s_old, 0, sizeof(s_old)); }
+
 /* Who stands in a place of the party. */
 static bool ReadCard(const PascalPage *page, int place, int active_actor, bool in_battle, bool choosing, Card *c) {
   const int offset = Word(kOrder + 2 * place), record = offset / kRecordSize, at = kRecords + offset;
@@ -82,13 +84,14 @@ static bool ReadCard(const PascalPage *page, int place, int active_actor, bool i
   c->choosing = choosing;
   LiveAilment(Word(at + kStatus), c->ailment);
   if (s_old[place].on && (m->hp != s_old[place].hp || m->mp != s_old[place].mp)) s_old[place].on = false;
-  if (page->party && s_old[place].on) {
+  if (page->party) {
     c->piece = &m->name;
-  } else if (page->party) {
-    if (m->hp >= 0) c->hp = m->hp;
-    if (m->most_hp > 0) c->most_hp = m->most_hp;
-    if (m->mp >= 0) c->mp = m->mp;
-    c->piece = &m->name;
+    /* In battle the game subtracts damage in memory before its messages and animations catch up. */
+    if (in_battle && !s_old[place].on) {
+      if (m->hp >= 0) c->hp = m->hp;
+      if (m->most_hp > 0) c->most_hp = m->most_hp;
+      if (m->mp >= 0) c->mp = m->mp;
+    }
     if (in_battle && m->status.last && !IsAilmentLabel(m->status.text)) c->command = &m->status;
   }
   if (page->party) c->marked = page->cursor_member >= 0 ? page->cursor_member == place : offset == active_actor;

@@ -2,6 +2,7 @@
 
 #include "common_rtl.h"
 #include "config/runtime_config.h"
+#include "game_rtl.h"
 #include "snes/interp_bridge.h"
 
 /* WRAM offsets. The menu runs in the second of the game's tasks. */
@@ -229,4 +230,10 @@ uint16_t PascalRoster_Buttons(CpuState *cpu, uint16_t buttons) {
   }
   SetWord(kBefore, 0);
   return kButtonB;
+}
+
+void PascalRoster_Forget(void) { s_last = -1; }
+
+void PascalRoster_Rollback(PascalRollback *r) {
+  PascalRollback_Move(r, &s_last, sizeof(s_last));
 }

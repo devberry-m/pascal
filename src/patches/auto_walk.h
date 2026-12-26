@@ -26,3 +26,5 @@ typedef enum PascalWalkEnd {
 } PascalWalkEnd;
 /* How the last walk ended, once. */
 PascalWalkEnd PascalWalk_TakeEnd(void);
+struct PascalRollback;
+void PascalWalk_Rollback(struct PascalRollback *r);

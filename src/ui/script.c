@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "common_rtl.h"
+#include "game_rtl.h"
 #include "script/app_text.h"
 #include "script/pages.h"
 #include "script/patch_file.h"
@@ -395,7 +396,9 @@ static void ReadApp(void) {
   free(pieces);
 }
 
-bool PascalScript_Has(PascalScript script) { return PascalScript_Load() && s_has[script]; }
+bool PascalScript_Has(PascalScript script) {
+  return (int)script >= 0 && script < kPascalScriptCount && PascalScript_Load() && s_has[script];
+}
 
 void PascalScript_Use(PascalScript script) {
   if (!PascalScript_Has(script)) script = kPascalScript_Own;
@@ -767,21 +770,30 @@ static int LastPage(const Piece *piece) {
 
 /* The text whose pages turn by the clock, since when, and how long each stays. */
 static struct { Piece *piece; int start, frames; } s_timed;
+static uint16_t s_before;
+static bool s_held_back; /* until it is let go, the game must not see the press that turned a page */
+
+static bool IsFresh(const Piece *piece) {
+  return piece->seen > 0 && snes_frame_counter >= piece->seen && snes_frame_counter - piece->seen <= kStale;
+}
 
 void PascalScript_Forget(void) {
   for (int i = 0; i < s_piece_count; i++) s_pieces[i].page = s_pieces[i].seen = 0;
   s_timed.piece = NULL;
+  s_before = 0;
+  s_held_back = false;
   s_version++;
 }
 
 static void ShowPage(Piece *piece) {
   const int last = LastPage(piece);
-  const bool starts = snes_frame_counter - piece->seen > kStale;
-  piece->seen = snes_frame_counter;
+  const bool starts = !IsFresh(piece);
+  piece->seen = snes_frame_counter > 0 ? snes_frame_counter : 1;
   if (piece->hold && starts) s_timed.piece = piece, s_timed.start = snes_frame_counter,
       s_timed.frames = piece->hold / (last + 1) + 1;
   if (piece != s_timed.piece) return;
-  const int due = (snes_frame_counter - s_timed.start) / s_timed.frames;
+  const int elapsed = snes_frame_counter >= s_timed.start ? snes_frame_counter - s_timed.start : 0;
+  const int due = elapsed / s_timed.frames;
   if (due > piece->page && piece->page < last) piece->page++, s_version++;
   if (piece->page == last) s_timed.piece = NULL;
 }
@@ -795,8 +807,7 @@ void PascalScript_Shown(const PascalLabel *labels, int count) {
 /* The text on screen that has another page for the player to turn to, or NULL. */
 static Piece *Unfinished(void) {
   for (int i = 0; i < s_piece_count && PascalScript_Pages(); i++)
-    if (s_pieces[i].seen && !s_pieces[i].hold && !IsEnding(s_pieces[i].address) &&
-        snes_frame_counter - s_pieces[i].seen <= kStale &&
+    if (IsFresh(&s_pieces[i]) && !s_pieces[i].hold && !IsEnding(s_pieces[i].address) &&
         s_pieces[i].page < LastPage(&s_pieces[i])) return &s_pieces[i];
   return NULL;
 }
@@ -831,20 +842,53 @@ int PascalScript_Pause(uint32_t address, int frames) {
 }
 
 uint16_t PascalScript_Buttons(uint16_t pressed) {
-  static uint16_t before;
-  static bool held_back; /* until it is let go, the game must not see the press that turned a page */
-  const uint16_t fresh = pressed & (uint16_t)~before;
-  before = pressed;
-  if (!pressed) held_back = false;
+  enum { kArrows = 0x0F00 };
+  const uint16_t buttons = pressed & (uint16_t)~kArrows;
+  const uint16_t fresh = buttons & (uint16_t)~s_before;
+  s_before = buttons;
+  if (!buttons) s_held_back = false;
   Piece *more = Unfinished();
-  if (more && fresh) more->page++, s_version++, held_back = true;
-  return more || held_back ? 0 : pressed;
+  if (more && fresh) more->page++, s_version++, s_held_back = true;
+  return more || s_held_back ? pressed & kArrows : pressed;
 }
 
 /* The page of a text that is to be shown. It begins anew when the game types it again. */
 static int CurrentPage(Piece *piece, bool whole) {
-  if (!whole || snes_frame_counter - piece->seen > kStale) piece->page = piece->seen = 0;
+  if (!whole || !IsFresh(piece)) piece->page = piece->seen = 0;
   return piece->page;
+}
+
+void PascalScript_Rollback(PascalRollback *r) {
+  enum { kKept = 64 };
+  typedef struct SavedPiece { int index, page, seen; } SavedPiece;
+  typedef struct Saved {
+    int timed_piece, timed_start, timed_frames, active_count;
+    unsigned version;
+    uint16_t before, held_back;
+    SavedPiece active[kKept];
+  } Saved;
+  Saved s = {0};
+  s.timed_piece = s_timed.piece && s_pieces ? (int)(s_timed.piece - s_pieces) : -1;
+  s.timed_start = s_timed.start, s.timed_frames = s_timed.frames;
+  s.version = s_version, s.before = s_before, s.held_back = s_held_back;
+  if (!r->in) {
+    for (int i = 0; i < s_piece_count && s.active_count < kKept; i++)
+      if (IsFresh(&s_pieces[i]) || &s_pieces[i] == s_timed.piece)
+        s.active[s.active_count++] = (SavedPiece){i, s_pieces[i].page, s_pieces[i].seen};
+  }
+  PascalRollback_Move(r, &s, sizeof(s));
+  if (r->in && r->ok) {
+    for (int i = 0; i < s_piece_count; i++) s_pieces[i].page = s_pieces[i].seen = 0;
+    for (int i = 0; i < s.active_count && i < kKept; i++) {
+      const int at = s.active[i].index;
+      if (at >= 0 && at < s_piece_count)
+        s_pieces[at].page = s.active[i].page, s_pieces[at].seen = s.active[i].seen;
+    }
+    s_timed.piece = s_pieces && s.timed_piece >= 0 && s.timed_piece < s_piece_count
+        ? &s_pieces[s.timed_piece] : NULL;
+    s_timed.start = s.timed_start, s_timed.frames = s.timed_frames;
+    s_version = s.version, s_before = s.before, s_held_back = s.held_back != 0;
+  }
 }
 
 /* Appends a page of the piece's English, or all of it if that is -1, with its inserts filled in. */

@@ -7,6 +7,7 @@
 #include "common_rtl.h"
 #include "config/runtime_config.h"
 #include "game/places.h"
+#include "game_rtl.h"
 #include "patches/game_state.h"
 
 enum { kButton_Up = 0x0800, kButton_Down = 0x0400, kButton_Left = 0x0200, kButton_Right = 0x0100 };
@@ -112,4 +113,22 @@ uint16_t PascalWalk_Buttons(uint16_t pressed) {
   if (!pressed) return (uint16_t)Buttons();
   End(kPascalWalkEnd_Player);
   return pressed;
+}
+
+void PascalWalk_Rollback(PascalRollback *r) {
+  typedef struct Saved {
+    int goal_x, goal_y, x, y, direction, left, held, away, end;
+    uint8_t on, city, has_goal, spare;
+  } Saved;
+  Saved s = {s_walk.goal_x, s_walk.goal_y, s_walk.x, s_walk.y, s_walk.direction,
+             s_walk.left, s_walk.held, s_walk.away, (int)s_walk.end,
+             s_walk.on, s_walk.city, s_walk.has_goal, 0};
+  PascalRollback_Move(r, &s, sizeof(s));
+  if (r->in && r->ok) {
+    s_walk.goal_x = s.goal_x, s_walk.goal_y = s.goal_y;
+    s_walk.x = s.x, s_walk.y = s.y, s_walk.direction = s.direction;
+    s_walk.left = s.left, s_walk.held = s.held, s_walk.away = s.away;
+    s_walk.end = (PascalWalkEnd)s.end;
+    s_walk.on = s.on != 0, s_walk.city = s.city != 0, s_walk.has_goal = s.has_goal != 0;
+  }
 }

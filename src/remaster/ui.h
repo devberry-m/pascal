@@ -103,6 +103,8 @@ float PascalUi_Takes(PascalPaint *p, const PascalTakes *t, float size, float lab
 void PascalUi_Notices(PascalFrame *f);
 /* After a loaded state or a restart: the next alignment is not a change. */
 void PascalUi_ForgetAlignment(void);
+void PascalUi_ForgetWindows(void);
+void PascalUi_ForgetParty(void);
 void PascalUi_Notify(const char *text, uint32_t color);
 /* Keeps a notice up for as long as this is called every frame; it gives way to others. */
 void PascalUi_NotifyWhile(const char *text, uint32_t color);

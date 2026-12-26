@@ -88,6 +88,11 @@ static bool Choosing(void) {
 static const uint8_t kSlotEnd[kSlots] = {0x40, 0x50, 0x60, 0x78, 0x90, 0xA0, 0xB0};
 
 void PascalStatPreview_Try(int record, int item, PascalStatChange *out) {
+  enum { kPeople = 4, kRecordSize = 0x60 };
+  if (record < 0 || record >= kPeople * kRecordSize || record % kRecordSize) {
+    for (int i = 0; i < kPascalStatChanges; i++) out[i] = (PascalStatChange){kNames[i], 0, 0};
+    return;
+  }
   int worn[kSlots], slot = 0;
   for (int i = 0; i < kSlots; i++) worn[i] = Word(kRecords + record + kEquipped + 2 * i);
   const Derived now = Derive(record, worn);
@@ -98,12 +103,13 @@ void PascalStatPreview_Try(int record, int item, PascalStatChange *out) {
 }
 
 bool PascalStatPreview_Read(PascalStatChange *out) {
+  enum { kPeople = 4, kRecordSize = 0x60 };
   if (!Choosing()) return false;
-  const int index = Word(kPage) * 10 + g_ram[kRow];
-  if (index >= 30) return false;
+  const int page = Word(kPage), index = page * 10 + g_ram[kRow], record = Word(kChosen);
+  if (page >= 3 || index >= 30 || record >= kPeople * kRecordSize || record % kRecordSize) return false;
   const int item = Word(kList + 2 * index);
   if (item == kNothing || (item & 0xFF) >= kSlotEnd[kSlots - 1]) return false;
-  PascalStatPreview_Try(Word(kChosen), item, out);
+  PascalStatPreview_Try(record, item, out);
   return true;
 }
 

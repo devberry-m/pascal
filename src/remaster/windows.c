@@ -575,17 +575,18 @@ static float DrawAnswer(PascalPaint *p, const Row *r, float x, float y, float w)
 
 /* The width of the answers' window. It stays when the choice is made and what it leads to is no longer shown. */
 static float s_answers_width;
+static int s_answer_rows, s_answer_frame, s_answer_waited;
 
 /* The game writes the answers one after the other and then sets the cursor. They are shown once all are there. */
 static bool AllWritten(const Content *c) {
   enum { kPause = 12 }; /* pictures; a line takes fewer */
-  static int rows, last_frame, waited;
-  const bool same = c->rows == rows && snes_frame_counter - last_frame <= 1;
-  waited = same ? waited + (snes_frame_counter != last_frame) : 0;
-  rows = c->rows, last_frame = snes_frame_counter;
+  const bool same = c->rows == s_answer_rows && snes_frame_counter >= s_answer_frame &&
+      snes_frame_counter - s_answer_frame <= 1;
+  s_answer_waited = same ? s_answer_waited + (snes_frame_counter != s_answer_frame) : 0;
+  s_answer_rows = c->rows, s_answer_frame = snes_frame_counter;
   if (!same) s_answers_width = 0;
-  if (c->chosen >= 0) waited = kPause;
-  return waited >= kPause;
+  if (c->chosen >= 0) s_answer_waited = kPause;
+  return s_answer_waited >= kPause;
 }
 
 /* The question stays where everything is said. The answers have a small window above its right end. */
@@ -713,24 +714,36 @@ bool PascalUi_Asking(const PascalFrame *f) {
   return IsQuestion(f, &c);
 }
 
+static Content s_last_window;
+static int s_written_at;
+static bool s_speech; /* the open window is one for speech: it stays there while it is empty between two messages */
+
+void PascalUi_ForgetWindows(void) {
+  memset(&s_action, 0, sizeof(s_action));
+  s_answers_width = 0;
+  s_answer_rows = s_answer_frame = s_answer_waited = 0;
+  memset(&s_last_window, 0, sizeof(s_last_window));
+  s_written_at = 0;
+  s_speech = false;
+}
+
 void PascalUi_Windows(PascalFrame *f) {
   enum { kLongest = 24 };
-  static Content c, last;
-  static int written_at;
-  static bool speech; /* the open window is one for speech: it stays there while it is empty between two messages */
+  static Content c;
   if (!f->page->windows) {
-    speech = false;
+    s_speech = false;
     return;
   }
   ReadContent(f->page, &c);
   const bool written = f->page->coming == kPascalComing_Nothing || f->page->coming == kPascalComing_Rest;
   const bool question = written && IsQuestion(f, &c);
-  if (c.rows || *c.message) speech = question || !c.rows || IsNaming(f, &c), last = c, written_at = snes_frame_counter;
+  if (c.rows || *c.message) s_speech = question || !c.rows || IsNaming(f, &c), s_last_window = c,
+      s_written_at = snes_frame_counter;
   /* It is also empty for a moment before it goes: what was said stays until then. */
-  const int since = snes_frame_counter - written_at;
-  if (!c.rows && !*c.message && !last.rows && since >= 0 && since < kLongest) c = last;
+  const int since = snes_frame_counter - s_written_at;
+  if (!c.rows && !*c.message && !s_last_window.rows && since >= 0 && since < kLongest) c = s_last_window;
   if (f->page->coming == kPascalComing_List) DrawList(f, &c);
   else if (question) DrawQuestion(f, &c);
   else if (c.rows && !IsNaming(f, &c)) DrawList(f, &c);
-  else if (speech) DrawMessage(f, &c);
+  else if (s_speech) DrawMessage(f, &c);
 }

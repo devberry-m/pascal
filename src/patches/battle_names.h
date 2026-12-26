@@ -12,3 +12,6 @@ typedef struct PascalBattleName {
 int PascalBattleNames_Read(PascalBattleName *names, int most);
 /* Once a frame. */
 void PascalBattleNames_Update(bool wanted);
+void PascalBattleNames_Forget(void);
+struct PascalRollback;
+void PascalBattleNames_Rollback(struct PascalRollback *r);

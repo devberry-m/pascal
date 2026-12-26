@@ -124,7 +124,7 @@ static void MoveStick(int axis, int value) {
 
 static FilterResult SDLCALL Filter(void *context, SDL_Event *event) {
   (void)context;
-  const bool open = PascalMenu_IsOpen();
+  const bool open = PascalMenu_IsOpen(), blocked = open || PascalBook_IsOpen();
   if (event->type == SDL_CONTROLLERBUTTONDOWN || event->type == SDL_CONTROLLERBUTTONUP ||
       event->type == SDL_JOYBUTTONDOWN || event->type == SDL_JOYBUTTONUP) Swap(event);
   switch (event->type) {
@@ -141,12 +141,12 @@ static FilterResult SDLCALL Filter(void *context, SDL_Event *event) {
       if (PascalCapture_HandleButton(button, pad && SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_BACK)))
         return false;
       if (open) PressButton(button);
-      return !open;
+      return !blocked;
     }
     case SDL_CONTROLLERAXISMOTION: {
-      if (!open) return true;
+      if (!blocked) return true;
       const int axis = SNESRECOMP_SDL_EVENT_AXIS(*event), value = SNESRECOMP_SDL_EVENT_AXIS_VALUE(*event);
-      if (axis == SDL_CONTROLLER_AXIS_LEFTX || axis == SDL_CONTROLLER_AXIS_LEFTY)
+      if (open && (axis == SDL_CONTROLLER_AXIS_LEFTX || axis == SDL_CONTROLLER_AXIS_LEFTY))
         MoveStick(axis == SDL_CONTROLLER_AXIS_LEFTY, value);
       /* The game still has to hear about sticks and buttons let go of. */
       return abs(value) < kStickOff;
@@ -154,8 +154,8 @@ static FilterResult SDLCALL Filter(void *context, SDL_Event *event) {
     /* SDL makes the events above out of these, so only a stick it does not
      * know as a controller, which the host reads directly, is held back. */
     case SDL_JOYAXISMOTION:
-      return !open || abs(event->jaxis.value) < kStickOff || SDL_GameControllerFromInstanceID(event->jaxis.which);
-    case SDL_JOYBUTTONDOWN: return !open || SDL_GameControllerFromInstanceID(event->jbutton.which);
+      return !blocked || abs(event->jaxis.value) < kStickOff || SDL_GameControllerFromInstanceID(event->jaxis.which);
+    case SDL_JOYBUTTONDOWN: return !blocked || SDL_GameControllerFromInstanceID(event->jbutton.which);
     default: return true;
   }
 }

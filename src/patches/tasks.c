@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "common_cpu_infra.h"
+#include "game_rtl.h"
 #include "snes/interp_bridge.h"
 
 /* Each of the game's three tasks has its own stack. A yield abandons every
@@ -146,6 +147,24 @@ void PascalTasks_Init(void) {
 }
 
 void PascalTasks_Reset(void) {
+  memset(s_frames, 0, sizeof(s_frames));
   memset(s_count, 0, sizeof(s_count));
   s_entering = false;
+  memset(s_under_stack, 0, sizeof(s_under_stack));
+}
+
+void PascalTasks_Rollback(PascalRollback *r) {
+  if (!r->in) {
+    for (int task = 0; task < kTasks; task++)
+      if (s_count[task] >= 0 && s_count[task] < kDepth)
+        memset(&s_frames[task][s_count[task]], 0, (size_t)(kDepth - s_count[task]) * sizeof(Frame));
+  }
+  PascalRollback_Move(r, s_frames, sizeof(s_frames));
+  PascalRollback_Move(r, s_count, sizeof(s_count));
+  uint8_t tail[4] = {s_entering, s_under_stack[0], s_under_stack[1], 0};
+  PascalRollback_Move(r, tail, sizeof(tail));
+  if (r->in && r->ok) {
+    s_entering = tail[0] != 0;
+    s_under_stack[0] = tail[1], s_under_stack[1] = tail[2];
+  }
 }

@@ -139,7 +139,8 @@ static const PascalFusionScreen *TheList(const PascalPage *page, bool *opens) {
 }
 
 bool PascalUi_Fusion(PascalFrame *f) {
-  if (!g_pascal_config.fusion_results || !g_pascal_config.english) return false;
+  if (!g_pascal_config.english) return false;
+  const bool tell = g_pascal_config.fusion_results != 0;
   bool opens;
   const PascalFusionScreen *s = TheList(f->page, &opens);
   if (!s && !opens) return false;
@@ -176,6 +177,7 @@ bool PascalUi_Fusion(PascalFrame *f) {
       PascalPaint_TextFit(p, kPascalFace_Text, 25, x + w * 0.38f, y + 8, w * 0.2f, kPascalAlign_Left,
                           PascalTheme_RowInk(i == s->cursor, PascalTheme_Dim()), text);
     }
+    if (!tell) continue;
     PascalFusionResult r;
     if (!PascalFusion_ScreenRow(s, i, &r) && r.kind == kPascalFusion_Impossible && !s->picked_count) continue;
     if (s->picked_count + 1 < s->demons) continue; /* a third is still to come */
@@ -184,10 +186,10 @@ bool PascalUi_Fusion(PascalFrame *f) {
   }
   const float rx = m + left + 18, rw = p->width - m - rx;
   PascalUi_Box(p, kPascalBox_Inset, rx, top, rw, bottom - top, PascalTheme_Edge());
-  if (s->complete) DrawResult(f, s, rx + kPad, top + 20, rw - 2 * kPad);
-  else if (s->demons == 2) DrawPartners(f, s, rx + kPad, top + 20, rw - 2 * kPad);
-  else if (s->demons == 3) PascalUi_DemonPage(p, s->rows[s->cursor].demon, false, rx + kPad, top + 20,
-                                             rw - 2 * kPad);
+  if (tell && s->complete) DrawResult(f, s, rx + kPad, top + 20, rw - 2 * kPad);
+  else if (tell && s->demons == 2) DrawPartners(f, s, rx + kPad, top + 20, rw - 2 * kPad);
+  else if (s->demons > 1 || s->stage != kPascalFusionStage_First)
+    PascalUi_DemonPage(p, s->rows[s->cursor].demon, false, rx + kPad, top + 20, rw - 2 * kPad);
   else PascalUi_Details(p, kPascalThing_Item, s->rows[s->cursor].demon, rx + kPad, top + 20, rw - 2 * kPad, true);
   return true;
 }

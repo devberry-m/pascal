@@ -40,22 +40,26 @@ void PascalUi_ChangeText(int tenths, bool certain, char *out, size_t size) {
 }
 
 static int s_known = -1; /* the hero's alignment the player was last told about */
+static int s_settled, s_seen;
 
-void PascalUi_ForgetAlignment(void) { s_known = -1; }
+void PascalUi_ForgetAlignment(void) {
+  s_known = -1;
+  s_settled = s_seen = 0;
+  s_notice.on = false;
+}
 
 /* Watches the hero's alignment. Loading a game moves it too, but by way of other screens. */
 static void WatchAlignment(const PascalFrame *f) {
   enum { kSettle = 20, kLargest = 640 };
-  static int settled, seen;
   const int now = PascalAlignment_Tenths();
   if (!f->state.in_game || (f->page->screen != kPascalScreen_View && f->page->screen != kPascalScreen_City)) {
     if (!f->state.in_game || f->page->screen == kPascalScreen_Other) s_known = -1;
     return;
   }
-  if (s_known < 0) s_known = seen = now;
-  settled = now == seen ? settled + 1 : 0;
-  seen = now;
-  if (settled < kSettle || now == s_known) return;
+  if (s_known < 0) s_known = s_seen = now;
+  s_settled = now == s_seen ? s_settled + 1 : 0;
+  s_seen = now;
+  if (s_settled < kSettle || now == s_known) return;
   const int change = now - s_known;
   const PascalLeaning before = PascalAlignment_Leaning(s_known / 10), after = PascalAlignment_Leaning(now / 10);
   s_known = now;

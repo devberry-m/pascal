@@ -14,7 +14,8 @@
 # Both positionals are optional; BUILD_DIR and PLATFORM still work as env vars.
 # Defaults: build, and the host's own <os>-<arch>. --embed-toolchain copies
 # the cmake-clang-v1 pack named by RETCOMM_TOOLCHAIN_DIR into the zip so the
-# player downloads nothing.
+# player downloads nothing; for Linux, scripts/slim_toolchain.py first puts
+# links in place of the pack's identical files.
 #
 # Writes: dist/pascal-<VERSION>-<platform-tag>.zip, after checking it with
 # scripts/scan_release.py. Set SNESRECOMP_ROM to your ROM to have the zip
@@ -53,15 +54,25 @@ fi
 # build compiles in and tools/regen.sh verifies against -- so a revision bump
 # is one edit. stage_setup_host.sh already needs python3, so this does too.
 IDENTITY_TOOL="snesrecomp/tools/rom_identity.py"
-ROM_SHA256="$(python3 "$IDENTITY_TOOL" rom_identity.txt --get expected_sha256)"
-ROM_CRC32="$(python3 "$IDENTITY_TOOL" rom_identity.txt --get expected_crc32)"
+PYTHON=python3
+command -v "$PYTHON" >/dev/null 2>&1 && "$PYTHON" -c "" >/dev/null 2>&1 || PYTHON=python
+ROM_SHA256="$("$PYTHON" "$IDENTITY_TOOL" rom_identity.txt --get expected_sha256)"
+ROM_CRC32="$("$PYTHON" "$IDENTITY_TOOL" rom_identity.txt --get expected_crc32)"
 
 # The packager runs Python inside the staged tree and builds a Rust program.
 # Keep both from leaving this machine's folder names in the zip.
 export PYTHONDONTWRITEBYTECODE=1
 BUILDER_HOME="$HOME"
-command -v cygpath >/dev/null 2>&1 && BUILDER_HOME="$(cygpath -w "$HOME")"
-export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$BUILDER_HOME=home"
+if command -v cygpath >/dev/null 2>&1; then
+  BUILDER_HOME="$(cygpath -w "$HOME")"
+  BUILDER_SLASH="${BUILDER_HOME//\\//}"
+  export CARGO_ENCODED_RUSTFLAGS="$(printf '%s\x1f%s\x1f%s' \
+    "--remap-path-prefix=\\\\?\\$BUILDER_HOME=home" \
+    "--remap-path-prefix=$BUILDER_HOME=home" \
+    "--remap-path-prefix=$BUILDER_SLASH=home")"
+else
+  export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$BUILDER_HOME=home"
+fi
 
 # Stage a clean view of BUILD_DIR so a reused build folder cannot leak user
 # files (such as .ips/.ipa translation files, installed .snesmod archives, or
@@ -70,9 +81,11 @@ export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$BUILDER_HOME=home"
 CLEAN_BUILD="dist/.clean-build-$$"
 rm -rf "$CLEAN_BUILD"
 mkdir -p "$CLEAN_BUILD"
-trap 'rm -rf "$CLEAN_BUILD"' EXIT
+SLIM_TOOLCHAIN="dist/.toolchain-$$"
+STAGER="dist/.stage-$$.sh"
+trap 'rm -rf "$CLEAN_BUILD" "$SLIM_TOOLCHAIN" "$STAGER"' EXIT
 
-python3 - "$BUILD_DIR" "$CLEAN_BUILD" <<'PY'
+"$PYTHON" - "$BUILD_DIR" "$CLEAN_BUILD" <<'PY'
 import os, shutil, subprocess, sys
 from pathlib import Path
 
@@ -144,7 +157,45 @@ if src_imgs.is_dir():
             shutil.copy2(item, clean_dir / "assets" / "img" / item.name)
 PY
 
-bash "$IMPL" \
+PACK="${RETCOMM_TOOLCHAIN_DIR:-${TOOLCHAIN_DIR:-}}"
+if [[ "$PLATFORM" == linux-* && " ${EXTRA[*]+"${EXTRA[*]}"} " == *" --embed-toolchain "* && -d "$PACK/bin" ]]; then
+  "$PYTHON" scripts/slim_toolchain.py "$PACK" "$SLIM_TOOLCHAIN"
+  EXTRA+=(--toolchain-dir "$ROOT/$SLIM_TOOLCHAIN")
+fi
+
+# The README.txt that the framework writes names one amount of disk space for
+# every game and system. Name what the unpacked pack takes with the finished
+# game in it, by running a corrected copy; the submodule is not edited.
+"$PYTHON" - "$IMPL" "$STAGER" "$PLATFORM" <<'PY'
+import sys
+
+source, target, platform = sys.argv[1:]
+with open(source, encoding="utf-8", newline="") as f:
+    text = f.read()
+changes = [(
+    'SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"',
+    'SCRIPT_DIR="${PWD}/snesrecomp/tools/ci"',
+)]
+if platform.startswith(("linux-", "windows-")):
+    changes.append((
+        "Requirements: about 2 GB of disk during the build.",
+        "Requirements: about 1.3 GB of disk, with the build tools and the finished game.",
+    ))
+if platform.startswith("linux-"):
+    changes.append((
+        'linux-*) echo "Linux: glibc 2.35 or newer (Ubuntu 22.04+, SteamOS 3.x)." ;;',
+        'linux-*) echo "Linux: glibc 2.35 or newer (Ubuntu 22.04+, SteamOS 3.x)."; '
+        'echo "Unpack on a normal Linux drive (not exFAT or FAT): toolchain/ uses links." ;;',
+    ))
+for old, new in changes:
+    if text.count(old) != 1:
+        sys.exit(f"package_release.sh: {source} has changed, look at this correction again: {old}")
+    text = text.replace(old, new)
+with open(target, "w", encoding="utf-8", newline="\n") as f:
+    f.write(text.replace("\r\n", "\n"))
+PY
+
+bash "$STAGER" \
   --build-dir "$CLEAN_BUILD" \
   --artifact "$PLATFORM" \
   --exe-name pascal \
@@ -157,7 +208,7 @@ bash "$IMPL" \
 
 # A zip that fails the scan must not be left where it could be uploaded.
 ZIP="dist/pascal-${RELEASE_VERSION:-$(tr -d '[:space:]' < VERSION)}-$PLATFORM.zip"
-python3 scripts/scan_release.py ${SNESRECOMP_ROM:+--rom "$SNESRECOMP_ROM"} "$ZIP" || {
+"$PYTHON" scripts/scan_release.py ${SNESRECOMP_ROM:+--rom "$SNESRECOMP_ROM"} "$ZIP" || {
   mv "$ZIP" "$ZIP.rejected"
   exit 1
 }

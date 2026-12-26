@@ -297,6 +297,7 @@ int PascalOverlay_HandleEvent(const union SDL_Event *event) {
       setting = &g_pascal_config.hud;
       break;
     case SDLK_m:
+      if (!g_pascal_config.area_map) return 0;
       g_pascal_config.area_map = g_pascal_config.area_map == kPascalAreaMap_Corner ? kPascalAreaMap_Page
           : kPascalAreaMap_Corner;
       PascalConfig_Save();

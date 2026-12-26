@@ -23,3 +23,6 @@ bool PascalRoster_List(int *page, int *pages);
  * and the one after, as offsets from the first. Where there are reserves, also which of the two they are of. */
 typedef struct PascalViewing { int place, count, previous, next; bool party, reserve; } PascalViewing;
 bool PascalRoster_Viewing(PascalViewing *v);
+void PascalRoster_Forget(void);
+struct PascalRollback;
+void PascalRoster_Rollback(struct PascalRollback *r);

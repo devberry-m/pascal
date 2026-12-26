@@ -9,13 +9,14 @@
 ## First-Launch Setup Pack Flow
 
 1. **Download and extract** the Setup Pack zip for your platform (`windows-x64`, `linux-x64`, `macos-arm64`, or `macos-x64`) into a normal writable folder.
-   - **Linux:** Requires `glibc 2.35+` (Ubuntu 22.04+, SteamOS 3.x) plus standard X11/Wayland, OpenGL, and ALSA/PulseAudio libraries.
+   - **Linux:** Requires `glibc 2.35+` (Ubuntu 22.04+, SteamOS 3.x) plus standard X11/Wayland, OpenGL, and ALSA/PulseAudio libraries. Unpack it on a normal Linux drive: the package contains links, which cards and sticks formatted as exFAT or FAT cannot hold.
    - **macOS:** Requires the Xcode Command Line Tools (`xcode-select --install`) so Apple's compiler is available for the local build.
    - **Windows:** Everything needed to compile is bundled inside the zip.
+   - **Disk space:** The game itself is about 35 MB. The download also includes the compiler that builds it from your ROM, so allow about **1.3 GB** in all on Windows and Linux.
 2. **Launch `pascal`** (`pascal.exe` on Windows) and select your clean, unpatched **Japanese revision 1.0 ROM** (`.sfc` or `.smc`, `1,572,864` bytes, unheadered).
    - If your cartridge dump is stored inside a `.zip` or carries an old 512-byte `.smc` copier header (`1,573,376` bytes), unpack it or run `python3 tools/verify_rom.py /path/to/your-dump` first—it leaves your original file untouched and writes a clean unheadered copy to `~/.cache/pascal/stock-j10.sfc`.
    - *(Optional)* If you also want to play with the official iOS script, the Aeon Genesis fan translation, or Orden's bug-fix patch, open **Mods › Other English scripts** in the launcher and point it at the patch or app files you own (see **[Translations & Script Patches](TRANSLATIONS.md)**).
-3. **Click `Generate & rebuild…`.** Pascal analyzes your ROM, emits C sources locally, compiles your playable executable into `build/` (taking roughly **2–5 minutes** and **~2 GB** of disk space once), and launches straight into the game.
+3. **Click `Generate & rebuild…`.** Pascal analyzes your ROM, emits C sources locally, compiles your playable executable into `build/` (taking roughly **2–5 minutes** once), and launches straight into the game.
 4. **Future launches** start immediately—either run `build/pascal` (`build\pascal.exe` on Windows) directly, or launch the top-level `pascal` again and it will hand off to `build/` automatically.
 
 ---

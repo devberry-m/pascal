@@ -154,29 +154,40 @@ static bool Hand(const PascalFrame *f, SnesDesktopPresentSurface *out) {
 
 /* The game writes a list before the eyes of the player and takes it away line by line. Here the picture stays as it
  * was meanwhile, and the next one has the whole list. If that takes long, the list is shown as far as it is there. */
+static int s_list_since;
+static bool s_list_coming;
 static bool WaitsForList(const PascalPage *page, bool plain) {
   enum { kLongest = 24 };
-  static int since;
-  static bool coming;
-  if (!page->coming || !coming || snes_frame_counter < since) since = snes_frame_counter;
-  coming = page->coming != kPascalComing_Nothing;
-  return coming && plain && snes_frame_counter - since < kLongest;
+  if (!page->coming || !s_list_coming || snes_frame_counter < s_list_since) s_list_since = snes_frame_counter;
+  s_list_coming = page->coming != kPascalComing_Nothing;
+  return s_list_coming && plain && snes_frame_counter - s_list_since < kLongest;
 }
 
 /* Between the list of the party and somebody's page the game only draws. */
+static int s_ready_since;
 static bool GetsReady(bool plain) {
   enum { kLongest = 60 };
-  static int since;
-  if (!PascalRoster_Busy() || snes_frame_counter < since) since = snes_frame_counter;
-  return plain && PascalRoster_Busy() && snes_frame_counter - since < kLongest;
+  if (!PascalRoster_Busy() || snes_frame_counter < s_ready_since) s_ready_since = snes_frame_counter;
+  return plain && PascalRoster_Busy() && snes_frame_counter - s_ready_since < kLongest;
+}
+
+enum { kWideGap = 6 };
+static int s_wide_at = -kWideGap - 1; /* the last frame that was drawn anew */
+static bool s_plain;                  /* and nothing lay over it */
+
+void PascalRemaster_Forget(bool session_reset) {
+  s_fills = s_ready = s_idle = false;
+  s_list_since = s_ready_since = 0;
+  s_list_coming = false;
+  s_wide_at = -kWideGap - 1;
+  s_plain = false;
+  if (session_reset) PascalBook_Close();
 }
 
 bool PascalRemaster_Present(const uint32_t *field, int drawable_width, int drawable_height,
                             SnesDesktopPresentSurface *out) {
-  enum { kLeast = 540, kMost = 1440, kGap = 6 };
+  enum { kLeast = 540, kMost = 1440 };
   static PascalFrame frame;
-  static int wide_at = -kGap - 1; /* the last frame that was drawn anew */
-  static bool plain;              /* and nothing lay over it */
   bool whole = false;
   PascalFrame *f = &frame;
   s_fills = false;
@@ -186,7 +197,10 @@ bool PascalRemaster_Present(const uint32_t *field, int drawable_width, int drawa
   if (!layers) return false; /* the first frame after switching on */
   int height = drawable_height < kLeast ? kLeast : drawable_height > kMost ? kMost : drawable_height;
   const int width = (int)lroundf((float)drawable_width * (float)height / (float)drawable_height);
-  if (width < height) return false;
+  if (width < height) {
+    PascalBook_Close();
+    return false;
+  }
   const bool same_size = f->paint.pixel_width == width && f->paint.pixel_height == height;
   if (!PascalPaint_Begin(&f->paint, width, height)) return false;
   PascalPaint_UseReadable(g_pascal_config.readable_font);
@@ -204,9 +218,9 @@ bool PascalRemaster_Present(const uint32_t *field, int drawable_width, int drawa
       !f->page->buttons;
   PascalLog_Note(f->page);
   const bool open = PascalBook_IsOpen() || PascalMenu_IsOpen();
-  if (GetsReady(same_size && plain && !open)) return Hand(f, out);
-  if (WaitsForList(f->page, same_size && plain && !open && f->paint.fade == 1)) return Hand(f, out);
-  plain = !open;
+  if (GetsReady(same_size && s_plain && !open)) return Hand(f, out);
+  if (WaitsForList(f->page, same_size && s_plain && !open && f->paint.fade == 1)) return Hand(f, out);
+  s_plain = !open;
   const bool list = f->page->screen == kPascalScreen_Other ||
       (f->page->screen == kPascalScreen_View && !f->page->party);
   if (list && f->state.in_game && PascalUi_Fusion(f)) {
@@ -227,15 +241,15 @@ bool PascalRemaster_Present(const uint32_t *field, int drawable_width, int drawa
     PascalUi_Status(f);
   } else if (f->page->screen == kPascalScreen_Files) {
     PascalUi_Files(f);
-  } else if (same_size && f->page->framed && f->paint.fade == 1 && snes_frame_counter - wide_at <= kGap &&
-             snes_frame_counter >= wide_at) {
+  } else if (same_size && f->page->framed && f->paint.fade == 1 && snes_frame_counter - s_wide_at <= kWideGap &&
+             snes_frame_counter >= s_wide_at) {
     return Hand(f, out); /* as it was: the game only clears its screen for the next page */
   } else if (!DrawWhole(f, field)) {
     return false;
   } else {
     whole = true;
   }
-  if (!whole) wide_at = snes_frame_counter;
+  if (!whole) s_wide_at = snes_frame_counter;
   static const char *const kEnds[] = {NULL, "You have arrived", NULL, "Stopped  \xC2\xB7  G: go on", "No known way on"};
   if (f->page->waiting || f->page->buttons || f->page->cursor_line >= 0) PascalWalk_Interrupt();
   const PascalWalkEnd end = PascalWalk_TakeEnd();

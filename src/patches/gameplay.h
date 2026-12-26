@@ -8,3 +8,6 @@ void PascalGameplay_BeforeFrame(void);
 
 /* On the way from the terminal back to the title. The picture is no good until then: it has to stay black. */
 bool PascalGameplay_IsLeaving(void);
+void PascalGameplay_Forget(void);
+struct PascalRollback;
+void PascalGameplay_Rollback(struct PascalRollback *r);

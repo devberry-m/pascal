@@ -188,7 +188,11 @@ static void DrawDialogue(PascalCanvas *c, int scale, const PascalTextLayer *l, c
     if (i * pitch >= lines * kPitch * scale) break; /* the box is still growing */
     const int start = (int)(w.line[i] - text);
     if (start >= label->shown) break;
-    if (start + (int)strlen(w.line[i]) > label->shown) w.line[i][label->shown - start] = 0;
+    if (start + (int)strlen(w.line[i]) > label->shown) {
+      int cut = label->shown - start;
+      while (cut > 0 && ((unsigned char)w.line[i][cut] & 0xC0) == 0x80) cut--;
+      w.line[i][cut] = 0;
+    }
     PascalCanvas_Text(c, left, top * scale - above - (size - 8 * scale) / 2 + i * pitch, size, ink, w.line[i]);
   }
 }

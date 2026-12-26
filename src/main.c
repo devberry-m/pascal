@@ -51,6 +51,7 @@ static int SoundIsShort(void)
 static const SnesDesktopHostGame kGameHost = {
     .display_name        = "Pascal",
     .window_title        = "Pascal",
+    .launcher_title      = "Pascal Launcher", /* plain letters: under X11 the packaged SDL garbles others */
     .region              = SNESRECOMP_ROM_REGION,
     .rom_file            = SNESRECOMP_ROM_FILE,
     .expected_sha256_hex = SNESRECOMP_ROM_EXPECTED_SHA256,

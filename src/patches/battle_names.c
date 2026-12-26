@@ -2,6 +2,7 @@
 
 #include "common_rtl.h"
 #include "cpu_state.h"
+#include "game_rtl.h"
 #include "patches/arm.h"
 
 enum {
@@ -39,21 +40,22 @@ uint32 PascalHook_ChooseName(CpuState *cpu, uint32 pc24) {
   return 0;
 }
 
+static int s_chosen_frame = -1, s_chosen_last;
+static int s_enemy_frame = -1, s_enemy_last;
+
 /* $03:910B, about to print that name. */
 uint32 PascalHook_PrintChosen(CpuState *cpu, uint32 pc24) {
-  static int frame = -1, last;
   const int who = Word(kChosen);
   (void)cpu, (void)pc24;
-  if (!Again(&frame, &last, who)) Add(who, !(who & 0x8000) && s_chose_enemy);
+  if (!Again(&s_chosen_frame, &s_chosen_last, who)) Add(who, !(who & 0x8000) && s_chose_enemy);
   return 0;
 }
 
 /* $03:9250, about to print the name of the enemies. */
 uint32 PascalHook_PrintEnemy(CpuState *cpu, uint32 pc24) {
-  static int frame = -1, last;
   const int who = Word(kEnemyKind);
   (void)cpu, (void)pc24;
-  if (!Again(&frame, &last, who)) Add(who, true);
+  if (!Again(&s_enemy_frame, &s_enemy_last, who)) Add(who, true);
   return 0;
 }
 
@@ -71,4 +73,34 @@ void PascalBattleNames_Update(bool wanted) {
     0x01EE9F, 0x01EEBB, 0x01EED7, 0x01F025, 0x01F0C8, 0x01F11F, 0x01F1E9, 0x01F253, 0x01F378, 0x01F3FC, 0x01F45B,
     0x01F689, 0x01F944, 0x01F987, 0x01FA43, 0x01FC24, 0x01FEB8, 0x01FFCB,
     0x03910B, 0x039250);
+}
+
+void PascalBattleNames_Forget(void) {
+  s_count = 0;
+  s_chose_enemy = false;
+  s_chosen_frame = s_enemy_frame = -1;
+  s_chosen_last = s_enemy_last = 0;
+}
+
+void PascalBattleNames_Rollback(PascalRollback *r) {
+  typedef struct Saved {
+    int who[kKept];
+    uint8_t enemy[kKept], chose_enemy, count;
+    int chosen_frame, chosen_last, enemy_frame, enemy_last;
+  } Saved;
+  Saved s = {0};
+  for (int i = 0; i < s_count && i < kKept; i++)
+    s.who[i] = s_named[i].who, s.enemy[i] = s_named[i].enemy;
+  s.chose_enemy = s_chose_enemy, s.count = (uint8_t)s_count;
+  s.chosen_frame = s_chosen_frame, s.chosen_last = s_chosen_last;
+  s.enemy_frame = s_enemy_frame, s.enemy_last = s_enemy_last;
+  PascalRollback_Move(r, &s, sizeof(s));
+  if (r->in && r->ok) {
+    s_count = s.count <= kKept ? s.count : 0;
+    for (int i = 0; i < s_count; i++)
+      s_named[i] = (PascalBattleName){s.who[i], s.enemy[i] != 0};
+    s_chose_enemy = s.chose_enemy != 0;
+    s_chosen_frame = s.chosen_frame, s_chosen_last = s.chosen_last;
+    s_enemy_frame = s.enemy_frame, s_enemy_last = s.enemy_last;
+  }
 }

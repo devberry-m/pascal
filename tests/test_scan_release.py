@@ -29,6 +29,29 @@ class ScanTest(unittest.TestCase):
         self.assertTrue(found('a.txt', b'somebody' + b'@example.com'))
         self.assertTrue(found('save.srm', b''))
 
+    def test_rejects_japanese_text_in_source_and_script_files(self):
+        kana = '\u3042\u3044'.encode('utf-8')
+        for name in ('tools/helper.py', 'src/table.c', 'src/table.h', 'scripts/gen.sh', '.github/workflows/ci.yml'):
+            self.assertIn('Japanese text, which may come from the game', found(name, b'x = "' + kana + b'"\n'), name)
+
+    def test_scans_symlink_targets_in_folders_and_git_index(self):
+        import os
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            os.symlink('/home/' + 'somebody/stock.sfc', root / 'rom_link')
+            items = dict(scan.contents(root, True))
+            self.assertIn('rom_link', items)
+            self.assertTrue(found('rom_link', items['rom_link']))
+
+            subprocess.run(['git', '-C', folder, 'init', '-q'], check=True)
+            subprocess.run(['git', '-C', folder, 'add', 'rom_link'], check=True)
+            os.unlink(root / 'rom_link')
+            staged = dict(scan.contents(root, False))
+            self.assertIn('rom_link', staged)
+            self.assertTrue(found('rom_link', staged['rom_link']))
+
     def test_rejects_ips_and_ipa_files(self):
         self.assertTrue(found('mods/smte.ips', b'\0'))
         self.assertTrue(found('translations/orden.ips', b'PATCHEOF'))

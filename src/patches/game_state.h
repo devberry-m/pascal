@@ -40,3 +40,6 @@ bool PascalGameState_Idle(void);
 bool PascalGameState_Visited(int x, int y);
 /* What kind of square it is, from the game's map. */
 PascalRoom PascalGameState_Room(int x, int y);
+void PascalGameState_Forget(void);
+struct PascalRollback;
+void PascalGameState_Rollback(struct PascalRollback *r);

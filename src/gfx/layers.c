@@ -111,6 +111,11 @@ static void KeepLine(const Ppu *ppu, unsigned line, void *context) {
 
 void PascalLayers_Want(bool wanted) { s_wanted = wanted; }
 
+void PascalLayers_Forget(void) {
+  s_kept = false;
+  s_layers.valid = false;
+}
+
 const PascalLayers *PascalLayers_Get(void) { return s_kept ? &s_layers : NULL; }
 
 void PascalLayers_DrawFrame(void) {

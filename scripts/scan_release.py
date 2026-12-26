@@ -27,7 +27,10 @@ GENERATED_SYMBOL = re.compile(rb'\0(?:bank_[0-9a-f]{2}_[0-9A-F]{4})_M[01]X[01]\0
 EXECUTABLE = (b'\x7fELF', b'MZ', b'\xcf\xfa\xed\xfe', b'\xca\xfe\xba\xbe')
 HOME = re.compile(rb'(?:/home/|/Users/|[A-Za-z]:\\+Users\\+)(?!runner(?:admin)?\b)[A-Za-z0-9_.-]+')
 EMAIL = re.compile(rb'[A-Za-z0-9_.+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}')
-TEXT_FILES = {'.txt', '.md', '.json', '.toml', '.cfg', '.csv', '.ini', '.lua'}
+TEXT_FILES = {
+    '.txt', '.md', '.json', '.toml', '.cfg', '.csv', '.ini', '.lua',
+    '.py', '.c', '.h', '.cpp', '.hpp', '.sh', '.yml', '.yaml', '.cmake',
+}
 KANA = re.compile('[\u3041-\u30fa]{2}')
 FRAMEWORK = ('snesrecomp/', 'recomp-ui/', 'toolchain/', 'libs/')
 STEP, SIZE, ENOUGH = 32, 24, 3
@@ -107,7 +110,7 @@ def staged_blobs(target):
             continue
         meta, path_bytes = raw.split(b'\t', 1)
         mode, sha, _stage = meta.split(b' ')
-        if mode in (b'160000', b'120000'):
+        if mode == b'160000':
             continue
         entries.append((Path(os.fsdecode(path_bytes)).as_posix(), sha))
     if not entries:
@@ -175,7 +178,12 @@ def contents(target, everything):
     else:
         files = [f for f in target.rglob('*') if '.git' not in f.relative_to(target).parts]
     for file in sorted(set(files)):
-        if file.is_file() and not file.is_symlink():
+        if file.is_symlink():
+            name = file.relative_to(target).as_posix()
+            data = os.fsencode(os.readlink(file))
+            if data not in blobs.get(name, ()):
+                yield name, data
+        elif file.is_file():
             name = file.relative_to(target).as_posix()
             data = file.read_bytes()
             if data not in blobs.get(name, ()):

@@ -52,8 +52,10 @@ You do **not** need Git, Rust, or a manual developer setup to play a release dow
    | **macOS (Apple Silicon)** | `pascal-<version>-macos-arm64.zip` | Xcode Command Line Tools (`xcode-select --install`) |
    | **macOS (Intel)** | `pascal-<version>-macos-x64.zip` | Xcode Command Line Tools (`xcode-select --install`) |
 
+   **Disk space:** the game itself is about **35 MB**. The download also includes the compiler that builds it from your ROM, so allow about **1.3 GB** in all on Windows and Linux.
+
 2. **Start `pascal`** (`pascal.exe` on Windows) and select your clean, unpatched, unheadered **Japanese 1.0 ROM** (`.sfc` or `.smc`, `1,572,864` bytes). If your dump is inside a `.zip` or carries a 512-byte copier header (`1,573,376` bytes), unpack it or run `python3 tools/verify_rom.py` first—see [Supported ROM](#supported-rom).
-3. **Click `Generate & rebuild…`.** Pascal translates your ROM into C and compiles your native executable into `build/` (once, typically **2–5 minutes**, needing about **2 GB** of free disk space), then starts the game automatically.
+3. **Click `Generate & rebuild…`.** Pascal translates your ROM into C and compiles your native executable into `build/` (once, typically **2–5 minutes**), then starts the game automatically.
 4. **Pick your preset and play.** On future launches, start `build/pascal` (`build\pascal.exe` on Windows) directly—or click the top-level `pascal` again, which hands off to `build/` automatically.
 
 > [!TIP]
@@ -243,7 +245,7 @@ python3 tools/verify_rom.py /path/to/your-dump.sfc
 
 ## Project Status
 
-Pascal is an early public release (`v0.1.0`), backed by extensive automated testing and transparent limits:
+Pascal is an early public release (`v0.1.1`), backed by extensive automated testing and transparent limits:
 
 - **Automated story completion across all three endings:** Scripted runs have played from power-on to the ending credits of the **Neutral**, **Law**, and **Chaos** routes (Law and Chaos from where their paths diverge), assisted by test helpers such as full health and disabled random battles.
 - **10,000+ compiled-vs-interpreter checks:** Battles across every demon, boss encounters, skills, items, shops, fusions, dungeon events, Tokyo entrances, and every dialogue branch have been verified state-for-state against a reference 65C816 interpreter.

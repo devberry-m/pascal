@@ -17,3 +17,4 @@ bool PascalRemaster_FillsWindow(void);
 bool PascalRemaster_Heal(void);
 /* Whether a game is running that the player's own pages can tell about. */
 bool PascalRemaster_Ready(void);
+void PascalRemaster_Forget(bool session_reset);

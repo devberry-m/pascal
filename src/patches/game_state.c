@@ -2,6 +2,7 @@
 
 #include "common_cpu_infra.h"
 #include "common_rtl.h"
+#include "game_rtl.h"
 
 /* WRAM offsets from $7E0000. */
 enum {
@@ -37,26 +38,27 @@ static uint32_t Read32(int at) {
 /* The game keeps no single "current screen" variable, so remember when it last
  * reached the first of the waits above. Counting guest frames gives the same
  * answer however often this is asked, and a loaded state starts afresh. */
+static bool s_exploring;
+static int s_last_walked;
+
 static bool IsExploring(void) {
   /* A step or turn is shorter than this, the turn about longest of all. */
   enum { kStepFrames = 64 };
-  static bool exploring;
-  static int last_walked;
-  const int since = snes_frame_counter - last_walked;
-  if (since < 0 || since > kStepFrames) exploring = false;
+  const int since = snes_frame_counter - s_last_walked;
+  if (since < 0 || since > kStepFrames) s_exploring = false;
   for (int task = 0; task < 3; task++) {
     const int at = kTaskAddress + 2 * task;
     switch (g_ram[at] | g_ram[at + 1] << 8 | g_ram[kTaskBank + task] << 16) {
       case kWait_Walking:
-        exploring = true;
-        last_walked = snes_frame_counter;
+        s_exploring = true;
+        s_last_walked = snes_frame_counter;
         break;
       case kWait_CityMap:
       case kWait_Menu:
-      case kWait_List: exploring = false; break;
+      case kWait_List: s_exploring = false; break;
     }
   }
-  return exploring;
+  return s_exploring;
 }
 
 PascalAlignment PascalGameState_AlignmentOf(int value) {
@@ -102,4 +104,15 @@ PascalRoom PascalGameState_Room(int x, int y) {
     case 12: return kPascalRoom_Lift;
     default: return kPascalRoom_Plain;
   }
+}
+
+void PascalGameState_Forget(void) {
+  s_exploring = false;
+  s_last_walked = 0;
+}
+
+void PascalGameState_Rollback(PascalRollback *r) {
+  int s[2] = {s_exploring, s_last_walked};
+  PascalRollback_Move(r, s, sizeof(s));
+  if (r->in && r->ok) s_exploring = s[0] != 0, s_last_walked = s[1];
 }

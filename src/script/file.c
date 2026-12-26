@@ -42,20 +42,25 @@ PascalPlayerFile PascalPlayerFile_Unzip(const PascalPlayerFile *zip, size_t limi
                                         bool (*wanted)(const uint8_t *data, size_t size)) {
   enum { kEnd = 0x06054B50, kEntry = 0x02014B50, kLocal = 0x04034B50, kEndSize = 22, kEntrySize = 46, kLocalSize = 30 };
   const PascalPlayerFile none = {NULL, 0};
-  if (zip->size < kEndSize) return none;
+  if (!zip->data || zip->size < kEndSize) return none;
   size_t end = zip->size - kEndSize;
   while (end && Little(zip->data + end, 4) != kEnd) end--;
   if (Little(zip->data + end, 4) != kEnd) return none;
   size_t at = Little(zip->data + end + 16, 4);
   for (unsigned left = Little(zip->data + end + 10, 2); left; left--) {
-    if (at + kEntrySize > zip->size || Little(zip->data + at, 4) != kEntry) return none;
+    if (zip->size < kEntrySize || at > zip->size - kEntrySize || Little(zip->data + at, 4) != kEntry) return none;
     const uint8_t *entry = zip->data + at;
     const unsigned method = Little(entry + 10, 2);
     const size_t packed = Little(entry + 20, 4), size = Little(entry + 24, 4), local = Little(entry + 42, 4);
-    at += kEntrySize + Little(entry + 28, 2) + Little(entry + 30, 2) + Little(entry + 32, 2);
-    if (local + kLocalSize > zip->size || Little(zip->data + local, 4) != kLocal || !size || size > limit) continue;
-    const size_t start = local + kLocalSize + Little(zip->data + local + 26, 2) + Little(zip->data + local + 28, 2);
-    if (start > zip->size || packed > zip->size - start) continue;
+    const size_t step = kEntrySize + Little(entry + 28, 2) + Little(entry + 30, 2) + Little(entry + 32, 2);
+    if (step > zip->size - at) return none;
+    at += step;
+    if (zip->size < kLocalSize || local > zip->size - kLocalSize || Little(zip->data + local, 4) != kLocal ||
+        !size || size > limit || size > 0x7FFFFFFFu || packed > 0x7FFFFFFFu) continue;
+    const size_t extra = Little(zip->data + local + 26, 2) + Little(zip->data + local + 28, 2);
+    if (extra > zip->size - local - kLocalSize) continue;
+    const size_t start = local + kLocalSize + extra;
+    if (packed > zip->size - start) continue;
     PascalPlayerFile file = {malloc(size), size};
     if (!file.data) return none;
     bool good = false;

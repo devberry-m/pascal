@@ -14,6 +14,16 @@ typedef struct Backend {
   void (*stop)(void);
 } Backend;
 
+static void CopyUtf8(char *out, size_t room, const char *utf8) {
+  size_t n = strlen(utf8);
+  if (n >= room) {
+    n = room - 1;
+    while (n && ((unsigned char)utf8[n] & 0xC0) == 0x80) n--;
+  }
+  memcpy(out, utf8, n);
+  out[n] = 0;
+}
+
 #if defined(_WIN32)
 #define COBJMACROS
 #include <initguid.h>
@@ -36,6 +46,7 @@ static void SystemStop(void) { ISpVoice_Speak(s_voice, NULL, SPF_ASYNC | SPF_PUR
 #elif defined(__linux__) && !defined(__ANDROID__)
 #include <dlfcn.h>
 #include <pthread.h>
+#include <signal.h>
 
 /* From libspeechd's stable C interface; loaded at run time so that the game
  * does not depend on it. Its calls wait for the service to answer, so they are
@@ -68,6 +79,7 @@ static void *SpeechThread(void *unused) {
   }
 }
 static bool SystemStart(void) {
+  signal(SIGPIPE, SIG_IGN);
   void *library = dlopen("libspeechd.so.2", RTLD_NOW);
   if (!library) return false;
   *(void **)&s_open = dlsym(library, "spd_open");
@@ -80,7 +92,7 @@ static bool SystemStart(void) {
 }
 static void SystemSay(const char *utf8) {
   pthread_mutex_lock(&s_lock);
-  snprintf(s_next, sizeof(s_next), "%s", utf8);
+  CopyUtf8(s_next, sizeof(s_next), utf8);
   s_pending = true;
   pthread_cond_signal(&s_changed);
   pthread_mutex_unlock(&s_lock);
@@ -116,7 +128,10 @@ void PascalSpeech_Say(const char *utf8) {
     if (state < 0) fprintf(stderr, "[pascal] no speech service was found\n");
   }
   if (!*utf8) *last = 0;
-  if (state < 0 || !*utf8 || !strcmp(utf8, last)) return;
-  snprintf(last, sizeof(last), "%s", utf8);
-  backend->say(utf8);
+  if (state < 0 || !*utf8) return;
+  char cut[sizeof(last)];
+  CopyUtf8(cut, sizeof(cut), utf8);
+  if (!strcmp(cut, last)) return;
+  memcpy(last, cut, sizeof(last));
+  backend->say(cut);
 }

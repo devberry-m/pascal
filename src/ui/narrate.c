@@ -219,7 +219,7 @@ static void ReadFiles(bool sure, char *message, char *choice, size_t size) {
   if (g_sram_size < 2 * kFileSize) return;
   const uint8_t *data = g_sram + file * kFileSize;
   if (memcmp(data + kTag, kValid, kTagLength)) {
-    snprintf(choice + n, size - n, ", empty");
+    if (n < (int)size) snprintf(choice + n, size - (size_t)n, ", empty");
     return;
   }
   for (int i = 0; i < 4; i++) {
@@ -244,10 +244,12 @@ static bool ShowsStatus(void) {
 /* Somebody's figures, and the points to share out among them. */
 static void ReadStatus(bool points, char *message, char *choice, size_t size) {
   enum { kNames = 0x0410, kPointsGiven = 0x0578, kChosen = 0x0715, kPointsLeft = 0x0760, kNameRow = 2,
-         kRecords = 0x1000, kRecordSize = 0x60, kPeople = 4, kLevel = 0x0A, kStats = 0x10,
+         kRecords = 0x1000, kRecordSize = 0x60, kRecordCount = 16, kPeople = 4, kLevel = 0x0A, kStats = 0x10,
          kHealth = 0x2E, kMostHealth = 0x30, kMagic = 0x32, kMostMagic = 0x34, kStatCount = 6 };
   static const char *const kStatNames[] = {"Strength", "Wisdom", "Magic", "Vitality", "Speed", "Luck"};
-  const int record = Word(kChosen), at = kRecords + record;
+  const int record = Word(kChosen);
+  if (record < 0 || record >= kRecordCount * kRecordSize || record % kRecordSize) return;
+  const int at = kRecords + record;
   if (points && Word(kPointsGiven)) {
     const int stat = Word(kMenuIndex) % kStatCount;
     snprintf(message, size, "Points to share out: %d.", Word(kPointsGiven));
@@ -260,10 +262,10 @@ static void ReadStatus(bool points, char *message, char *choice, size_t size) {
   else if (ReadRow(kBoxMap + kNameRow * 32, 0, kPascalColumns, &row)) Translate(&row, 1, false, name, sizeof(name));
   int n = snprintf(message, size, "%s, level %d, health %d of %d", name, Word(at + kLevel), Word(at + kHealth),
                    Word(at + kMostHealth));
-  if (Word(at + kMostMagic)) n += snprintf(message + n, size - n, ", magic points %d of %d", Word(at + kMagic),
-                                           Word(at + kMostMagic));
-  for (int i = 0; i < kStatCount; i++)
-    n += snprintf(message + n, size - n, ", %s %d", kStatNames[i], Word(at + kStats + 2 * i));
+  if (Word(at + kMostMagic) && n < (int)size)
+    n += snprintf(message + n, size - (size_t)n, ", magic points %d of %d", Word(at + kMagic), Word(at + kMostMagic));
+  for (int i = 0; i < kStatCount && n < (int)size; i++)
+    n += snprintf(message + n, size - (size_t)n, ", %s %d", kStatNames[i], Word(at + kStats + 2 * i));
 }
 
 /* A hidden passage is a wall to everybody who has not been through it. */
@@ -276,13 +278,24 @@ static const char *Ahead(const PascalGameState *s) {
   }
 }
 
+static int s_last_place = -1;
+static char s_message[1024], s_choice[256], s_said_message[1024], s_said_choice[256];
+static int s_settled;
+static bool s_was_typing;
+
+void PascalNarrate_Forget(void) {
+  s_last_place = -1;
+  s_message[0] = s_choice[0] = s_said_message[0] = s_said_choice[0] = 0;
+  s_settled = 0;
+  s_was_typing = false;
+}
+
 static void DescribePlace(const PascalGameState *s) {
   static const char *const kFacing[] = {"North", "East", "South", "West"};
   static const char *const kRoom[] = {"", ", way out", ", stairs", ", lift"};
-  static int last = -1;
   const int place = s->outdoors << 20 | s->y << 12 | s->x << 4 | s->facing;
-  if (place == last) return;
-  last = place;
+  if (place == s_last_place) return;
+  s_last_place = place;
   char text[96];
   if (s->outdoors) snprintf(text, sizeof(text), "City, %d %d", s->x, s->y);
   else snprintf(text, sizeof(text), "%s, %s%s, %d %d", kFacing[s->facing],
@@ -292,9 +305,7 @@ static void DescribePlace(const PascalGameState *s) {
 }
 
 void PascalNarrate_Update(void) {
-  static char message[1024], choice[256], said_message[1024], said_choice[256];
-  static int loaded = -1, settled;
-  static bool was_typing;
+  static int loaded = -1;
   if (!g_pascal_config.speech) {
     PascalSpeech_Say("");
     return;
@@ -304,7 +315,7 @@ void PascalNarrate_Update(void) {
   PascalGameState state;
   PascalGameState_Read(&state);
   if (state.in_game && PascalGameState_Idle()) {
-    *said_message = *said_choice = 0;
+    *s_said_message = *s_said_choice = 0;
     DescribePlace(&state);
     return;
   }
@@ -329,19 +340,19 @@ void PascalNarrate_Update(void) {
    * longer to tell while the game is not yet asking for anything, and some
    * scenes pause in the middle of a sentence. */
   const int enough = *new_choice ? 10 : typing ? 240 : 30;
-  if (typing != was_typing || strcmp(message, new_message) || strcmp(choice, new_choice)) {
-    was_typing = typing;
-    memcpy(message, new_message, sizeof(message));
-    memcpy(choice, new_choice, sizeof(choice));
-    settled = 0;
+  if (typing != s_was_typing || strcmp(s_message, new_message) || strcmp(s_choice, new_choice)) {
+    s_was_typing = typing;
+    memcpy(s_message, new_message, sizeof(s_message));
+    memcpy(s_choice, new_choice, sizeof(s_choice));
+    s_settled = 0;
   }
-  if (settled <= enough) settled++;
-  if (settled != enough) return;
+  if (s_settled <= enough) s_settled++;
+  if (s_settled != enough) return;
   char text[1280] = "";
-  AppendNewLines(text, sizeof(text), message, said_message);
-  if (*text || strcmp(choice, said_choice)) Append(text, sizeof(text), choice);
-  memcpy(said_message, message, sizeof(message));
-  memcpy(said_choice, choice, sizeof(choice));
+  AppendNewLines(text, sizeof(text), s_message, s_said_message);
+  if (*text || strcmp(s_choice, s_said_choice)) Append(text, sizeof(text), s_choice);
+  memcpy(s_said_message, s_message, sizeof(s_said_message));
+  memcpy(s_said_choice, s_choice, sizeof(s_said_choice));
   if (!*text) return;
   PascalSpeech_Say(""); /* the game may well say the same thing twice */
   PascalSpeech_Say(text);

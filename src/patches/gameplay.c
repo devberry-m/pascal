@@ -5,6 +5,7 @@
 
 #include "common_rtl.h"
 #include "config/runtime_config.h"
+#include "game_rtl.h"
 #include "mod_hook.h"
 #include "mod_operand.h"
 #include "patches/arm.h"
@@ -136,13 +137,14 @@ uint32 PascalHook_WindowStep(CpuState *cpu, uint32 pc24) {
 /* Three places where a finished text waits for the next frame: $0F:9350 before it shows the usual layers and
  * $02:FCFE after it has set the usual colours, which is for nothing if they are there already, and $01:81AA after
  * a line of a menu. Only the menus' own texts go on at once. */
+static bool s_menu_usual;
+
 uint32 PascalHook_MenuText(CpuState *cpu, uint32 pc24) {
   enum { kLayers = 0x0F74, kUsual = 0x1F, kShowLayers = 0x0F9350, kSetColors = 0x02FCFE };
-  static bool usual;
   (void)cpu;
   if (g_ram[kMessageBank] != 3 || g_ram[kMessageGroup]) return 0;
-  if (pc24 == kShowLayers) usual = g_ram[kLayers] == kUsual;
-  if (pc24 == kSetColors || pc24 == kShowLayers ? !usual : Word(kDraw) && !FlushDraw()) return 0;
+  if (pc24 == kShowLayers) s_menu_usual = g_ram[kLayers] == kUsual;
+  if (pc24 == kSetColors || pc24 == kShowLayers ? !s_menu_usual : Word(kDraw) && !FlushDraw()) return 0;
   return (pc24 & 0xFF0000u) | ((pc24 + 4) & 0xFFFF);
 }
 
@@ -174,13 +176,15 @@ static uint16 SideBySide(uint16 buttons) {
   return buttons & (uint16)~(kLeft | kRight);
 }
 
+static int s_buttons_frame = -1;
+static int s_pause_frame = -1;
+
 /* $00:8238, with the buttons just read in A. */
 uint32 PascalHook_Buttons(CpuState *cpu, uint32 pc24) {
   (void)pc24;
   /* Compiled code may hand over to the interpreter right here, which then calls this again. */
-  static int frame = -1;
-  if (frame == snes_frame_counter) return 0;
-  frame = snes_frame_counter;
+  if (s_buttons_frame == snes_frame_counter) return 0;
+  s_buttons_frame = snes_frame_counter;
   cpu->A = PascalWalk_Buttons(cpu->A);
   if (PascalScript_Pages()) cpu->A = PascalScript_Buttons(cpu->A);
   if (ChoosesFile()) cpu->A = SideBySide(cpu->A);
@@ -191,11 +195,10 @@ uint32 PascalHook_Buttons(CpuState *cpu, uint32 pc24) {
 /* $0F:ED38 in the endings and $0F:F804 in the credits, about to pause for A times kPauseUnit frames. */
 uint32 PascalHook_EndingPause(CpuState *cpu, uint32 pc24) {
   enum { kRead = 0x0D0F, kPauseUnit = 0x0D14, kEndings = 0x1AF002, kCredits = 0x1AF802 };
-  static int frame = -1;
   const uint32_t command = ((pc24 & 0xFFFF) == 0xED38 ? kEndings : kCredits) + (uint32_t)Word(kRead);
   const int unit = g_ram[kPauseUnit];
-  if (!unit || frame == snes_frame_counter) return 0;
-  frame = snes_frame_counter;
+  if (!unit || s_pause_frame == snes_frame_counter) return 0;
+  s_pause_frame = snes_frame_counter;
   const int stock = cpu->A * unit, needed = PascalScript_Pause(command, stock);
   if (needed > stock) cpu->A = (uint16)((needed + unit - 1) / unit);
   return 0;
@@ -283,4 +286,19 @@ void PascalGameplay_BeforeFrame(void) {
   if (c->sort_items && PascalGameState_Idle()) SortItems();
   PascalMemory_Update();
   PascalBattleNames_Update(c->remaster && c->english);
+}
+
+void PascalGameplay_Forget(void) {
+  s_buttons_frame = s_pause_frame = -1;
+  s_menu_usual = false;
+  s_leaving = 0;
+}
+
+void PascalGameplay_Rollback(PascalRollback *r) {
+  int s[4] = {s_buttons_frame, s_pause_frame, s_leaving, s_menu_usual};
+  PascalRollback_Move(r, s, sizeof(s));
+  if (r->in && r->ok) {
+    s_buttons_frame = s[0], s_pause_frame = s[1];
+    s_leaving = s[2], s_menu_usual = s[3] != 0;
+  }
 }

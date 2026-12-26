@@ -35,3 +35,4 @@ const PascalLayers *PascalLayers_Get(void);
 /* The view without windows: what the picture shows where nothing covers it, and elsewhere the
  * layers below put together again. `out` has room for the whole field. */
 void PascalLayers_ComposeView(const PascalLayers *l, const uint32_t *field, uint32_t *out);
+void PascalLayers_Forget(void);

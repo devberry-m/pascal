@@ -304,3 +304,8 @@ SNESRECOMP_ROM=~/.cache/pascal/stock-j10.sfc \
 The zip lands in `dist/`. `scripts/scan_release.py` checks it for game data,
 generated code and personal details, and a zip that fails is renamed. Run the
 scan without arguments to check the repository before you commit.
+
+`--embed-toolchain` puts the build tools named by `RETCOMM_TOOLCHAIN_DIR` into the
+zip, as in the releases. The Linux pack of those tools holds the compiler six
+times under different names. `scripts/slim_toolchain.py` puts links in their
+place, which makes the zip 293 MB instead of 865.

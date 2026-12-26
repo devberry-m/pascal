@@ -31,13 +31,20 @@ static bool Has(const char *text, const char *line, size_t length) {
 
 /* Windows keep their upper lines while new ones come in below, and several can be open, so only what no window had the
  * last time counts. What was there last is kept while there is nothing. */
+static int s_window_counts[2], s_window_now;
+
+void PascalLog_Forget(bool clear_all) {
+  s_window_counts[0] = s_window_counts[1] = 0;
+  s_window_now = 0;
+  if (clear_all) s_count = s_next = 0;
+}
+
 void PascalLog_Note(const PascalPage *page) {
   enum { kWindows = 4 };
   static char texts[2][kWindows][kPascalMaxEnglish];
-  static int counts[2], now;
   if (page->buttons) return; /* only asks for a command */
-  const int before = now, after = !now;
-  counts[after] = 0;
+  const int before = s_window_now, after = !s_window_now;
+  s_window_counts[after] = 0;
   for (int i = 0; i < page->lines; i++) {
     const PascalLabel *m = page->line[i].message;
     if (!m || m->shown < (int)strlen(m->english)) continue;
@@ -45,11 +52,11 @@ void PascalLog_Note(const PascalPage *page) {
     for (const char *at = m->english; *at; at += strcspn(at, "\n"), at += *at == '\n') {
       const size_t length = strcspn(at, "\n");
       bool old = false;
-      for (int k = 0; k < counts[before] && !old; k++) old = Has(texts[before][k], at, length);
+      for (int k = 0; k < s_window_counts[before] && !old; k++) old = Has(texts[before][k], at, length);
       if (!old) Add(at, length);
     }
-    if (counts[after] < kWindows)
-      snprintf(texts[after][counts[after]++], kPascalMaxEnglish, "%s", m->english);
+    if (s_window_counts[after] < kWindows)
+      snprintf(texts[after][s_window_counts[after]++], kPascalMaxEnglish, "%s", m->english);
   }
-  if (counts[after]) now = after;
+  if (s_window_counts[after]) s_window_now = after;
 }

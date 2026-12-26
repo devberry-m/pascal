@@ -18,6 +18,7 @@ function(pascal_correct name old new)
     set(source ${SNESRECOMP_ROOT}/runner/src/snes/${name})
     set(copy ${CMAKE_BINARY_DIR}/framework/${name})
     file(READ ${source} text)
+    string(REPLACE "\r\n" "\n" text "${text}")
     pascal_replace_once(text "${old}" "${new}")
     file(WRITE ${copy}.new "${text}")
     configure_file(${copy}.new ${copy} COPYONLY)
@@ -68,6 +69,7 @@ function(pascal_correct_source target source)
     get_filename_component(folder ${source} DIRECTORY)
     set(copy ${CMAKE_BINARY_DIR}/framework/${name})
     file(READ ${source} text)
+    string(REPLACE "\r\n" "\n" text "${text}")
     math(EXPR last "${ARGC} - 1")
     foreach(old RANGE 2 ${last} 2)
         math(EXPR new "${old} + 1")
@@ -141,20 +143,170 @@ function(pascal_correct_host target)
 "    extern bool PascalMusic_Plays(void);
     const bool pause_audio = (g_paused && !PascalMusic_Plays()) || lua_bridge_paused();")
     # Six frames of sound wait for the speakers instead of four (100 ms, not
-    # 67), so that a short delay passes unheard.
+    # 67), so that a short delay passes unheard. A guest snapshot is now 1.25 MB,
+    # above the 1 MB ceiling that run-ahead sized its rollback buffer from.
     pascal_correct_source(${target} ${SNESRECOMP_ROOT}/runner/src/common_rtl.c
 "#define RTL_AUDIO_TARGET_MS (2136.0 *"
-"#define RTL_AUDIO_TARGET_MS (3204.0 *")
+"#define RTL_AUDIO_TARGET_MS (3204.0 *"
+"  size_t base=(1u << 20)+sizeof(uint32)+sizeof(RtlRollbackResidue);"
+"  size_t base=(2u << 20)+sizeof(uint32)+sizeof(RtlRollbackResidue);")
     # The line below the list of sections is wider than the menu.
     pascal_correct_source(${target} ${RECOMP_UI_ROOT}/src/common/recomp_runtime_ui.c
 "UP/DOWN SELECT  LEFT/RIGHT CHANGE  ENTER ACCEPT"
 "UP/DOWN SELECT  ENTER OPEN  ESC BACK")
 endfunction()
 
-# The first start showed "2. 2. Generate C sources": the launcher counts the steps
-# itself.
+# Corrections to the setup wizard host:
+# - The first start showed "2. 2. Generate C sources": the launcher counts the
+#   steps itself.
+# - On Linux the setup program loads the build tools' env.sh, which is written
+#   for bash, with /bin/sh. Where that is dash (Ubuntu, Debian), env.sh failed
+#   to locate its compiler. Prefer /bin/bash (or /usr/bin/bash), clear BASH_ENV
+#   and CDPATH so user startup scripts cannot pollute JSON progress, and append
+#   ~/.cargo/bin for GUI launches in a source checkout.
+# - If the Linux package was unpacked without symbolic links (for example on an
+#   exFAT/FAT drive or by an unpacker that writes link targets as small text
+#   stubs), report that directly instead of offering an 800 MB download or
+#   failing inside CMake.
+# - A binary compiled with SNESRECOMP_HAS_GENERATED_CODE already carries the
+#   recompiled game; keeping generated C outside src/gen must not lock Play
+#   behind Setup required.
+# - A failed configure or a moved folder leaves a stale CMakeCache.txt behind.
+#   Require cmake_install.cmake and a matching build-directory header in
+#   CMakeCache.txt, and clear stale cache files before reconfiguring.
 function(pascal_correct_setup target)
     pascal_correct_source(${target} ${SNESRECOMP_ROOT}/host/snesrecomp_codegen_host.c
+[=[static int resolve_tools(char* why, size_t why_cap) {
+    activate_toolchain();]=]
+[=[static int broken_pack_links(const char* root, char* why, size_t why_cap) {
+#if !defined(_WIN32) && !defined(__APPLE__)
+    char real_cc[1400];
+    if (!root || !root[0] || !join_path(real_cc, sizeof(real_cc), root, "bin/clang-22") ||
+        !path_is_file(real_cc))
+        return 0;
+    static const char* const kLinks[] = {
+        "bin/clang", "bin/clang++", "python/bin/python3", "lib/libxml2.so.2"
+    };
+    for (size_t i = 0; i < sizeof(kLinks) / sizeof(kLinks[0]); ++i) {
+        char link_path[1400];
+        struct stat st;
+        if (!join_path(link_path, sizeof(link_path), root, kLinks[i]) ||
+            stat(link_path, &st) != 0 || st.st_size < 1024) {
+            if (why && why_cap)
+                snprintf(why, why_cap,
+                         "The build tools' links are missing or broken (toolchain/%s). "
+                         "Unpack the zip on a Linux drive (not exFAT or FAT) with Files or unzip.",
+                         kLinks[i]);
+            return 1;
+        }
+    }
+#else
+    (void)root; (void)why; (void)why_cap;
+#endif
+    return 0;
+}
+
+static int resolve_tools(char* why, size_t why_cap) {
+    activate_toolchain();
+    if (broken_pack_links(g_toolchain_root, why, why_cap))
+        return 0;]=]
+[=[static int host_toolchain_is_ready(void) {
+    char why[256];
+    return resolve_tools(why, sizeof(why));
+}
+
+/* download: 0 = cache or zip_path only, 1 = download if missing, 2 = update. */
+static int host_ensure_toolchain_with_progress(
+    int download, const char* zip_path, char* err_msg, size_t err_cap,
+    RecompLauncherCPrepareProgressFn on_progress, void* progress_ctx) {
+    char why[256];
+    const int force = (download == 2);
+    if (!force && resolve_tools(why, sizeof(why)))
+        return 1;]=]
+[=[static int host_toolchain_is_ready(void) {
+    char why[256];
+    if (resolve_tools(why, sizeof(why))) return 1;
+    return broken_pack_links(g_toolchain_root, NULL, 0);
+}
+
+/* download: 0 = cache or zip_path only, 1 = download if missing, 2 = update. */
+static int host_ensure_toolchain_with_progress(
+    int download, const char* zip_path, char* err_msg, size_t err_cap,
+    RecompLauncherCPrepareProgressFn on_progress, void* progress_ctx) {
+    char why[256];
+    const int force = (download == 2);
+    if (!force && resolve_tools(why, sizeof(why)))
+        return 1;
+    if (!force && broken_pack_links(g_toolchain_root, err_msg, err_cap))
+        return 0;]=]
+[=[    static char script[] =
+        "if [ -n \"$0\" ] && [ -f \"$0/env.sh\" ]; then . \"$0/env.sh\"; fi; exec \"$@\"";
+    if (argc_in + 5 > cap_out) return 0;
+    int n = 0;
+    argv_out[n++] = "/bin/sh";]=]
+[=[    static char script[] =
+        "unset BASH_ENV ENV CDPATH; "
+        "if [ -n \"$0\" ] && [ -f \"$0/env.sh\" ]; then . \"$0/env.sh\"; fi; "
+        "if [ -d \"$HOME/.cargo/bin\" ]; then PATH=\"$PATH:$HOME/.cargo/bin\"; export PATH; fi; "
+        "exec \"$@\"";
+    if (argc_in + 5 > cap_out) return 0;
+    unsetenv("BASH_ENV");
+    unsetenv("ENV");
+    unsetenv("CDPATH");
+    int n = 0;
+    argv_out[n++] = access("/bin/bash", X_OK) == 0 ? "/bin/bash"
+                  : access("/usr/bin/bash", X_OK) == 0 ? "/usr/bin/bash"
+                  : "/bin/sh";]=]
+[=[int snesrecomp_codegen_host_sources_missing(
+    const SnesrecompCodegenHostConfig* cfg) {
+    if (!cfg || !cfg->cmake_target || !cfg->exe_basename)
+        return 0;]=]
+[=[int snesrecomp_codegen_host_sources_missing(
+    const SnesrecompCodegenHostConfig* cfg) {
+#if defined(SNESRECOMP_HAS_GENERATED_CODE) && SNESRECOMP_HAS_GENERATED_CODE
+    (void)cfg;
+    return 0;
+#endif
+    if (!cfg || !cfg->cmake_target || !cfg->exe_basename)
+        return 0;]=]
+[=[static int build_dir_is_configured(void) {
+    char cache[1400];
+    return join_path(cache, sizeof(cache), g_build_dir, "CMakeCache.txt") &&
+           path_is_file(cache);
+}]=]
+[=[static int build_dir_is_configured(void) {
+    char path[1400], buf[2048];
+    if (!join_path(path, sizeof(path), g_build_dir, "cmake_install.cmake") ||
+        !path_is_file(path) ||
+        !join_path(path, sizeof(path), g_build_dir, "CMakeCache.txt"))
+        return 0;
+    FILE* f = fopen(path, "rb");
+    if (!f) return 0;
+    size_t n = fread(buf, 1, sizeof(buf) - 1, f);
+    fclose(f);
+    buf[n] = '\0';
+    const char* key = "# For build in directory: ";
+    const char* p = strstr(buf, key);
+    if (!p) return 0;
+    p += strlen(key);
+    size_t len = strcspn(p, "\r\n");
+    return len == strlen(g_build_dir) && strncmp(p, g_build_dir, len) == 0;
+}]=]
+[=[static int run_cmake_configure_posix(RecompLauncherCPrepareProgressFn on_progress,
+                                     void* progress_ctx, char* err_msg,
+                                     size_t err_cap) {
+    fix_future_mtimes_posix();]=]
+[=[static int run_cmake_configure_posix(RecompLauncherCPrepareProgressFn on_progress,
+                                     void* progress_ctx, char* err_msg,
+                                     size_t err_cap) {
+    {
+        char stale[1400];
+        if (join_path(stale, sizeof(stale), g_build_dir, "CMakeCache.txt"))
+            remove(stale);
+        if (join_path(stale, sizeof(stale), g_build_dir, "CMakeFiles"))
+            rmtree_path(stale);
+    }
+    fix_future_mtimes_posix();]=]
 "prepare_section_title = \"2. Generate"
 "prepare_section_title = \"Generate")
 endfunction()
