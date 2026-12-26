@@ -99,8 +99,6 @@ Prefer the nostalgic 1992 4:3 viewport? Pascal includes optional additions built
 
 ## Accessibility
 
-<img src="images/fight-contrast.png" alt="Wide-screen combat with High Contrast solid black panels and the larger Atkinson Hyperlegible font enabled" width="840">
-
 All four accessibility options live under **`Esc` › Accessibility**, work on both 4:3 and 16:9 screens, and are never reset when you change presets:
 
 - **Readable font (`ReadableFont`):** Replaces pixel UI lettering across Pascal's wide screen, maps, menus, and English dialogue overlays with **Atkinson Hyperlegible** (designed by the Braille Institute for low-vision readers), sized cleanly for distinct letterforms. *(Original Japanese kana/kanji and bitmap graphics inside the ROM's own artwork are unchanged.)*

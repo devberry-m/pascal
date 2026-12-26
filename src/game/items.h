@@ -9,7 +9,8 @@
 
 enum { PASCAL_ITEMS = 256, PASCAL_SKILLS = 128, PASCAL_STATS = 6 };
 
-/* What an attack counts as. Armor and demons take each kind differently. */
+/* What an attack counts as. Armor and demons take each kind differently. The names are those of the official English
+ * version, whose help on armor lists them. */
 typedef enum PascalKind {
   kPascalKind_Sword, /* also every demon's plain attack */
   kPascalKind_Gun,
@@ -17,14 +18,14 @@ typedef enum PascalKind {
   kPascalKind_Ice,
   kPascalKind_Electric,
   kPascalKind_Force,
-  kPascalKind_Mind,
+  kPascalKind_Nerve,
   kPascalKind_Almighty,
   kPascalKind_Expel,
   kPascalKind_Death,
-  kPascalKind_Magic,
-  kPascalKind_Nerve,
-  kPascalKind_Fang,
-  kPascalKind_Claw,
+  kPascalKind_Mind,
+  kPascalKind_Bind,
+  kPascalKind_Charge, /* bites and body blows */
+  kPascalKind_Dex,    /* claws, tails and lucky hits */
   kPascalKind_Needle,
   kPascalKind_Support, /* helps the user's own side */
   kPascalKind_Count,

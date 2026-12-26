@@ -232,7 +232,7 @@ item.64 Protects the head and toughens the body.
 item.65 Guards the mind against spells.
 item.66 Guards the mind against spells.
 item.67 Keeps half of any fire off its wearer.
-item.68 Keeps out all death magic and all attacks on the mind.
+item.68 Keeps out all death magic and all attacks on the nerves.
 item.69 Keeps half of any fire off its wearer.
 item.6A Strong protection that also helps magic.
 item.6B Guards the mind against spells.
@@ -255,11 +255,11 @@ item.7B Lets only a quarter of any lightning through.
 item.7C Plain protection, a little harder to hit.
 item.7D Weak, but it makes its wearer quick and hard to hit.
 item.7E Solid protection for the body, and a little luck.
-item.7F Keeps out all death magic and all attacks on the mind.
+item.7F Keeps out all death magic and all attacks on the nerves.
 item.80 Strong protection that also toughens the body.
 item.81 Weak armor, but lightning heals its wearer.
 item.82 Strong protection that halves fire and lightning.
-item.83 Keeps out all death magic and all attacks on the mind.
+item.83 Keeps out all death magic and all attacks on the nerves.
 item.84 Strong protection that also guards the mind.
 item.85 Lets only a quarter of any fire through.
 item.86 Modest protection that makes its wearer better at everything.
@@ -269,7 +269,7 @@ item.89 Very strong protection for the body.
 item.8A Very strong protection for the body.
 item.8B Very strong protection that halves fire and ice.
 item.8C Very strong protection that also guards the mind.
-item.8D Keeps out all death magic and all attacks on the mind.
+item.8D Keeps out all death magic and all attacks on the nerves.
 item.8E Very strong protection that halves fire and lightning.
 item.8F The strongest armor there is.
 item.90 The simplest protection for the hands.

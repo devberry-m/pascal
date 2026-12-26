@@ -56,8 +56,8 @@ const char *PascalDescribe_Skill(int skill) {
 /* ---- Facts ---- */
 
 static const char *const kKinds[kPascalKind_Count] = {
-  "Sword", "Gun", "Fire", "Ice", "Electric", "Force", "Mind", "Almighty",
-  "Expel", "Death", "Magic", "Nerve", "Fang", "Claw", "Needle", "Support"};
+  "Sword", "Gun", "Fire", "Ice", "Electric", "Force", "Nerve", "Almighty",
+  "Expel", "Death", "Mind", "Bind", "Charge", "Dex", "Needle", "Support"};
 static const char *const kAilments[kPascalAilment_Count] = {
   "", "happy", "panic", "seal", "shock", "freeze", "bind", "sleep", "charm", "curse",
   "frog", "fly", "poison", "paralysis", "stone", "down", "death"};
@@ -158,7 +158,7 @@ static void WearerFacts(Line *line, const PascalItem *item) {
   if (item->men != item->heroine) Fact(line, item->men ? "men only" : "heroine only");
 }
 
-/* Kinds that armor treats alike share one fact. Every piece stops Expel and dulls ice, sparks, fangs and claws a
+/* Kinds that armor treats alike share one fact. Every piece stops Expel and dulls Ice, Electric, Charge and Dex a
  * little, so that is not worth a word. */
 static void GuardFacts(Line *line, const PascalItem *item) {
   static const struct { int value; const char *verb; } kVerbs[] = {
