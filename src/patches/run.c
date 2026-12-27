@@ -1,0 +1,300 @@
+#include "patches/run.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "common_rtl.h"
+#include "config.h"
+#include "config/runtime_config.h"
+#include "desktop/sdl_compat.h"
+#include "game/places.h"
+#include "mod_hook.h"
+#include "patches/game_state.h"
+#include "remaster/ui.h"
+
+/* 56 bytes from $0728 on. The game clears them at its start and saves them as part of $0700-$07FF; nothing of it reads
+ * or writes them. */
+enum { kRun = 0x0728, kAreas = 224, kPlaces = 160 /* the rest are districts */, kLastLost = 16 };
+typedef struct Run {
+  uint8_t mark[2];
+  uint8_t flags;
+  uint8_t lost;           /* 255 for any more */
+  uint8_t number[2];      /* of the shuffle, which two playthroughs may share */
+  uint8_t areas[kAreas / 8];
+  uint8_t last[kLastLost]; /* demons, the latest first */
+  uint8_t items_used;     /* in this battle */
+  uint8_t own[2];         /* with the number, tells Nuzlocke runs apart. 0 for games that are none */
+  uint8_t falling[2];     /* a bit for each demon whose fall is taken down, but which the game still has to remove */
+  uint8_t spare;
+} Run;
+_Static_assert(sizeof(Run) == 0x38, "the run fills what the game leaves free");
+enum { kFlag_Nuzlocke = 1, kFlag_Fell = 2, kFlag_Left = 4 };
+static const uint8_t kMark[2] = {'R', 1};
+
+/* In a save file of 0x1000 bytes. */
+enum { kFiles = 2, kFileSize = 0x1000, kFileParty = 0x000, kFileRun = 0x028, kFileRecords = 0x100 };
+enum { kRecords = 0x1000, kDemons = 0x180, kDemonsEnd = 0x600, kRecordSize = 0x60 };
+enum { kState = 0x00, kNumber = 0x04, kPartySize = 6 };
+
+static Run *Now(void) { return (Run *)(g_ram + kRun); }
+static bool Is(const Run *r) { return !memcmp(r->mark, kMark, sizeof(kMark)); }
+
+bool PascalRun_IsOn(void) {
+  PascalGameState state;
+  PascalGameState_Read(&state);
+  return state.in_game;
+}
+
+int PascalRun_Number(void) { return Is(Now()) ? Now()->number[0] | Now()->number[1] << 8 : 0; }
+
+int PascalRun_Take(void) {
+  enum { kRandom = 0x0ED5, kHeroName = 0x0410, kNameSize = 8 };
+  if (PascalRun_Number()) return PascalRun_Number();
+  /* The game's own chance is still at its start when the hero gets a name, but nobody takes equally long to get there.
+   * A recording of the same buttons comes to the same number. */
+  uint32_t h = 2166136261u;
+  for (int i = 0; i < 5; i++) h = (h ^ g_ram[kRandom + i]) * 16777619u;
+  for (int i = 0; i < kNameSize; i++) h = (h ^ g_ram[kHeroName + i]) * 16777619u;
+  for (int i = 0; i < 4; i++) h = (h ^ ((uint32_t)snes_frame_counter >> 8 * i & 0xFF)) * 16777619u;
+  h = (h ^ h >> 15) * 0x85EBCA6Bu;
+  h ^= h >> 13;
+  const int number = g_pascal_config.shuffle ? g_pascal_config.shuffle : (int)(h & 0xFFFF) | 1;
+  *Now() = (Run){.mark = {kMark[0], kMark[1]}, .number = {(uint8_t)number, (uint8_t)(number >> 8)}};
+  return PascalRun_Number();
+}
+
+bool PascalRun_IsNuzlocke(void) { return Is(Now()) && Now()->flags & kFlag_Nuzlocke; }
+bool PascalRun_WasNuzlocke(void) { return Is(Now()) && Now()->flags & (kFlag_Fell | kFlag_Left); }
+bool PascalRun_MayGoBack(void) {
+  if (!PascalRun_IsOn() || !PascalRun_IsNuzlocke()) return true;
+  PascalUi_Notify("No going back in a Nuzlocke run", PascalTheme_Dim());
+  return false;
+}
+
+/* ---- Saves of the same run ---- */
+
+/* A save file that has a run in it, or NULL. */
+static uint8_t *AnyFile(int file) {
+  if (!g_sram || (file + 1) * kFileSize > g_sram_size) return NULL;
+  uint8_t *at = g_sram + file * kFileSize;
+  return Is((Run *)(at + kFileRun)) ? at : NULL;
+}
+
+/* Whether it is the playthrough that is on. */
+static bool IsNow(const Run *run) {
+  return !memcmp(run->number, Now()->number, sizeof(run->number)) && !memcmp(run->own, Now()->own, sizeof(run->own));
+}
+
+static uint8_t *File(int file) {
+  uint8_t *at = AnyFile(file);
+  return at && IsNow((const Run *)(at + kFileRun)) ? at : NULL;
+}
+
+bool PascalRun_FileNote(int file, char *text, size_t size) {
+  const uint8_t *at = AnyFile(file);
+  const Run *run = at ? (const Run *)(at + kFileRun) : NULL;
+  if (!run || !(run->flags & (kFlag_Nuzlocke | kFlag_Fell))) return false;
+  if (run->flags & kFlag_Fell) snprintf(text, size, "Nuzlocke run over");
+  else if (run->lost) snprintf(text, size, "Nuzlocke run, %d fallen", run->lost);
+  else snprintf(text, size, "Nuzlocke run");
+  return true;
+}
+
+static int Word(const uint8_t *at) { return at[0] | at[1] << 8; }
+
+/* Out of the marching order and the computer of a save file. */
+static void Remove(uint8_t *file, int demon) {
+  for (int record = kDemons; record < kDemonsEnd; record += kRecordSize) {
+    uint8_t *at = file + kFileRecords + record;
+    if (!(Word(at + kState) & 0x8000) || Word(at + kNumber) != demon) continue;
+    at[kState] = at[kState + 1] = 0;
+    uint8_t *party = file + kFileParty;
+    int kept = 0;
+    for (int i = 0; i < kPartySize; i++)
+      if (Word(party + 2 * i) != record) memmove(party + 2 * kept++, party + 2 * i, 2);
+    memset(party + 2 * kept, 0xFF, (size_t)(2 * (kPartySize - kept)));
+  }
+}
+
+/* Everything but the areas: a demon that joined after the file was saved is not in it, so its area is open again. */
+static void WriteThrough(void) {
+  for (int i = 0; i < kFiles; i++) {
+    uint8_t *file = File(i);
+    if (!file) continue;
+    Run *saved = (Run *)(file + kFileRun);
+    saved->flags = Now()->flags;
+    saved->lost = Now()->lost;
+    memcpy(saved->last, Now()->last, sizeof(saved->last));
+  }
+}
+
+/* The framework writes the save files when the program ends, and a program can end without that. With Autosave, the
+ * next start would then load the state of the time before, which knows nothing of what has just happened. */
+static void StoreFiles(void) {
+  if (RtlSpeculativeFrame()) return;
+  if (File(0) || File(1)) RtlTryWriteSram();
+  if (!g_config.autosave) return;
+  char path[RTL_SAVE_PATH_MAX];
+  RtlSaveSlotPath(0, path, sizeof(path));
+  if (path[0]) remove(path);
+}
+
+static void End(Run *run, int why) { run->flags = (uint8_t)((run->flags & ~kFlag_Nuzlocke) | why); }
+
+/* A standard game that began as a copy of a run. The run itself may go on, and must not take the copy for its own. */
+static void EndCopy(Run *run) {
+  End(run, kFlag_Left);
+  run->own[0] = run->own[1] = 0;
+}
+
+void PascalRun_EndNuzlocke(bool fell) {
+  if (!PascalRun_IsNuzlocke()) return;
+  End(Now(), fell ? kFlag_Fell : kFlag_Left);
+  WriteThrough();
+  StoreFiles();
+}
+
+/* ---- Areas ---- */
+
+int PascalRun_Area(void) {
+  PascalGameState state;
+  PascalGameState_Read(&state);
+  if (!state.in_game) return -1;
+  if (state.outdoors) {
+    const int district = PascalCity_DistrictNumber(state.x, state.y);
+    return district < 0 || district >= kAreas - kPlaces ? -1 : kPlaces + district;
+  }
+  const int area = PascalPlaces_Area(state.x, state.y);
+  return area < 0 || (area & 0xFF) >= kPlaces ? -1 : area & 0xFF;
+}
+
+bool PascalRun_AreaUsed(int area) {
+  return Is(Now()) && area >= 0 && area < kAreas && Now()->areas[area / 8] >> area % 8 & 1;
+}
+
+void PascalRun_UseArea(int area) {
+  if (Is(Now()) && area >= 0 && area < kAreas) Now()->areas[area / 8] |= (uint8_t)(1 << area % 8);
+}
+
+int PascalRun_ItemsUsed(void) { return Is(Now()) ? Now()->items_used : 0; }
+
+void PascalRun_SetItemsUsed(int count) {
+  PascalRun_Take();
+  Now()->items_used = (uint8_t)(count < 255 ? count : 255);
+}
+
+/* ---- Losses ---- */
+
+static int FallingBit(int record) { return (record - kDemons) / kRecordSize; }
+
+void PascalRun_Lose(int record) {
+  if (!PascalRun_IsNuzlocke() || record < kDemons || record >= kDemonsEnd) return;
+  Run *run = Now();
+  const int bit = FallingBit(record), demon = g_ram[kRecords + record + kNumber];
+  if (run->falling[bit / 8] >> bit % 8 & 1) return;
+  run->falling[bit / 8] |= (uint8_t)(1 << bit % 8);
+  if (run->lost < 255) run->lost++;
+  memmove(run->last + 1, run->last, sizeof(run->last) - 1);
+  run->last[0] = (uint8_t)demon;
+  WriteThrough();
+  for (int i = 0; i < kFiles; i++)
+    if (File(i)) Remove(File(i), demon);
+  StoreFiles();
+}
+
+void PascalRun_FreeRecord(int record) {
+  const int bit = FallingBit(record);
+  if (Is(Now()) && record >= kDemons && record < kDemonsEnd) Now()->falling[bit / 8] &= (uint8_t)~(1 << bit % 8);
+}
+
+int PascalRun_Lost(void) { return Is(Now()) ? Now()->lost : 0; }
+
+int PascalRun_LostDemons(uint8_t *demons, int max) {
+  int count = PascalRun_Lost();
+  if (count > kLastLost) count = kLastLost;
+  if (count > max) count = max;
+  if (count > 0) memcpy(demons, Now()->last, (size_t)count);
+  return count > 0 ? count : 0;
+}
+
+/* ---- A new game ---- */
+
+bool PascalRun_AtStart(void) {
+  enum { kProgress = 0x07C0, kProgressSize = 0x20, kExperience = 0x100C, kMagnetite = 0x0409, kFewFlags = 2 };
+  if (!PascalRun_IsOn() || g_ram[kExperience] | g_ram[kExperience + 1]) return false;
+  int set = 0;
+  for (int i = 0; i < kProgressSize; i++) set += g_ram[kProgress + i] != 0;
+  /* Battles can be set to give no experience, but the first one brings the first Magnetite. */
+  for (int i = 0; i < 4; i++) set += g_ram[kMagnetite + i] ? kFewFlags + 1 : 0;
+  return set <= kFewFlags;
+}
+
+void PascalRun_BeginNuzlocke(void) {
+  if (PascalRun_IsNuzlocke() || PascalRun_WasNuzlocke() || !PascalRun_AtStart()) return;
+  PascalRun_Take();
+  uint64_t time = SDL_GetPerformanceCounter();
+  time = (time ^ time >> 29) * 0x9E3779B97F4A7C15u;
+  Now()->own[0] = (uint8_t)(time >> 48) | 1;
+  Now()->own[1] = (uint8_t)(time >> 56);
+  Now()->flags |= kFlag_Nuzlocke;
+  PascalUi_Notify("A Nuzlocke run begins", PascalTheme_Gold());
+}
+
+static bool s_started;
+
+void PascalRun_Update(void) {
+  s_started = true;
+  if (g_pascal_config.nuzlocke) PascalRun_BeginNuzlocke();
+}
+
+/* ---- Loading ---- */
+
+void PascalRun_Loaded(void) {
+  if (PascalRun_IsNuzlocke()) PascalUi_Notify("Nuzlocke run", PascalTheme_Gold());
+  else if (Is(Now()) && Now()->flags & kFlag_Fell)
+    PascalUi_Notify("Your Nuzlocke run is over. This is a standard game", PascalTheme_Dim());
+}
+
+/* A state also holds the save files, as they were when it was made. */
+static uint8_t s_files[kFiles][kFileSize];
+static bool s_kept;
+
+void PascalRun_StateComes(void) {
+  s_kept = g_sram && g_sram_size >= (int)sizeof(s_files);
+  if (s_kept) memcpy(s_files, g_sram, sizeof(s_files));
+}
+
+static const Run *Kept(int file) {
+  const Run *run = (const Run *)(s_files[file] + kFileRun);
+  return s_kept && Is(run) ? run : NULL;
+}
+
+/* The files of a run stay as they are, or a state would bring back whom it has lost. Runs that only the state knows go
+ * on as standard games, unless there is nothing yet that they could go back behind. */
+static void KeepFiles(void) {
+  const bool known = s_started || Kept(0) || Kept(1);
+  for (int i = 0; s_kept && i < kFiles; i++) {
+    uint8_t *file = AnyFile(i);
+    if (Kept(i) && Kept(i)->flags & kFlag_Nuzlocke) memcpy(g_sram + i * kFileSize, s_files[i], kFileSize);
+    else if (known && file && ((Run *)(file + kFileRun))->flags & kFlag_Nuzlocke) EndCopy((Run *)(file + kFileRun));
+  }
+}
+
+/* Whether one of the files, as they were before the state came, knows of a later point in the same run. */
+static bool IsBehindFiles(void) {
+  for (int i = 0; i < kFiles; i++) {
+    const Run *run = Kept(i);
+    if (run && IsNow(run) && (!(run->flags & kFlag_Nuzlocke) || run->lost > Now()->lost)) return true;
+  }
+  return false;
+}
+
+void PascalRun_StateLoaded(void) {
+  KeepFiles();
+  const bool behind = IsBehindFiles();
+  s_kept = false;
+  /* Before the first frame, the program goes on where it was left. */
+  if (!PascalRun_IsNuzlocke() || (!s_started && !behind)) return;
+  EndCopy(Now());
+  PascalUi_Notify("From a save state, this is a standard game", PascalTheme_Dim());
+}
