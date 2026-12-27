@@ -6,6 +6,7 @@
 #include "game/demons.h"
 #include "mod_hook.h"
 #include "patches/game_state.h"
+#include "patches/run.h"
 #include "snes/saveload.h"
 
 /* A save file is 0x1000 bytes. The game writes the first 0xE00 and a mark in the last eight. */
@@ -131,6 +132,7 @@ uint32 PascalHook_Loaded(CpuState *cpu, uint32 pc24) {
   (void)cpu, (void)pc24;
   const uint8_t *slot = Slot();
   if (slot) Take(slot);
+  PascalRun_Loaded();
   return 0;
 }
 

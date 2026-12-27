@@ -21,7 +21,7 @@ void PascalRun_Update(void);
 bool PascalRun_IsOn(void);
 /* The story has not begun yet: the moment to choose a Nuzlocke run. */
 bool PascalRun_AtStart(void);
-/* Shuffles the finds of a playthrough in a way of its own. 0 if this one has no number yet. */
+/* The seed: shuffles the finds of a playthrough in a way of its own. 0 if this one has no number yet. */
 int PascalRun_Number(void);
 /* Gives it one if need be: that of the settings, or else by chance. */
 int PascalRun_Take(void);
@@ -29,12 +29,12 @@ int PascalRun_Take(void);
 bool PascalRun_IsNuzlocke(void);
 /* Only at the start, and not a second time. */
 void PascalRun_BeginNuzlocke(void);
-/* It was one once: the party fell, or the player left it. There is no way back. */
+/* It was one once, until the player left it. There is no way back. */
 bool PascalRun_WasNuzlocke(void);
 /* What to say about a save file: a Nuzlocke run and what it has cost. False if there is nothing to say. */
 bool PascalRun_FileNote(int file, char *text, size_t size);
-/* From now on, and in every save of the same run, it is a standard game. `fell` is the reason. */
-void PascalRun_EndNuzlocke(bool fell);
+/* From now on, and in every save of the same run, it is a standard game. */
+void PascalRun_EndNuzlocke(void);
 /* False while a Nuzlocke run is on, and tells the player so: its losses are for good, so no rewinding and no loading of
  * states. The framework asks, see cmake/patch_framework.cmake. */
 bool PascalRun_MayGoBack(void);
@@ -47,6 +47,10 @@ void PascalRun_UseArea(int area);
 
 /* How many items the party has used in this battle. For patches/limits.c. */
 int PascalRun_ItemsUsed(void);
+
+/* Story rewards waiting for room in the bag. The bit assignments live in bug_fixes.c. */
+int PascalRun_Pending(void);
+void PascalRun_SetPending(int mask);
 void PascalRun_SetItemsUsed(int count);
 
 /* The demon in this record has fallen: it is taken down in the run and in all its saves, where it goes too. A second

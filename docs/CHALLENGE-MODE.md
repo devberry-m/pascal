@@ -4,12 +4,12 @@
 
 ---
 
-New ways to play *Shin Megami Tensei* for those who know it well, and an easier one for those who do not. Everything here is off until you turn it on under **`Esc` › Challenge** or **`Esc` › Rules**, works on both the 4:3 and the 16:9 screen, and can be combined as you like. With all of it off, the game plays exactly as it did in 1992.
+New ways to play *Shin Megami Tensei* for those who know it well, and an easier one for those who do not. Everything here is off until you turn it on under **`Esc` › Challenge** or **`Esc` › Rules**, works on both the 4:3 and the 16:9 screen and can be combined as you like. With all of it off, the game plays exactly as it did in 1992.
 
-<img src="images/challenge.png" alt="The Challenge tab of the settings with Merciless, a Nuzlocke run, random items and the level limit on" width="840">
+<img src="images/challenge.png" alt="The Challenge tab of the settings with Merciless, a Nuzlocke run, random items and the level cap on" width="840">
 
 - **Challenge** holds the bigger changes. Presets never touch them, and all but a Nuzlocke run can be switched on and off at any time, even in the middle of a battle.
-- **Rules** holds the sliders for damage, experience, money, encounters and Magnetite, and the fixes for the **[broken spells](GAMEPLAY-AND-ACCESSIBILITY.md#fixing-1992s-broken-spells-rules--broken-spells)**.
+- **Rules** holds the sliders for damage, experience, money, encounters and Magnetite, and the fixes for the **[broken spells](GAMEPLAY-AND-ACCESSIBILITY.md#fixing-1992s-broken-spells-rules--spell-fixes)**.
 
 ---
 
@@ -40,52 +40,48 @@ The first figure of a range counts for enemies of level 1 and the second for tho
 
 ## Nuzlocke Run (`Nuzlocke`)
 
-The rules that Pokémon players invented for themselves, fitted to a game where you talk demons into joining:
+The rules that Pokémon players invented for themselves, adapted to a game where you talk demons into joining:
 
-1. **One demon for each area.** In every dungeon and every district of the city, only one demon can join you by talking. After that, others there answer as if you had no room. Demons from fusion and those that the story gives you are free.
-2. **Who falls is gone.** When a demon falls, it is gone for good, also from your save files. Those are written at once, so closing the game does not bring it back. Pascal remembers its name.
-3. **People can be brought back,** because the story needs them. But once all people in your party have fallen, the run is over. With [If the Hero Falls](#if-the-hero-falls-herofalls) set to **Game over**, it ends with the hero.
-4. **No way back in time.** Rewinding and loading save states are switched off during a run. From the title screen you can load a state, but what is in there goes on as a standard game, and the save files of your run stay as they were. Saving at Terminals works as always.
+1. **One demon per area.** In every dungeon and every district of the city, you can recruit only one demon by talking. After that, others there answer as if you had no room. Demons from fusion and from the story do not count.
+2. **Fallen demons are gone.** When a demon falls, it is gone for good, also from your save files. They are updated at once, so closing the game does not bring it back. Pascal remembers its name.
+3. **Humans can be revived,** because the story needs them. If you lose a battle, you continue from your last save, without the demons you have lost.
+4. **No going back.** You cannot rewind or load save states during a run. From the title screen you can load a state, but it continues as a standard game, and the save files of your run stay as they were. Saving at Terminals works as always.
 
 **Starting one:** Turn on **Nuzlocke run** before you start a new game, or in its first minutes, before the first battle. After that it cannot be turned on anymore.
 
-**Leaving one:** Select **Nuzlocke run** in the settings and confirm. The run goes on as a standard game with everything you have, and it can never become a Nuzlocke run again. The same happens to a run that is over: you can load its last save and play on, as a standard game.
+**Leaving one:** Select **Nuzlocke run** in the settings and confirm. The run continues as a standard game with everything you have, and it can never become a Nuzlocke run again.
 
-**In the wide screen,** the bottom line shows whether a demon can still join in this area, the page of save files marks each run and counts its fallen, and **Talk** hints (under **Intel**) tell you when an area has been used. The **Challenge** page of the settings lists the demons you have lost.
+**In the wide screen,** the bottom line shows whether you can still recruit a demon in this area, the save files show each run and how many demons it has lost, and **Negotiation hints** (under **Intel**) tell you when you have already recruited one. The **Challenge** page of the settings lists the demons you have lost.
 
-<img src="images/nuzlocke.png" alt="The wide screen during a Nuzlocke run: the bottom line says that one demon can join here" width="840">
+<img src="images/nuzlocke.png" alt="The wide screen during a Nuzlocke run: the bottom line shows that a recruit is available" width="840">
 
 ---
 
-## Randomizer (`RandomItems`, `RandomDemons`, `Shuffle`)
+## Randomizer (`RandomItems`, `RandomDemons`, `Seed`)
 
-Every playthrough gets its own shuffle when it first needs one, and keeps it. You can switch both options off and on again as often as you like and will find the same shuffle each time.
+Every playthrough gets its own seed when it first needs one, and keeps it. You can switch both options off and on as often as you like, and everything will be in the same place each time.
 
-- **Random items › Finds:** Chests hold other items than usual, and demons drop and give other ones: incense, things to use, and gear that suits the level of the demons around. So an early chest will not hold the best sword of the game.
-- **Random items › Finds and shops:** Shops trade their goods among each other as well. A replacement is the same kind of item and costs between half and twice the original price. Everything that was sold is still sold somewhere, and the most common cures stay where they are.
+- **Random items › Chests and drops:** Chests hold other items than usual, and demons drop and give other ones: incense, things to use and gear that suits the level of the demons around. So an early chest will not hold the best sword of the game.
+- **Random items › Chests, drops and shops:** Shops trade their goods among each other as well. A replacement is the same kind of item and costs between half and twice the original price. Everything that was sold is still sold somewhere, and the most common cures stay where they are.
 - **Random demons:** The demons you meet by chance trade places with others of about their level: at most two levels away among the weakest, and up to six later on. All of them can still be met somewhere. Bosses and demons of the story stay where they are.
 
-**The same shuffle for friends:** While one of these options is on, its help text shows the number of your shuffle. Whoever writes that number into `pascal.ini` (`Shuffle = 12345`, from `1` to `65535`) before a new game gets the same finds, shops and demons. `Shuffle = 0` means a new one for each playthrough. A playthrough that already has its shuffle keeps it.
+**Share your seed:** While one of these options is on, its help text shows your seed. Anyone who writes it into `pascal.ini` (`Seed = 12345`, from `1` to `65535`) before starting a new game gets the same items, shops and demons. `Seed = 0` means a new seed for each playthrough. A playthrough that already has a seed keeps it.
 
-**What stays safe:** Key items, money in chests, and whatever the story, a trade or a fusion of swords needs stay where they are. The one-of-a-kind treasures only trade places with each other, so each of them is still there exactly once. Pascal's shop pages and its database show what is really there.
+**What stays safe:** Key items, money in chests and whatever the story, a trade or a fusion of swords needs stay where they are. The one-of-a-kind treasures only trade places with each other, so each of them is still there exactly once. Pascal's shop pages and its database show what is really there.
 
 ---
 
-## If the Hero Falls (`HeroFalls`)
+## Level Cap (`LevelCap`)
 
-In 1992 a battle goes on until all people in the party have fallen. With **Game over**, it is lost as soon as the hero falls, as in *Nocturne* and *Persona*. Spells that kill outright count too, so do not go without protection from them.
+Characters who have reached the cap get no experience from battles until the story moves on. The cap starts at level 17, is always a little above the next bosses and disappears near the end. The help text of the setting tells you the current cap. Nobody loses levels they already have.
 
-## Level Limit (`LevelLimit`)
+## Battle Item Limit (`BattleItems`)
 
-Whoever has reached the limit learns nothing more from battles until the story goes on. The limit starts at level 17, always lies a little above the next bosses, and is gone near the end. The help text of the setting tells you where it stands now. Nobody loses a level they already have.
+Choose **No limit**, **5 items**, **3 items**, **1 item** or **No items** for your whole party. If you change the limit during a battle, items already used in that battle still count. Once you reach the limit, the game says that you have nothing to use. Items that demons ask for or give you in negotiations do not count, and there is no limit outside of battle.
 
-## Items in Battle (`BattleItems`)
+## Summon Limit (`PartyDemons`)
 
-Choose **No limit**, **5**, **3**, **1** or **None** for your whole party. If you change the limit during a battle, items already used in that battle still count. Once you reach the limit, the game says that you have nothing to use. What demons ask for or give you in talks does not count, and outside of battle there is no limit.
-
-## Demons With You (`PartyDemons`)
-
-**Original**, **2**, **1** or **None**. The original lets three demons walk with you, and four later in the story. Demons that are already out stay until you send them back.
+**Original**, **2 demons**, **1 demon** or **No demons**. The original game lets you have three demons with you, and four later in the story. Any extra demons you already have with you stay until you return them.
 
 ---
 
@@ -97,7 +93,7 @@ All of them move in steps of 25% in the settings. Any whole number works in `pas
 - **Experience (`Experience`, `0%` to `200%`)** and **Money (`Money`, `0%` to `200%`):** What battles give. At `0%` experience, nobody ever gains a level from a battle.
 - **Encounter rate (`EncounterRate`, `0%` to `200%`):** How often battles start by chance. `0%` turns them off; the battles of the story always happen.
 - **Magnetite use (`MagnetiteUse`, `0%` to `200%`):** What your demons use up as you walk. At `0%` they walk for free, and at `200%` a full party is a luxury.
-- **Broken spells (`SpellFixes`):** see **[Fixing 1992's Broken Spells](GAMEPLAY-AND-ACCESSIBILITY.md#fixing-1992s-broken-spells-rules--broken-spells)**.
+- **Spell fixes (`SpellFixes`):** see **[Fixing 1992's Broken Spells](GAMEPLAY-AND-ACCESSIBILITY.md#fixing-1992s-broken-spells-rules--spell-fixes)**.
 
 ---
 
@@ -105,9 +101,8 @@ All of them move in steps of 25% in the settings. Any whole number works in `pas
 
 | For | Turn on |
 |---|---|
-| **A second playthrough** | Hard · Random items: Finds and shops · Random demons |
-| **The feeling of the newer games** | Hard · If the hero falls: Game over |
-| **No grinding past the bosses** | Merciless · Level limit |
-| **The lonely summoner** | Hard · Demons with you: 1 · Items in battle: 3 |
-| **Everything at once** | Merciless · Nuzlocke run · Random demons · Level limit · If the hero falls: Game over |
+| **A second playthrough** | Hard · Random items: Chests, drops and shops · Random demons |
+| **No grinding past the bosses** | Merciless · Level cap |
+| **The lonely summoner** | Hard · Summon limit: 1 demon · Battle item limit: 3 items |
+| **Everything at once** | Merciless · Nuzlocke run · Random demons · Level cap |
 | **Just the story** | Easy · Encounter rate 50% |

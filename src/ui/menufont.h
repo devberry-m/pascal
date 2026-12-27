@@ -21,3 +21,5 @@ const PascalMenuGlyph *PascalMenuFont_Glyph(int codepoint);
 bool PascalMenuFont_Has(int codepoint);
 /* A narrow lettering to go with it, for longer texts. All of it is drawn here. */
 const PascalMenuGlyph *PascalMenuFont_Narrow(int codepoint);
+/* A tile of the game's font as it is, all eight columns of it: for ui/cells.h. */
+const PascalMenuGlyph *PascalMenuFont_Tile(int tile);

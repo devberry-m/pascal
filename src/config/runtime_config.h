@@ -18,6 +18,17 @@ typedef struct PascalRuntimeConfig {
   int script;         /* whose: see PascalScript_ForSetting */
   int encounter_rate; /* percent of the stock chance, 0 to 200 */
   int magnetite_use;  /* percent of the stock cost of walking with demons */
+  int difficulty;     /* kPascalDifficulty_*, see game/difficulty.h */
+  int damage_taken, damage_dealt; /* percent of what the difficulty makes of it, 0 to 200 */
+  int experience;     /* percent of what a fight gives, 0 to 200 */
+  int money;          /* the same */
+  int level_cap;
+  int battle_items, party_demons; /* see patches/limits.c */
+  int nuzlocke;       /* for the next new game; what holds in a game is in patches/run.h */
+  int randomizer;     /* kPascalRandomizer_*, see patches/randomizer.h */
+  int random_demons;
+  int seed;           /* what a playthrough gets when it first needs one, or 0 for one of its own */
+  int bug_fixes;      /* stock Japanese 1.0 gameplay corrections */
   int spell_fixes;    /* the four spells that the original left unfinished work */
   int fast_steps;     /* shorter dungeon steps and turns */
   int message_speed;  /* 0 stock, 1 fast, 2 fastest */
@@ -31,7 +42,9 @@ typedef struct PascalRuntimeConfig {
   int area_map;       /* kPascalAreaMap_*: the squares already visited */
   int preset;        /* the PascalPreset the values came from, never Custom */
   int own_rules;      /* the player chose Custom */
-  int remaster;       /* the wide layout, and with it everything below */
+  int remaster;       /* kPascalScreenMode_* */
+  /* What only the wide layout has, or what is on its pages: */
+  int second_screen;  /* map, menus and lists on a screen of their own */
   int descriptions;   /* what the item or skill under the cursor does */
   int alignment_hints; /* 0 none, 1 a gauge, 2 where an answer leads, 3 by how much */
   int key_hints;      /* the keys of the wide screen, at the bottom */
@@ -47,6 +60,13 @@ typedef struct PascalRuntimeConfig {
 } PascalRuntimeConfig;
 
 extern PascalRuntimeConfig g_pascal_config;
+
+/* The original 4:3 picture, the wide layout that is drawn anew, and the look of 1992 on a wide window. */
+enum { kPascalScreenMode_Original, kPascalScreenMode_Wide, kPascalScreenMode_ClassicFrame,
+       kPascalScreenMode_ClassicScene, kPascalScreenMode_Count };
+/* Whether the layout is the one drawn anew. The classic ones play as the original does. */
+static inline bool PascalConfig_IsWide(void) { return g_pascal_config.remaster == kPascalScreenMode_Wide; }
+static inline bool PascalConfig_IsClassic(void) { return g_pascal_config.remaster > kPascalScreenMode_Wide; }
 
 void PascalConfig_Load(void);
 /* Whether there was no file to load: the program runs for the first time. */

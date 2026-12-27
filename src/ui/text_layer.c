@@ -65,10 +65,10 @@ static bool IsRemnant(const PascalTextRow *now, int count, const PascalTextRow *
   return count > 0;
 }
 
-static void Read(PascalTextLayer *l, int layer, int height, bool dialogue, bool letters, bool english) {
+static void Read(PascalTextLayer *l, int layer, int height, bool dialogue, bool letters, bool english, bool original) {
   PascalTextRow before[kRows];
-  const bool same_use = l->english == english && l->version == PascalScript_Version();
-  l->english = english;
+  const bool same_use = l->english == english && l->original == original && l->version == PascalScript_Version();
+  l->english = english, l->original = original;
   l->version = PascalScript_Version();
   const int count = l->count;
   memcpy(before, l->rows, sizeof(before));
@@ -106,10 +106,15 @@ static void Read(PascalTextLayer *l, int layer, int height, bool dialogue, bool 
     }
   }
   l->wiped = 0;
-  l->labels = english ? PascalScript_Translate(l->rows, l->count, dialogue, letters, l->label, kPascalMaxLabels) : 0;
+  l->labels = original ? PascalScript_Transcribe(l->rows, l->count, l->label, kPascalMaxLabels)
+      : english ? PascalScript_Translate(l->rows, l->count, dialogue, letters, l->label, kPascalMaxLabels) : 0;
 }
 
 void PascalTextLayer_Read(PascalTextLayer *l, int layer, int height, bool dialogue, bool letters, bool english) {
-  Read(l, layer, height, dialogue, letters, english);
+  Read(l, layer, height, dialogue, letters, english, false);
   PascalScript_Shown(l->label, l->labels);
+}
+
+void PascalTextLayer_ReadOriginal(PascalTextLayer *l, int layer, int height) {
+  Read(l, layer, height, true, false, false, true);
 }

@@ -178,6 +178,8 @@ typedef struct PascalCityTile {
 PascalCityTile PascalCity_Tile(int x, int y);
 /* The name of the district, as the game shows it, in modern spelling. */
 const char *PascalCity_District(int x, int y);
+/* The game's number for it, or -1 outside the map. */
+int PascalCity_DistrictNumber(int x, int y);
 
 typedef struct PascalEntrance {
   int x, y;

@@ -43,6 +43,7 @@ typedef struct PascalMenuView {
   const char *names[kPascalMenuButtons];
   bool sandbox;               /* the Demo Sandbox is running */
   const char *about;          /* what the button under the cursor does, if that needs saying, or NULL */
+  const char *question; /* what the option in this row asks before it changes, or NULL */
 } PascalMenuView;
 
 bool PascalMenu_IsOpen(void);

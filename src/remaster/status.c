@@ -90,9 +90,8 @@ static void Portrait(PascalPaint *p, const uint32_t *picture, bool person, float
 /* Their name, in `buffer` if it is a person's. */
 static const char *NameOf(int record, char *buffer, size_t size) {
   const int id = Word(kRecords + record + kDemon);
-  if (record >= kPeople) return PascalScript_NameOf(id >= kFirstBoss ? kPascalThing_Boss : kPascalThing_Demon,
-                                                    id & 0xFF);
-  PascalScript_Name(&g_ram[kNames + record / kRecordSize * 8], buffer, size);
+  if (record >= kPeople) return PascalUi_NameOf(id >= kFirstBoss ? kPascalThing_Boss : kPascalThing_Demon, id & 0xFF);
+  PascalUi_PersonName(&g_ram[kNames + record / kRecordSize * 8], buffer, size);
   return buffer;
 }
 
@@ -226,7 +225,7 @@ static void Worn(PascalFrame *f, int at, float x, float y, float w, float h) {
       continue;
     }
     char facts[192];
-    const char *name = PascalScript_NameOf(kPascalThing_Item, item & 0xFF);
+    const char *name = PascalUi_NameOf(kPascalThing_Item, item & 0xFF);
     PascalDescribe_ItemFacts(item & 0xFF, facts, sizeof(facts));
     const char *rest = strstr(facts, "\xC2\xB7 "); /* the slot itself comes first */
     PascalPaint_TextFit(p, kPascalFace_Strong, 30, x + 104, y, w - 104, kPascalAlign_Left, PascalTheme_Text(), name
@@ -234,7 +233,8 @@ static void Worn(PascalFrame *f, int at, float x, float y, float w, float h) {
     if (rest) rest += 3;
     else rest = facts;
     if (row > 100)
-      PascalPaint_Paragraph(p, kPascalFace_Text, 22, x + 104, y + 36, w - 104, PascalTheme_Dim(), rest, -1, true);
+      PascalPaint_Paragraph(p, kPascalFace_Text, 22, x + 104, y + 36, w - 104, PascalTheme_Dim(),
+                            PascalUi_WithSides(rest), -1, true);
     else
       PascalPaint_TextFit(p, kPascalFace_Text, 22, x + 104, y + 36, w - 104, kPascalAlign_Left, PascalTheme_Dim(),
                           rest);
@@ -253,7 +253,7 @@ static float Skills(PascalPaint *p, int at, float x, float y, float w) {
     shown++;
   }
   if (!shown) PascalPaint_Text(p, kPascalFace_Text, 28, x, y, kPascalAlign_Left, PascalTheme_Dim(),
-                               "Plain attacks only"), y += 50;
+                               "Normal attacks only"), y += 50;
   return y;
 }
 
@@ -277,7 +277,7 @@ static float Takes(PascalPaint *p, bool person, int record, int demon, bool boss
                         kWord[a.kind]);
     shown++;
   }
-  if (!shown) PascalPaint_Text(p, kPascalFace_Text, 23, x, y, kPascalAlign_Left, PascalTheme_Dim(), "Nothing special");
+  if (!shown) PascalPaint_Text(p, kPascalFace_Text, 23, x, y, kPascalAlign_Left, PascalTheme_Dim(), "None");
   return (float)((shown + columns - 1) / columns + !shown) * 31;
 }
 
@@ -295,17 +295,18 @@ static int SlotOf(int item) {
 /* What the thing under the list's cursor would replace. */
 static void WornNow(PascalPaint *p, int at, int slot, float x, float y, float w) {
   const int item = Word(at + kWorn + 2 * slot);
-  Heading(p, x, y, w, "Equipped now");
+  Heading(p, x, y, w, "Currently equipped");
   if (item == kNothing) {
     PascalPaint_Text(p, kPascalFace_Text, 28, x, y + 38, kPascalAlign_Left, PascalTheme_Dim(), "Nothing");
     return;
   }
   char facts[192];
-  const char *name = PascalScript_NameOf(kPascalThing_Item, item & 0xFF);
+  const char *name = PascalUi_NameOf(kPascalThing_Item, item & 0xFF);
   PascalDescribe_ItemFacts(item & 0xFF, facts, sizeof(facts));
   PascalPaint_TextFit(p, kPascalFace_Strong, 30, x, y + 38, w, kPascalAlign_Left, PascalTheme_Text(), name ? name
                       : "?");
-  PascalPaint_Paragraph(p, kPascalFace_Text, 22, x, y + 76, w, PascalTheme_Dim(), facts, -1, true);
+  PascalPaint_Paragraph(p, kPascalFace_Text, 22, x, y + 76, w, PascalTheme_Dim(), PascalUi_WithSides(facts), -1,
+                        true);
 }
 
 /* The game's own list, in the place of the equipment. */
@@ -377,7 +378,6 @@ static void Asked(PascalFrame *f, float x, float y, float w, bool sharing) {
 }
 
 void PascalUi_Status(PascalFrame *f) {
-  static const char *const kSide[] = {"Law", "Neutral", "Chaos"};
   PascalPaint *p = &f->paint;
   const PascalPage *page = f->page;
   const int at = kRecords + page->record, id = Word(at + kDemon);
@@ -395,7 +395,7 @@ void PascalUi_Status(PascalFrame *f) {
   const char *known = NameOf(page->record, name, sizeof(name));
   const float used = PascalPaint_Text(p, kPascalFace_Strong, 60, m, 18, kPascalAlign_Left, PascalTheme_Text(), known
                                       ? known : "");
-  const char *race = person ? "Human" : PascalScript_NameOf(kPascalThing_Class, Word(at + kClass));
+  const char *race = person ? PascalUi_HumanName() : PascalUi_NameOf(kPascalThing_Class, Word(at + kClass));
   snprintf(text, sizeof(text), "%s   Lv %d", race ? race : "", Word(at + kLevel));
   const float ends = m + used + 28 + PascalPaint_Text(p, kPascalFace_Text, 34, m + used + 28, 41, kPascalAlign_Left,
                                                       PascalTheme_Dim(), text);
@@ -436,7 +436,8 @@ void PascalUi_Status(PascalFrame *f) {
     PascalPaint_Text(p, i == side ? kPascalFace_Strong : kPascalFace_Text, i == side ? 24 : 20,
                      xa + kPad + (wa - 2 * kPad) * 0.5f * (float)i, line + (i == side ? 26 : 28),
                      (PascalAlign[]){kPascalAlign_Left, kPascalAlign_Center, kPascalAlign_Right}[i],
-                     i == side ? PascalTheme_Alignment((PascalAlignment)side) : PascalTheme_Dim(), kSide[i]);
+                     i == side ? PascalTheme_Alignment((PascalAlignment)side) : PascalTheme_Dim(),
+                     PascalUi_SideName((PascalLeaning)i));
   y += h + kGap;
   if (y < bottom - 60) {
     Panel(p, xa, y, wa, bottom - y);
@@ -450,7 +451,7 @@ void PascalUi_Status(PascalFrame *f) {
     } else {
       PascalDemon demon;
       if (!boss && PascalDemon_Read(id & 0xFF, &demon)) {
-        snprintf(text, sizeof(text), "Calling it costs %d, walking %d.%d MAG a step", demon.summon_price,
+        snprintf(text, sizeof(text), "Summon cost %d, upkeep %d.%d MAG per step", demon.summon_price,
                  demon.upkeep / 10,
                  demon.upkeep % 10);
         PascalPaint_TextFit(p, kPascalFace_Text, 24, xa + kPad, y + 14, wa - 2 * kPad, kPascalAlign_Left,

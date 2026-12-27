@@ -9,13 +9,24 @@
 /* Tiles of the game's font and frames. */
 enum {
   kDigit = 0x01, kCapital = 0x0B, kDots = 0x93, kArrow = 0xAB, kNumberSign = 0xA0, kYen = 0x5B, kMacca = 0x5C,
-  kCorner = 0xD8, kAcross = 0xD9, kDown = 0xDA, kTile = 0x3FF,
+  kCorner = 0xD8, kAcross = 0xD9, kDown = 0xDA, kTile = 0x3FF, kUpsideDown = 0x8000,
 };
 enum { kColumns = kPascalColumns, kPartyHeading = 1, kPartyFirst = 3, kWindowPalette = 0, kButton = 4,
       kButtonChosen = 6 };
 /* The parts of the view that hold the panel with the moon and the buttons. */
 enum { kPanelRight = 9, kPanelBottom = 11, kButtonsLeft = 24, kViewBottom = 13 };
 enum { kSign = 0x0E00 }; /* the number of the sign being typed over a door */
+
+/* Where the game's tasks sleep while the player chooses: in a list, in a menu, among the party or the enemies. */
+enum { kWait_List = 0x02C90C, kWait_Menu = 0x00902F, kWait_Target = 0x01C067 };
+static bool WaitsAt(int where) {
+  enum { kBank = 0x1900, kAddress = 0x190C };
+  for (int task = 0; task < 3; task++) {
+    const int at = kAddress + 2 * task;
+    if ((g_ram[at] | g_ram[at + 1] << 8 | g_ram[kBank + task] << 16) == where) return true;
+  }
+  return false;
+}
 
 static PascalPage s_page;
 static PascalTextLayer s_text, s_party, s_list;
@@ -66,6 +77,12 @@ static uint32_t Ink(const PascalTextLayer *l, int layer, int row, int column) {
          (uint32_t)(c >> 10 & 31) * 255 / 31;
 }
 
+/* A sign of money by itself or before a sum, and not the first letter of a name such as that of the wad of yen. */
+static bool IsMoney(const PascalTextRow *row, int at, int end) {
+  if (row->cells[at] != kYen && row->cells[at] != kMacca) return false;
+  return at + 1 >= end || row->cells[at + 1] == kPascalBlank || IsDigit(row->cells[at + 1]);
+}
+
 static int Palette(const PascalTextLayer *l, int row, int column) { return l->map[row * 32 + column] >> 10 & 7; }
 
 /* The run of characters from `first`, which ends at two empty columns, or where figures meet letters
@@ -85,13 +102,13 @@ static void MakePiece(const PascalTextLayer *l, int layer, const PascalTextRow *
       if (number || IsDigit(row->cells[i + 1]) || row->cells[i + 1] == kDots) break;
       continue;
     }
-    if (i > first && (row->cells[i] == kYen || row->cells[i] == kMacca)) break;
+    if (i > first && IsMoney(row, i, end)) break;
     last = i;
     if (!Letter(row->cells[i])) latin = false;
     if (!IsDigit(row->cells[i]) && row->cells[i] != 0x98) number = false;
   }
   p->last = last;
-  if (row->cells[first] == kYen || row->cells[first] == kMacca) {
+  if (IsMoney(row, first, end)) {
     p->last = first, latin = false;
     p->text = row->cells[first] == kYen ? "\xC2\xA5" : "Macca";
   }
@@ -111,7 +128,6 @@ static void ReadLine(const PascalTextLayer *l, int layer, int index, int left, i
   for (int i = 0; i < l->labels; i++) {
     const PascalLabel *label = &l->label[i];
     if (!label->dialogue || index < label->row || index >= label->row + label->rows) continue;
-    if (!s_english) break;
     if (label->row == index) out->message = label;
     else out->covered = true;
     if (label->rows > 1) return;
@@ -169,6 +185,7 @@ static void ReadWindows(PascalPage *page) {
           PascalTextLayer_RowTop(l, row + 1, kPascalFieldHeight) < 0) continue;
       if (!page->windows || column + 1 < page->left) page->left = column + 1;
       if (!page->windows || right - 1 > page->right) page->right = right - 1;
+      if (page->windows < kPascalWindows) page->window[page->windows] = (PascalWindow){column, row, right, bottom};
       page->windows++;
       for (int i = 0; i < l->count && page->lines < kPascalLines; i++) {
         const int at = l->rows[i].map_row;
@@ -182,10 +199,16 @@ static void ReadWindows(PascalPage *page) {
       column = right;
     }
   if (page->windows)
-    for (int row = 1; row < 31 && !page->waiting; row++)
-      for (int column = page->left; column <= page->right; column++)
-        page->waiting |= (l->map[row * 32 + column] & kTile) == kArrow &&
-            PascalTextLayer_RowTop(l, row, kPascalFieldHeight) >= 0;
+    for (int row = 1; row < 31; row++)
+      for (int column = page->left; column <= page->right; column++) {
+        const uint16_t cell = l->map[row * 32 + column];
+        if ((cell & kTile) != kArrow || PascalTextLayer_RowTop(l, row, kPascalFieldHeight) < 0) continue;
+        if (cell & kUpsideDown) page->more_above = true;
+        else page->more_below = true;
+      }
+  if (WaitsAt(kWait_List)) return;
+  /* No list, so the arrow asks for a button. */
+  page->waiting = page->more_below, page->more_above = page->more_below = false;
 }
 
 /* The buttons at the right of the view and other writing over it. */
@@ -310,18 +333,11 @@ static void ReadStatus(PascalPage *page, bool loaded) {
 
 static PascalComing WhatFollows(void);
 
-static bool WaitsForMenu(void) {
-  enum { kBank = 0x1900, kAddress = 0x190C, kWait_Menu = 0x00902F, kWait_Target = 0x01C067 };
-  for (int task = 0; task < 3; task++) {
-    const int at = kAddress + 2 * task, waits = g_ram[at] | g_ram[at + 1] << 8 | g_ram[kBank + task] << 16;
-    if (waits == kWait_Menu || waits == kWait_Target) return true;
-  }
-  return false;
-}
+static bool WaitsForMenu(void) { return WaitsAt(kWait_Menu) || WaitsAt(kWait_Target); }
 
 static bool IsChoiceLine(const PascalPage *page, int index) {
   if (page->line[index].message) return false;
-  return !page->line[index].covered || WhatFollows() == kPascalComing_Question;
+  return !page->line[index].covered || WhatFollows() != kPascalComing_Nothing; /* some menus are one text */
 }
 
 /* Whose row the cursor's bar lies on. */
@@ -340,11 +356,6 @@ static void PlaceCursor(PascalPage *page, const PascalLayers *layers) {
   for (int i = 0; i < kPascalMembers && !over_window; i++)
     if (page->member[i].shown && middle >= page->member[i].line_y - 3 && middle < page->member[i].line_y + 11)
       page->cursor_member = i;
-}
-
-int PascalPage_FontLine(int tile, int line) {
-  const uint16_t word = g_ppu->vram[(s_text.tiles + (uint32_t)tile * 8 + (uint32_t)line) & 0x7FFF];
-  return word & word >> 8 & 0xFF;
 }
 
 /* "FILE 1" and "FILE 2", where only that page has them. */
@@ -374,12 +385,13 @@ static void ReadFiles(PascalPage *page) {
     }
     PascalFile *file = &page->file[f];
     if (row == kFileRow + f * kFileRows) {
-      for (int k = 0; k < s_text.labels; k++)
-        if (s_text.label[k].row == i && s_text.label[k].first >= kBox) file->place = s_text.label[k].english;
+      ReadLine(&s_text, kPascalText, i, kBox, kBoxEnd, &line);
+      for (int k = 0; k < line.count; k++) if (line.piece[k].name) file->place = line.piece[k];
       continue;
     }
     ReadLine(&s_text, kPascalText, i, kBox + 1, kLevel, &line);
-    if (line.count && file->people < kPascalPeople) file->person[file->people++] = line.piece[0];
+    if (line.count && !strcmp(line.piece[0].latin, "NO DATA")) file->no_data = true;
+    else if (line.count && file->people < kPascalPeople) file->person[file->people++] = line.piece[0];
   }
   page->file_answer = -1;
   for (int task = 0; task < 3; task++) {
@@ -436,14 +448,7 @@ static PascalComing WhatFollows(void) {
 }
 
 /* Whether the game waits for a choice, in a list or among the party. */
-static bool Chooses(void) {
-  enum { kBank = 0x1900, kAddress = 0x190C, kWait_List = 0x02C90C, kWait_Menu = 0x00902F, kWait_Target = 0x01C067 };
-  for (int task = 0; task < 3; task++) {
-    const int at = kAddress + 2 * task, waits = g_ram[at] | g_ram[at + 1] << 8 | g_ram[kBank + task] << 16;
-    if (waits == kWait_List || waits == kWait_Menu || waits == kWait_Target) return true;
-  }
-  return false;
-}
+static bool Chooses(void) { return WaitsAt(kWait_List) || WaitsForMenu(); }
 
 static const char *LastHeading(const PascalPage *page) {
   for (int i = page->lines - 1; i >= 0; i--)
@@ -499,7 +504,8 @@ const PascalPage *PascalPage_Read(const PascalLayers *layers, bool english) {
   }
   if (page->screen == kPascalScreen_None || page->screen == kPascalScreen_Other) return page;
   s_english = english && loaded;
-  PascalTextLayer_Read(&s_text, kPascalText, kPascalFieldHeight, true, false, loaded);
+  if (loaded && !s_english) PascalTextLayer_ReadOriginal(&s_text, kPascalText, kPascalFieldHeight);
+  else PascalTextLayer_Read(&s_text, kPascalText, kPascalFieldHeight, true, false, loaded);
   if (page->screen == kPascalScreen_Status) {
     ReadStatus(page, loaded);
     PlaceCursor(page, layers);
@@ -514,6 +520,7 @@ const PascalPage *PascalPage_Read(const PascalLayers *layers, bool english) {
   ReadView(page);
   if (page->screen == kPascalScreen_View) ReadParty(page, layers->shown & 1 << kPascalParty);
   PlaceCursor(page, layers);
+  page->menu = WhatFollows() == kPascalComing_List;
   page->coming = WhatComes(page);
   /* Coming back to the list of whom to check, the game has all of its buttons there and marks none. */
   int shown, pages;

@@ -10,6 +10,7 @@
 #include "script/pages.h"
 #include "script/patch_file.h"
 #include "script/patch_text.h"
+#include "ui/cells.h"
 
 /* WRAM offsets from $7E0000. */
 enum {
@@ -47,6 +48,7 @@ typedef struct Name {
   bool unmarked;        /* the game adds the voicing marks from elsewhere */
   uint32_t at;          /* the string, or for a table the pointer to it */
   uint16_t *cells;
+  char *original;       /* the cells as text, once somebody asks */
   const char *english[kPascalScriptCount], *brief; /* the brief one is our own */
 } Name;
 
@@ -546,6 +548,34 @@ const char *PascalScript_NameOf(PascalThing thing, int number) {
   return NULL;
 }
 
+/* Appends a cell in three bytes if there is room for it. */
+static size_t PutCell(uint16_t cell, char *out, size_t used, size_t room) {
+  if (used + kPascalCell_Bytes >= room) return used;
+  PascalCell_Put(out + used, cell);
+  out[used + kPascalCell_Bytes] = 0;
+  return used + kPascalCell_Bytes;
+}
+
+bool PascalScript_OriginalName(const uint8_t *name, char *out, size_t size) {
+  size_t used = 0;
+  *out = 0;
+  for (int i = 0; i < 8 && name[i] != 0xFF && name[i]; i++) used = PutCell(Cell(name[i]), out, used, size);
+  return used > 0;
+}
+
+const char *PascalScript_OriginalNameOf(PascalThing thing, int number) {
+  if (!PascalScript_Load()) return NULL;
+  for (int i = 0; i < s_name_count; i++) {
+    Name *name = &s_names[i];
+    if (name->table != (int)thing - 1 || name->entry != number) continue;
+    const size_t size = (size_t)name->length * kPascalCell_Bytes + 1;
+    if (!name->original && name->length && (name->original = calloc(1, size)))
+      for (int k = 0, used = 0; k < name->length; k++) used = (int)PutCell(name->cells[k], name->original, used, size);
+    return name->original;
+  }
+  return NULL;
+}
+
 static bool SameCells(const Name *name, const uint16_t *cells, int length) {
   for (int i = 0; i < length; i++)
     if (name->cells[i] != (name->unmarked ? cells[i] & 0xFF : cells[i])) return false;
@@ -632,6 +662,8 @@ typedef struct Values {
   int count;
   int kinds[16];
   char text[16][48];
+  const uint16_t *cells[16]; /* where it stands on the screen, and how long it is there */
+  int length[16];
 } Values;
 
 typedef struct Match {
@@ -677,6 +709,7 @@ static bool MatchPiece(const Piece *piece, const PascalTextRow *rows, int count,
       const int n = MatchInsert(want & 0xFF, rows[row].cells + column, kPascalColumns - column,
                                 v->text[v->count], sizeof(v->text[0]));
       if (!n) break;
+      v->cells[v->count] = rows[row].cells + column, v->length[v->count] = n;
       v->kinds[v->count++] = want & 0xFF;
       column += n;
       /* The last scene leaves a gap after a name. */
@@ -925,6 +958,31 @@ static size_t Expand(const Match *m, int page, char *out, size_t room) {
   return n;
 }
 
+/* Appends the piece as the game writes it. *shown: how much of that is on the screen. */
+static size_t ExpandOriginal(const Match *m, char *out, size_t room, size_t *shown) {
+  size_t n = 0;
+  int insert = 0;
+  *shown = 0;
+  *out = 0;
+  for (int i = 0; i < m->piece->length; i++) {
+    const uint16_t cell = m->piece->pattern[i];
+    if (i == m->matched) *shown = n;
+    if (cell == kNewLine) {
+      if (n + 1 < room) out[n++] = '\n', out[n] = 0;
+    } else if (!(cell & kInsert)) {
+      n = PutCell(cell, out, n, room);
+    } else if (insert < m->values.count) {
+      for (int k = 0; k < m->values.length[insert]; k++) n = PutCell(m->values.cells[insert][k], out, n, room);
+      insert++;
+    } else if ((cell & 0xFF) <= kChaos) { /* not typed yet */
+      const uint8_t *name = &g_ram[kPersonNames + 8 * (cell & 0xFF)];
+      for (int k = 0; k < 8 && name[k] != 0xFF && name[k]; k++) n = PutCell(Cell(name[k]), out, n, room);
+    }
+  }
+  if (m->matched >= m->piece->length) *shown = n;
+  return n;
+}
+
 /* The rows of a list are indented, and hold nothing but a name. */
 static bool IsChoice(const PascalTextRow *row) {
   enum { kTextLeft = 4 };
@@ -938,15 +996,27 @@ static bool IsChoice(const PascalTextRow *row) {
   return length && EndsAt(row, first + length);
 }
 
-/* Translates as many pieces as follow each other from this row on. Returns the
- * number of rows used. */
-static int TranslateDialogue(const PascalTextRow *rows, int count, int row, PascalLabel *label) {
+/* A letter ends with a name far to the right, which is no choice. */
+static bool IsSignature(const PascalTextRow *row) {
+  enum { kFarRight = 16 };
+  char name[48];
+  const int first = FirstCell(row, 0);
+  int length = 0;
+  for (int person = 0; person < 4 && !length && first >= kFarRight && first < kPascalColumns; person++)
+    length = MatchPerson(person, row->cells + first, kPascalColumns - first, name, sizeof(name));
+  return length && EndsAt(row, first + length);
+}
+
+/* Translates as many pieces as follow each other from this row on, or with `original` only tells what they are.
+ * Returns the number of rows used. */
+static int TranslateDialogue(const PascalTextRow *rows, int count, int row, bool original, PascalLabel *label) {
   const int start = row;
   int column = 0, last = 0, paged = 0;
   size_t n = 0;
   *label = (PascalLabel){.dialogue = true, .row = start, .first = FirstCell(&rows[row], 0)};
   while (row < count) {
-    if (!column && IsChoice(&rows[row])) break;
+    const bool signature = row > start && !column && IsSignature(&rows[row]);
+    if (!column && !signature && IsChoice(&rows[row])) break;
     Choice choice = {0};
     Match m;
     const uint16_t head = rows[row].cells[FirstCell(&rows[row], column) % kPascalColumns];
@@ -958,19 +1028,28 @@ static int TranslateDialogue(const PascalTextRow *rows, int count, int row, Pasc
     const Match best = choice.match;
     if (!best.piece) break;
     const size_t before = n;
-    if (n && n + 1 < sizeof(label->english)) label->english[n++] = column ? ' ' : '\n';
+    if (original && n && column)
+      for (int gap = FirstCell(&rows[row], column) - column; gap > 0; gap--)
+        n = PutCell(kPascalBlank, label->english, n, sizeof(label->english));
+    else if (n && n + 1 < sizeof(label->english)) label->english[n++] = column ? ' ' : '\n';
+    if (original && signature)
+      for (int gap = FirstCell(&rows[row], 0) - label->first; gap > 0; gap--)
+        n = PutCell(kPascalBlank, label->english, n, sizeof(label->english));
     const bool whole = choice.whole;
     int page = -1;
-    if (s_paging && LastPage(best.piece)) {
+    if (!original && s_paging && LastPage(best.piece)) {
       Piece *piece = &s_pieces[best.piece - s_pieces];
       page = CurrentPage(piece, whole);
       if (!page && !n && *English(piece->english) == '\f') page = piece->page = 1; /* nothing is before it here */
       if (whole && paged < kPascalMaxPaged) label->paged[paged++] = (int)(piece - s_pieces) + 1;
       if (page) n = 0; /* what came before was on the first page */
     }
-    const size_t length = Expand(&best, page, label->english + n, sizeof(label->english) - n);
+    size_t typed = 0;
+    const size_t length = original ? ExpandOriginal(&best, label->english + n, sizeof(label->english) - n, &typed)
+        : Expand(&best, page, label->english + n, sizeof(label->english) - n);
     if (!length && n > before) label->english[n = before] = 0;
-    label->shown = (int)(n + (whole ? length : choice.unsure ? 0 : length * best.matched / best.piece->length));
+    if (!original) typed = whole ? length : choice.unsure ? 0 : length * best.matched / best.piece->length;
+    label->shown = (int)(n + typed);
     n += length;
     if (best.last > last) last = best.last;
     row = best.row;
@@ -1115,12 +1194,12 @@ static int TranslateNames(const PascalTextRow *rows, int row, int from, bool let
   return found;
 }
 
-int PascalScript_Translate(const PascalTextRow *rows, int count, bool dialogue, bool letters,
-                           PascalLabel *labels, int max) {
+static int Translate(const PascalTextRow *rows, int count, bool dialogue, bool letters, bool original,
+                     PascalLabel *labels, int max) {
   int found = 0;
   const bool files = ListsFiles(rows, count);
   for (int row = 0; row < count && found < max;) {
-    const int used = dialogue && !files ? TranslateDialogue(rows, count, row, &labels[found]) : 0;
+    const int used = dialogue && !files ? TranslateDialogue(rows, count, row, original, &labels[found]) : 0;
     if (used) {
       const PascalLabel *said = &labels[found++];
       /* The status screen has names beside its question. */
@@ -1133,6 +1212,15 @@ int PascalScript_Translate(const PascalTextRow *rows, int count, bool dialogue, 
     }
   }
   return found;
+}
+
+int PascalScript_Translate(const PascalTextRow *rows, int count, bool dialogue, bool letters,
+                           PascalLabel *labels, int max) {
+  return Translate(rows, count, dialogue, letters, false, labels, max);
+}
+
+int PascalScript_Transcribe(const PascalTextRow *rows, int count, PascalLabel *labels, int max) {
+  return Translate(rows, count, true, false, true, labels, max);
 }
 
 static void BlankRows(PascalTextRow *rows, int count, int top) {

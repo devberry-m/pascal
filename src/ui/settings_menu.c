@@ -17,7 +17,8 @@
 #include "ui/speech.h"
 
 typedef enum Button { kButton_Presets, kButton_Begin, kButton_Restart, kButton_Book, kButton_Use, kButton_Adjust,
-                      kButton_Settings, kButton_Back, kButton_Sandbox, kButton_StartOver, kButton_Leave } Button;
+                      kButton_Settings, kButton_Back, kButton_Sandbox, kButton_StartOver, kButton_Leave,
+                      kButton_Row /* the option in the current row */ } Button;
 
 static struct {
   bool open, leaving; /* leaving: closed, but a key is still held that the game would take for its own */
@@ -61,13 +62,13 @@ static int Buttons(Button out[kPascalMenuButtons]) {
 }
 
 static const char *ButtonName(Button button) {
-  if (Asked() && button == s_menu.asked_for) return "Select again";
+  if (Asked() && button == s_menu.asked_for) return "Confirm?";
   switch (button) {
     case kButton_Presets: return "Presets";
     case kButton_Begin: return s_menu.presets ? "Start" : "Start game";
     case kButton_Restart: return "Restart game";
     case kButton_Book: return "Open database";
-    case kButton_Use: return "Use this";
+    case kButton_Use: return "Use this preset";
     case kButton_Adjust: return "Adjust settings";
     case kButton_Settings: return "Open settings";
     case kButton_Sandbox: return "Demo sandbox";
@@ -80,14 +81,12 @@ static const char *ButtonName(Button button) {
 static const char *ButtonAbout(Button button) {
   switch (button) {
     case kButton_Sandbox:
-      if (s_menu.refused) return "Your save could not be written to its file, so the sandbox stays closed.";
-      return "Try Pascal from a ready-made save: Shinjuku Terminal in Tokyo, with a party of level 20, eight demons "
-             "and Gotou and Thor still ahead. It keeps its own saves, so your saves, states and settings stay as they "
-             "are. This closes the game you are in: save it first.";
-    case kButton_StartOver: return "Puts the ready-made save of the Demo Sandbox back in file 1 and starts there.";
+      if (s_menu.refused) return "Could not write your save to its file, so the sandbox cannot open.";
+      return "Try Pascal with a ready-made save at Shinjuku Terminal: a level 20 party, eight demons, and Gotou and Thor "
+             "still ahead. It has its own saves, so yours stay as they are. This closes your current game, so save first.";
+    case kButton_StartOver: return "Restores the ready-made save in file 1 and starts there.";
     case kButton_Leave:
-      return "Back to the title with your own saves and settings. What you saved in the sandbox is there when you "
-             "return.";
+      return "Returns to the title screen with your own saves and settings. Your sandbox saves will be here next time.";
     default: return NULL;
   }
 }
@@ -99,6 +98,8 @@ void PascalMenu_View(PascalMenuView *out) {
                           .group = s_menu.group, .row = s_menu.row, .card = s_menu.card, .button = s_menu.button,
                           .buttons = Buttons(buttons), .sandbox = PascalSandbox_IsOn()};
   for (int i = 0; i < out->buttons; i++) out->names[i] = ButtonName(buttons[i]);
+  if (!s_menu.presets && s_menu.place == kPascalMenuPlace_Rows && Asked() && s_menu.asked_for == kButton_Row)
+    out->question = PascalOption_Question(PascalOptions_At(s_menu.group, s_menu.row));
   if (s_menu.place == kPascalMenuPlace_Buttons && s_menu.button < out->buttons)
     out->about = ButtonAbout(buttons[s_menu.button]);
 }
@@ -156,7 +157,20 @@ static void Keep(void) {
   if (!s_menu.greeting) PascalConfig_Save();
 }
 
+enum { kAsk = 3000 };
+
+/* The first press only asks, if there is something to ask. */
+static bool IsSure(const PascalOption *option) {
+  if (!PascalOption_Question(option) || (Asked() && s_menu.asked_for == kButton_Row)) {
+    s_menu.asked = false;
+    return true;
+  }
+  s_menu.asked = true, s_menu.asked_until = SDL_GetTicks() + 2 * kAsk, s_menu.asked_for = kButton_Row;
+  return false;
+}
+
 static void Step(const PascalOption *option, int by, bool around) {
+  if (!IsSure(option)) return;
   if (PascalOption_Step(option, by, around)) Keep();
 }
 
@@ -169,7 +183,6 @@ static void Choose(PascalPreset preset) {
 }
 
 static void Run(Button button) {
-  enum { kAsk = 3000 };
   if (button != s_menu.asked_for) s_menu.asked = false;
   switch (button) {
     case kButton_Presets: ShowPresets(); return;
@@ -271,9 +284,10 @@ void PascalMenu_Press(PascalPress press) {
 
 /* A click on a part of the page. On a row its name only chooses it. */
 static void Click(const PascalMenuTarget *t) {
-  const bool restart = Asked() && t->place == kPascalMenuPlace_Buttons && t->index == s_menu.button;
+  const bool again = Asked() && t->place == s_menu.place &&
+                     t->index == (t->place == kPascalMenuPlace_Rows ? s_menu.row : s_menu.button);
   Button buttons[kPascalMenuButtons];
-  if (!restart) s_menu.asked = false;
+  if (!again) s_menu.asked = false;
   s_menu.place = t->place;
   switch (t->place) {
     case kPascalMenuPlace_Groups: s_menu.group = (PascalGroup)t->index, s_menu.row = 0; break;
@@ -403,8 +417,9 @@ void PascalMenu_Speak(void) {
       const PascalOption *o = v.place == kPascalMenuPlace_Language ? PascalOptions_At(kPascalGroup_Language, 0)
           : PascalOptions_At(v.group, v.row);
       const char *blocked = PascalOption_Blocked(o);
-      snprintf(text, sizeof(text), "%s, %s. %s", PascalOption_Label(o), blocked ? blocked : PascalOption_Value(o),
-               PascalOption_Help(o));
+      if (v.question) snprintf(text, sizeof(text), "%s Select again to confirm.", v.question);
+      else snprintf(text, sizeof(text), "%s, %s. %s", PascalOption_Label(o), blocked ? blocked : PascalOption_Value(o),
+                    PascalOption_Help(o));
       break;
     }
   }

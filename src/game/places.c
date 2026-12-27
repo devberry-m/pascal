@@ -997,9 +997,13 @@ PascalCityTile PascalCity_Tile(int x, int y) {
   return tile;
 }
 
+int PascalCity_DistrictNumber(int x, int y) {
+  return CityPicture(x, y) < 0 ? -1 : Rom(kRomDistricts + (uint32_t)((y & 0xF8) * 2 + (x >> 3)));
+}
+
 const char *PascalCity_District(int x, int y) {
-  if (CityPicture(x, y) < 0) return "";
-  const char *name = Name(kKey_District, Rom(kRomDistricts + (uint32_t)((y & 0xF8) * 2 + (x >> 3))));
+  const int number = PascalCity_DistrictNumber(x, y);
+  const char *name = number < 0 ? NULL : Name(kKey_District, number);
   return name ? name : "";
 }
 

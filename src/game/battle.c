@@ -5,6 +5,7 @@
 
 #include "common_rtl.h"
 #include "config/runtime_config.h"
+#include "game/difficulty.h"
 
 enum {
   kPersons = 0x180, kEnemies = 0x600, kSecondGroup = 0x780, kRecordsEnd = 0x900, kRecordSize = 0x60,
@@ -181,10 +182,13 @@ PascalAffinity PascalBattle_OwnAffinity(int record, PascalKind kind) {
 
 static uint32_t Multiply(int a, int b) { return (uint32_t)((int16_t)a * (int8_t)b) & 0xFFFFFF; }
 
-static int Stepped(int value, int step, uint32_t table) {
+static int Scaled(int value, int step, uint32_t table) {
   if (step < kLeastStep) step = kLeastStep;
   if (step > kMostStep) step = kMostStep;
-  return (int)(Multiply(value, RomPtr(table)[step - kLeastStep]) >> 3 & 0xFFFF);
+  return (int)(Multiply(value, RomPtr(table)[step - kLeastStep]) >> 3);
+}
+static int Stepped(int value, int step, uint32_t table) {
+  return Scaled(value, step, table) & 0xFFFF;
 }
 static int StepPercent(int step, uint32_t table) { return Stepped(800, step, table) / 8; }
 
@@ -195,11 +199,23 @@ static int Quotient(int a, int b) {
   return q < 0 || q >= 0x8000 ? 0 : q;
 }
 
-static int Strike(int attacker, int target, bool sword) {
+static int PhysicalForce(int attacker, bool sword) {
   const int power = Field(attacker, sword ? kSwordPower : kGunPower);
   const int force = (int)(Multiply(power, power / 4 + (power >> 1 & 1) + 4) & 0xFFFF);
-  return Quotient(Stepped(force, Step(kAttackSteps + SideOf(attacker)), kStepTable),
-                  Stepped(Field(target, kDefense), Step(kDefenseSteps + SideOf(target)), kStepTable));
+  return Scaled(force, Step(kAttackSteps + SideOf(attacker)), kStepTable);
+}
+
+/* Defense reuses the multiplication scratch words. Reconstruct the lost bits from the attacker's record. */
+int PascalBattle_ForceHigh(int attacker) {
+  return PhysicalForce(attacker, attacker < kPersons && (Field(attacker, kAction) & kActPlain)) >> 16;
+}
+
+static int Strike(int attacker, int target, bool sword) {
+  const int force = PhysicalForce(attacker, sword);
+  const int defense = Stepped(Field(target, kDefense), Step(kDefenseSteps + SideOf(target)), kStepTable);
+  if (!g_pascal_config.bug_fixes) return Quotient(force & 0xFFFF, defense);
+  if (defense && force >= 0x7FFF * defense) return 0x7FFE;
+  return Quotient(force, defense);
 }
 
 static int Spell(int attacker, int target, int power) {
@@ -304,6 +320,24 @@ static bool CanAil(int target, int bits) {
   return !(Field(target, kAilments) & (0x10000 - lowest));
 }
 
+static bool Blocked(int skill, int side) {
+  if (skill < 0 || skill >= kSkillCount) return false;
+  const int kind = RomPtr(kSkillKinds)[skill];
+  return (kind == kPascalKind_Fire && Word(kFireWard + side)) || (kind == kPascalKind_Ice && Word(kIceWard + side));
+}
+
+static bool WallBlocks(int attacker, int action, int skill, int side) {
+  if (action & kActItem) return attacker < kPersons && Blocked(skill, side);
+  if ((attacker >= kRecordSize && (action & kActMagic)) || (attacker >= kPersons && (action & kActGun)))
+    return Blocked(skill, side);
+  return false;
+}
+
+bool PascalBattle_WallBlocks(int attacker, int side) {
+  const int action = Field(attacker, kAction), id = Field(attacker, kActionId) & 0xFF;
+  return WallBlocks(attacker, action, action & kActItem ? ItemSkill(id) : id, side);
+}
+
 /* The ward that turns an attack around or lets nothing through. */
 static PascalFate Ward(int attacker, int target, const Move *move) {
   const int side = SideOf(target);
@@ -311,6 +345,8 @@ static PascalFate Ward(int attacker, int target, const Move *move) {
   if (move->action == kActMagic && Word(kMagicMirror + side) && attacker >= kRecordSize) return kPascalFate_Returns;
   if (move->action == kActPlain && Word(kBlowMirror + side)) return kPascalFate_Returns;
   if (move->action == kActMagic && target < kEnemies && Word(kPentagram)) return kPascalFate_Returns;
+  if (g_pascal_config.bug_fixes)
+    return WallBlocks(attacker, move->action, move->skill, side) ? kPascalFate_NoEffect : kPascalFate_Lands;
   /* For a gun the game looks up the item last used, by mistake: with none yet it passes for fire. */
   int skill = move->skill;
   if (move->attack == kPascalAttack_Gun)
@@ -383,7 +419,8 @@ static void ReadBlow(int attacker, int target, const Move *move, Blow *out) {
     }
   } else {
     out->damage = Strike(attacker, target, attacker < kPersons && move->attack == kPascalAttack_Plain);
-    if (move->attack == kPascalAttack_Gun && out->damage) {
+    if (move->attack == kPascalAttack_Gun && out->damage &&
+        (!g_pascal_config.bug_fixes || Field(attacker, kBullets) != kNothing)) {
       const int bullets = Field(attacker, kBullets) & 0xFF;
       out->ailment = EquipmentByte(bullets, kEquipAilment) | EquipmentByte(bullets, kEquipAilment + 1) << 8;
       out->ailment_chance = 64;
@@ -403,7 +440,7 @@ static void ReadBlow(int attacker, int target, const Move *move, Blow *out) {
   }
   if (out->ails_only) {
     if (ward != kPascalFate_Lands && code == kTakesNothing) Stop(out, kPascalFate_Returns);
-    out->grazes = out->ailment && Field(victim, kAction) & kActDefend;
+    out->grazes = !g_pascal_config.bug_fixes && out->ailment && Field(victim, kAction) & kActDefend;
     return;
   }
 
@@ -431,6 +468,7 @@ static void ReadBlow(int attacker, int target, const Move *move, Blow *out) {
   }
   if (Field(victim, kAction) & kActDefend && (out->damage || !out->ailment))
     out->damage = out->damage ? (out->damage / 4 ? out->damage / 4 : 1) : 0;
+  out->damage = PascalDifficulty_Damage(attacker, victim, out->damage);
 }
 
 /* ---- Forecasts ---- */
@@ -537,12 +575,20 @@ static bool FindTargets(int attacker, int group, Targets *out) {
   /* The healthy, then those with something light, then the rest. The game means to sort them by HP but does not. */
   static const int kAvoid[] = {0xFFFF, 0xF160, kFallen};
   bool taken[PASCAL_FOES] = {false};
-  for (int pass = 0, n = 0; pass < 3; pass++)
+  for (int pass = 0, n = 0; pass < 3; pass++) {
+    const int first = n;
     for (int i = 0; i < out->places; i++)
       if (out->alive[i] && !taken[i] && !(Field(out->records[i], kAilments) & kAvoid[pass])) {
         taken[i] = true;
-        out->order[n++] = i;
+        int at = n++;
+        if (g_pascal_config.bug_fixes)
+          while (at > first && Field(out->records[out->order[at - 1]], kHp) > Field(out->records[i], kHp)) {
+            out->order[at] = out->order[at - 1];
+            at--;
+          }
+        out->order[at] = i;
       }
+  }
   return true;
 }
 

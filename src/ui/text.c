@@ -369,12 +369,24 @@ static void DrawPictures(PascalCanvas *c, int scale) {
   }
 }
 
-void PascalText_Draw(PascalCanvas *c, int scale) {
+/* Whether there is English at all. */
+static bool Loaded(void) {
   static int loaded = -1;
-  static PascalTextLayer list, box, party;
   if (loaded < 0) loaded = PascalScript_Load();
+  return loaded;
+}
+
+void PascalText_DrawParty(PascalCanvas *c, int scale) {
+  static PascalTextLayer party;
+  if (!Loaded() || PPU_forcedBlank(g_ppu) || PPU_mode(g_ppu)) return;
+  PascalTextLayer_Read(&party, kPartyLayer, c->height / scale, false, true, true);
+  DrawLayer(c, scale, &party, NULL);
+}
+
+void PascalText_Draw(PascalCanvas *c, int scale) {
+  static PascalTextLayer list, box, party;
   const int height = c->height / scale;
-  if (!loaded || height > 256 || PPU_forcedBlank(g_ppu) || (PPU_mode(g_ppu) > 1 && PPU_mode(g_ppu) != 7)) return;
+  if (!Loaded() || height > 256 || PPU_forcedBlank(g_ppu) || (PPU_mode(g_ppu) > 1 && PPU_mode(g_ppu) != 7)) return;
   if (PPU_mode(g_ppu) == 7) {
     DrawSprites(c, scale);
     return;

@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "common_rtl.h"
+#include "config/runtime_config.h"
 
 /* WRAM offsets from $7E0000. */
 enum {
@@ -224,7 +225,8 @@ static void Nudge(World *w, int direction) {
 
 /* Talks and fusion. The game means to stop at the ends of the scale, but looks at the wrong byte. */
 static int GentleNudge(const World *w, int direction) {
-  return Flag(w, kFlag_Locked) || (w->fraction & 0xFF) == (direction > 0 ? 0xFF : 0) ? 0 : direction;
+  const int limit = g_pascal_config.bug_fixes ? w->value : w->fraction;
+  return Flag(w, kFlag_Locked) || (limit & 0xFF) == (direction > 0 ? 0xFF : 0) ? 0 : direction;
 }
 
 /* Messian healers pull to law, Gaian ones to chaos, the others to the middle. */
@@ -875,6 +877,7 @@ static const uint8_t *ClearedFlags(void) {
 
 /* Sending the demon of this record away for good, which some never accept. */
 static int DismissTenths(int record) {
+  if (g_pascal_config.bug_fixes && PascalAlignment_Locked()) return 0;
   enum { kFirstBound = 0x20, kLastBound = 0x22, kCerberus = 0x8B, kFlag_CerberusFree = 0x1C };
   const int kind = Word(kRecords + record + kKind);
   if (Word(kRecords + kAlignment) >= kTop || (kind >= kFirstBound && kind <= kLastBound)) return 0;
@@ -954,12 +957,13 @@ static bool OwnsKind(int kind) {
 
 int PascalAlignment_BattlePreview(int groups[2]) {
   int sum = 0;
+  const bool locked = g_pascal_config.bug_fixes && PascalAlignment_Locked();
   const int value = Word(kRecords + kAlignment);
   for (int i = 0; i < 2; i++) {
     const int first = kFoes + i * kFoeGroupSize, left = Word(kFoeCounts + 2 * i);
     groups[i] = 0;
     /* The first of a group may be gone already; its kind stays in the record. */
-    if (left < 1 || left > kFoesInGroup || value >= kTop) continue;
+    if (locked || left < 1 || left > kFoesInGroup || value >= kTop) continue;
     groups[i] = OwnsKind(Word(first + kKind));
     sum += groups[i];
   }
@@ -1054,7 +1058,8 @@ PascalDeed PascalAlignment_DeedPreview(int *tenths) {
   const PascalLeaning its = PascalAlignment_Leaning(Word(at + kAlignment)), own = PascalAlignment_Leaning(value);
   const bool refuses = its != own && its != kPascalLeaning_Neutral && own != kPascalLeaning_Neutral;
   const uint32_t summon_fee = (uint32_t)((Word(at + kLevel) << 5) & 0xFFFF);
-  if (refuses || Long(kMoney) < summon_fee) return kPascalDeed_Summon;
+  if (refuses || Long(kMoney) < summon_fee || (g_pascal_config.bug_fixes && PascalAlignment_Locked()))
+    return kPascalDeed_Summon;
   if (its == kPascalLeaning_Law && value) *tenths = -1;
   if (its == kPascalLeaning_Chaos && value < kTop) *tenths = 1;
   return kPascalDeed_Summon;

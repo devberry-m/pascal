@@ -1,11 +1,11 @@
 # What items and spells do in this version of the game, one plain sentence each, at most 72 characters.
-# Keys are those of names.txt; fixed.XX replaces skill.XX while the option for broken spells is on. Cost, target, power, price and wearer are shown beside these lines: leave them out.
+# Keys are those of names.txt; fixed.XX replaces skill.XX while Spell fixes is on. Cost, target, power, price and wearer are shown beside these lines: leave them out.
 
 # Spells of attack.
 skill.00 Deals light damage.
 skill.01 Deals heavy damage.
-skill.02 Deals light damage to each of them.
-skill.03 Deals solid damage to each of them.
+skill.02 Deals light damage to each target.
+skill.03 Deals solid damage to each target.
 skill.04 Light damage that freezes: a frozen target cannot act or dodge.
 skill.05 Solid damage that freezes: a frozen target cannot act or dodge.
 skill.06 Light damage that freezes everyone it hits.
@@ -16,24 +16,24 @@ skill.0A Light damage; everyone it hits loses a turn.
 skill.0B Solid damage; everyone it hits loses a turn.
 skill.0C Deals light damage at little cost.
 skill.0D Deals heavy damage at little cost.
-skill.0E Deals light damage to each of them at little cost.
-skill.0F Deals solid damage to each of them.
+skill.0E Deals light damage to each target at little cost.
+skill.0F Deals solid damage to each target.
 skill.10 Solid damage, and everyone it hits panics.
-skill.11 Deals very heavy damage to each of them.
+skill.11 Deals very heavy damage to each target.
 skill.12 Very heavy damage that almost nothing resists.
 skill.13 The heaviest damage there is, and almost nothing resists it.
 skill.14 Light damage that almost nothing resists.
-skill.15 Fells enemies outright, or does nothing.
-skill.16 May fell a whole group outright.
-skill.17 Kills outright, or does nothing.
-skill.18 May kill several enemies outright.
+skill.15 Fells enemies instantly, or does nothing.
+skill.16 May fell a whole group instantly.
+skill.17 Kills instantly, or does nothing.
+skill.18 May kill several enemies instantly.
 skill.19 Puts enemies to sleep: they cannot act or dodge.
 skill.1A Binds enemies: they cannot act or dodge.
 skill.1B Makes enemies panic: they lose one turn in four.
 skill.1C Makes enemies happy: they lose every other turn.
 skill.1D Charms an enemy, which then attacks its own side.
 skill.1E Seals magic: the target can cast no spells.
-skill.1F Takes a quarter of the target's MP for the caster.
+skill.1F Drains a quarter of the target's MP.
 
 # Spells of support.
 skill.20 Lowers enemy attack by a step, but not once it has been raised.
@@ -47,14 +47,14 @@ skill.24 Raises defense, but not to magic, for the battle, up to 4 times.
 skill.25 Should raise accuracy and evasion, but has no effect at all.
 fixed.25 Raises accuracy and evasion for the battle, up to four times.
 skill.26 Raises magic power for the whole battle, up to eight times.
-skill.27 Keeps out demons' special attacks for the whole battle.
+skill.27 Blocks demons' special attacks for the whole battle.
 skill.28 Reflects all spells until the end of the round.
-skill.29 Reflects swords and plain attacks until the end of the round.
+skill.29 Reflects swords and normal attacks until the end of the round.
 skill.2A Restores a little HP.
-skill.2B Restores a good deal of HP.
+skill.2B Restores a lot of HP.
 skill.2C Restores all HP.
 skill.2D Restores a little HP to everyone.
-skill.2E Restores a good deal of HP to everyone, but seldom all of it.
+skill.2E Restores a lot of HP to everyone, but rarely all of it.
 skill.2F Cures sleep, bind, freeze, shock, seal, panic and happiness.
 skill.30 Cures sleep, bind, seal, panic and happiness.
 skill.31 Cures poison.
@@ -67,7 +67,7 @@ skill.37 Restores 10 MP.
 skill.38 Shows the map until the new moon. Fails under a new moon.
 skill.39 Leaves the dungeon. Fails in a few places.
 skill.3A Returns to the last Terminal used. Fails in a few places.
-skill.3B Escapes for certain, except where no escape is allowed.
+skill.3B Always escapes, except where escape is not allowed.
 skill.3C No encounters where even one kind of demon is below your level.
 skill.3D Calls one demon from the COMP in the middle of a battle.
 skill.3E Should call demons, but nobody is able to cast it.
@@ -76,8 +76,8 @@ fixed.3E Summons demons from the COMP until no more can come out.
 # What only demons do.
 skill.40 May paralyze.
 skill.41 May turn the target to stone.
-skill.42 May kill outright.
-skill.43 May curse the target. It draws no blood.
+skill.42 May kill instantly.
+skill.43 May curse the target. Deals no damage.
 skill.44 May turn the target into a fly.
 skill.45 May charm a whole group into attacking its own side.
 skill.46 May make a whole group happy: they lose every other turn.
@@ -88,35 +88,35 @@ skill.4A Light damage, and everyone it hits is bound.
 skill.4B Paralyzes. Someone already paralyzed loses a level.
 skill.4C Paralyzes. Someone already paralyzed loses a level.
 skill.4D Paralyzes. Someone already paralyzed loses a level.
-skill.4E Deals heavy damage to each of them.
+skill.4E Deals heavy damage to each target.
 skill.4F Solid damage that freezes everyone it hits.
 skill.50 Solid damage that poisons everyone it hits.
 skill.51 Should lower accuracy, but has no effect at all.
 fixed.51 Lowers accuracy and evasion with every hit, down to two steps.
-skill.52 Deals solid damage to each of them.
+skill.52 Deals solid damage to each target.
 skill.53 Solid damage; everyone it hits loses a turn.
 skill.54 The user regains as much HP as the target loses.
-skill.55 Keeps fire away for the whole battle.
-skill.56 Keeps ice away for the whole battle.
-skill.57 Bites harder than a plain attack.
+skill.55 Blocks fire for the whole battle.
+skill.56 Blocks ice for the whole battle.
+skill.57 Bites harder than a normal attack.
 skill.58 A hard bite that may poison.
 skill.59 A hard bite that may paralyze.
 skill.5A A hard bite that may turn the target to stone.
 skill.5B A soft bite that may charm.
-skill.5C Claws two enemies as hard as a plain attack.
+skill.5C Claws two enemies as hard as a normal attack.
 skill.5D Claws two enemies and may poison them.
 skill.5E Claws two enemies and may paralyze them.
-skill.5F A sting like a plain attack, which may poison.
+skill.5F A sting like a normal attack, which may poison.
 skill.60 A hard sting that may paralyze.
 skill.61 Buffets the whole group with half the force of an attack.
-skill.62 Pierces each of them as hard as a plain attack.
-skill.63 Strikes twice as hard as a plain attack, if it comes off.
-skill.64 Squeezes harder than a plain attack and may bind.
-skill.65 Strikes everyone in the group as hard as a plain attack.
-skill.66 The hardest blow of all, but it seldom comes off.
-skill.67 Strikes twice as hard as a plain attack, if it comes off.
-skill.68 Sweeps the whole group, harder than a plain attack.
-skill.69 Strikes harder than a plain attack.
+skill.62 Pierces each target as hard as a normal attack.
+skill.63 Strikes twice as hard as a normal attack, if it hits.
+skill.64 Squeezes harder than a normal attack and may bind.
+skill.65 Strikes everyone in the group as hard as a normal attack.
+skill.66 The hardest hit of all, but it rarely lands.
+skill.67 Strikes twice as hard as a normal attack, if it hits.
+skill.68 Sweeps the whole group, harder than a normal attack.
+skill.69 Strikes harder than a normal attack.
 skill.73 Takes much less damage this round.
 skill.74 Runs away.
 skill.75 Calls another demon of the same kind.
@@ -125,89 +125,89 @@ skill.75 Calls another demon of the same kind.
 item.00 A light blade that anyone can use.
 item.01 A little stronger than a knife.
 item.02 Weak, but always strikes twice.
-item.03 Hits more surely than other cheap weapons.
+item.03 More accurate than other cheap weapons.
 item.04 Only an imitation, but better than a rod.
 item.05 A good blade for its time.
 item.06 A strong blade for its time.
 item.07 Lashes one enemy again and again.
 item.08 Heavy and strong for its time.
-item.09 Seldom misses, and may strike several times.
-item.0A A sure and quick blade.
-item.0B Strong, but not very sure.
-item.0C A ritual knife that seldom misses.
-item.0D Strikes once or twice, and now and then not at all.
-item.0E A strong single blow.
-item.0F Seldom misses and always strikes twice.
-item.10 Seldom misses, and may strike several times.
-item.11 Hardly ever misses.
-item.12 One strong blow, but not a sure one.
-item.13 Lashes one enemy many times and seldom misses.
+item.09 Rarely misses, and may strike several times.
+item.0A A fast, accurate blade.
+item.0B Strong, but not very accurate.
+item.0C A ritual knife that rarely misses.
+item.0D Strikes once or twice, and sometimes not at all.
+item.0E A single strong hit.
+item.0F Rarely misses and always strikes twice.
+item.10 Rarely misses, and may strike several times.
+item.11 Almost never misses.
+item.12 One strong hit, but not very accurate.
+item.13 Lashes one enemy many times and rarely misses.
 item.14 May strike up to three times.
 item.15 Strikes many times. There is no lightning in it.
 item.16 Strong, but it curses and cannot be taken off.
-item.17 One strong blow.
-item.18 Strikes several times and seldom misses.
+item.17 One strong hit.
+item.18 Strikes several times and rarely misses.
 item.19 Mows down a whole group with one swing.
-item.1A One strong and very sure blow.
-item.1B One very strong blow.
+item.1A One strong, very accurate hit.
+item.1B One very strong hit.
 item.1C Strikes many times. There is no poison in it.
 item.1D Very strong, and may strike up to three times.
-item.1E A flurry of blows, or now and then none at all.
-item.1F One blow of great force.
-item.20 Hardly ever misses, and may strike twice.
-item.21 One blow of great force.
-item.22 One strong and sure blow.
+item.1E A flurry of hits, or sometimes none at all.
+item.1F One very powerful hit.
+item.20 Almost never misses, and may strike twice.
+item.21 One very powerful hit.
+item.22 One strong, accurate hit.
 item.23 Very strong, but it curses and cannot be taken off.
-item.24 Sure, and always strikes twice.
+item.24 Accurate, and always strikes twice.
 item.25 Almost never misses, and may strike twice.
-item.26 A flurry of strong blows, but it curses and cannot be taken off.
-item.27 May strike up to three times. It cannot kill outright.
-item.28 Sure, but it curses, and one swing in eight comes to nothing.
-item.29 Lashes one enemy many times and seldom misses.
-item.2A One strong blow that hardly ever misses.
+item.26 A flurry of strong hits, but it curses and cannot be taken off.
+item.27 May strike up to three times. It cannot kill instantly.
+item.28 Accurate, but it curses, and one swing in eight does nothing.
+item.29 Lashes one enemy many times and rarely misses.
+item.2A One strong hit that almost never misses.
 item.2B Strong, and always strikes twice.
-item.2C One blow of great force.
-item.2D One blow of great force that seldom misses.
-item.2E One blow of great force.
-item.2F One terrible blow.
-item.30 A flurry of terrible blows, or now and then none at all.
+item.2C One very powerful hit.
+item.2D One very powerful hit that rarely misses.
+item.2E One very powerful hit.
+item.2F One devastating hit.
+item.30 A flurry of devastating hits, or sometimes none at all.
 item.31 Strong, and always strikes twice.
-item.32 A flurry of terrible blows, or now and then none at all.
-item.33 A flurry of strong blows, or now and then none at all.
+item.32 A flurry of devastating hits, or sometimes none at all.
+item.33 A flurry of strong hits, or sometimes none at all.
 item.34 Strikes one enemy again and again.
-item.35 One terrible blow that seldom misses.
+item.35 One devastating hit that rarely misses.
 item.36 Almost never misses, and may strike twice.
-item.37 The strongest of all, but some of its flurries come to nothing.
-item.38 One terrible blow.
+item.37 The strongest of all, but some of its flurries do nothing.
+item.38 One devastating hit.
 item.39 Strikes several times. There is no wind in it.
 item.3A May strike up to three times. There is no thunder in it.
 item.3B Always strikes twice. There is no fire in it.
-item.3C May strike up to three times with terrible force.
-item.3D May strike up to three times with terrible force.
-item.3E May strike up to three times with terrible force.
-item.3F Strikes several times with terrible force. It burns nothing.
+item.3C May strike up to three times with devastating force.
+item.3D May strike up to three times with devastating force.
+item.3E May strike up to three times with devastating force.
+item.3F Strikes several times with devastating force. It burns nothing.
 
 # Guns. They need bullets.
 item.40 One shot at one enemy.
-item.41 One shot at one enemy, surer than the New Nambu.
+item.41 One shot at one enemy, more accurate than the New Nambu.
 item.42 Sprays several enemies.
 item.43 Sprays most of a group.
-item.44 A few strong shots, each at another enemy.
+item.44 A few strong shots, each at a different enemy.
 item.45 Sprays most of a group.
-item.46 Sprays a group, but one burst in eight comes to nothing.
-item.47 A single strong shot that seldom misses.
+item.46 Sprays a group, but one burst in eight does nothing.
+item.47 A single strong shot that rarely misses.
 item.48 Strikes most of a group.
-item.49 Strikes several enemies and hardly ever misses.
-item.4A Strikes a group, but one shot in eight comes to nothing.
+item.49 Strikes several enemies and almost never misses.
+item.4A Strikes a group, but one shot in eight does nothing.
 item.4B Strikes several enemies and almost never misses.
 item.4C Mows down a whole group.
 item.4D Strikes several enemies with great force.
 item.4E Burns down a whole group.
-item.4F The strongest gun, but one burst in eight comes to nothing.
+item.4F The strongest gun, but one burst in eight does nothing.
 
 # Bullets. They never run out.
-item.50 Plain bullets.
-item.51 A little stronger than plain bullets.
+item.50 Standard bullets.
+item.51 A little stronger than standard bullets.
 item.52 May poison.
 item.53 May put the target to sleep. No demon resists these bullets.
 item.54 May curse the target.
@@ -231,51 +231,51 @@ item.63 Protects the head and sharpens the mind.
 item.64 Protects the head and toughens the body.
 item.65 Guards the mind against spells.
 item.66 Guards the mind against spells.
-item.67 Keeps half of any fire off its wearer.
-item.68 Keeps out all death magic and all attacks on the nerves.
-item.69 Keeps half of any fire off its wearer.
+item.67 Halves fire damage.
+item.68 Blocks all death magic and all attacks on the nerves.
+item.69 Halves fire damage.
 item.6A Strong protection that also helps magic.
 item.6B Guards the mind against spells.
 item.6C Protects little, but helps wits and magic.
-item.6D Takes the edge off bullets, wind, claws and needles.
+item.6D Slightly reduces damage from bullets, wind, claws and needles.
 item.6E Strong protection that also brings speed and luck.
 item.6F Very strong protection for the head.
 item.70 Very strong protection for the head.
-item.71 Very strong protection that keeps half of any ice off.
+item.71 Very strong protection that halves ice damage.
 item.72 Hard to hit, but it curses and cannot be taken off.
 item.73 Lightning heals its wearer, but it curses and cannot be taken off.
 item.74 Dulls lightning, but it curses and cannot be taken off.
-item.75 Lets only a quarter of any fire through.
-item.76 Lets only a quarter of any ice through.
-item.77 Takes the edge off bullets, wind, claws and needles.
+item.75 Cuts fire damage to a quarter.
+item.76 Cuts ice damage to a quarter.
+item.77 Slightly reduces damage from bullets, wind, claws and needles.
 item.78 Simple protection for the body.
 item.79 A little better than a simple vest.
-item.7A Lets only a quarter of any fire through.
-item.7B Lets only a quarter of any lightning through.
-item.7C Plain protection, a little harder to hit.
+item.7A Cuts fire damage to a quarter.
+item.7B Cuts lightning damage to a quarter.
+item.7C Basic protection, a little harder to hit.
 item.7D Weak, but it makes its wearer quick and hard to hit.
 item.7E Solid protection for the body, and a little luck.
-item.7F Keeps out all death magic and all attacks on the nerves.
+item.7F Blocks all death magic and all attacks on the nerves.
 item.80 Strong protection that also toughens the body.
 item.81 Weak armor, but lightning heals its wearer.
 item.82 Strong protection that halves fire and lightning.
-item.83 Keeps out all death magic and all attacks on the nerves.
+item.83 Blocks all death magic and all attacks on the nerves.
 item.84 Strong protection that also guards the mind.
-item.85 Lets only a quarter of any fire through.
+item.85 Cuts fire damage to a quarter.
 item.86 Modest protection that makes its wearer better at everything.
-item.87 Lets only a quarter of any ice through.
+item.87 Cuts ice damage to a quarter.
 item.88 Very strong protection for the body.
 item.89 Very strong protection for the body.
 item.8A Very strong protection for the body.
 item.8B Very strong protection that halves fire and ice.
 item.8C Very strong protection that also guards the mind.
-item.8D Keeps out all death magic and all attacks on the nerves.
+item.8D Blocks all death magic and all attacks on the nerves.
 item.8E Very strong protection that halves fire and lightning.
 item.8F The strongest armor there is.
 item.90 The simplest protection for the hands.
 item.91 A little better than simple gloves.
-item.92 Plain protection for the hands.
-item.93 Plain protection for the hands.
+item.92 Basic protection for the hands.
+item.93 Basic protection for the hands.
 item.94 Protects the hands and lends strength.
 item.95 Protects the hands and lends strength.
 item.96 Protects the hands and toughens the body.
@@ -284,13 +284,13 @@ item.98 Protects the hands and lends strength.
 item.99 Strong protection for the hands that lends strength.
 item.9A Strong protection for the hands that lends strength.
 item.9B Strong protection for the hands that lends strength.
-item.9C Strong protection for the hands, and nothing more.
+item.9C Strong protection for the hands.
 item.9D Very strong protection for the hands that lends much strength.
 item.9E Very strong protection for the hands that lends much strength.
-item.9F The best protection for the hands there is.
+item.9F The best protection there is for the hands.
 item.A0 The simplest protection for the legs.
 item.A1 A little better than simple boots.
-item.A2 Plain boots that make their wearer harder to hit.
+item.A2 Basic boots that make their wearer harder to hit.
 item.A3 Boots that make their wearer quicker.
 item.A4 Shoes that make their wearer quicker and harder to hit.
 item.A5 Heavy boots: strong, but no help in dodging.
@@ -303,11 +303,11 @@ item.AB Strong protection for the legs that also lends speed.
 item.AC Strong protection for the legs that lends much speed.
 item.AD Strong protection for the legs that lends much speed.
 item.AE Very strong protection for the legs that lends much speed.
-item.AF The best protection for the legs there is.
+item.AF The best protection there is for the legs.
 
 # Things that are used up.
 item.B0 Restores a little HP.
-item.B1 Restores a good deal of HP.
+item.B1 Restores a lot of HP.
 item.B2 Restores a quarter of all HP.
 item.B3 Adds some HP, even above the limit. Too much of it is poison.
 item.B4 Restores all HP.
@@ -335,19 +335,19 @@ item.C9 Light damage to a whole group, like the spell it holds.
 item.CA Heavy damage that shocks: the target loses its next turn.
 item.CB Light damage; everyone it hits loses a turn.
 item.CC Light damage that freezes everyone it hits.
-item.CD Fells enemies outright, or does nothing. The undead fear it most.
-item.CE May fell a whole group outright. The undead fear it most.
+item.CD Fells enemies instantly, or does nothing. The undead fear it most.
+item.CE May fell a whole group instantly. The undead fear it most.
 item.CF Very heavy damage that almost nothing resists.
 item.D0 Light damage that almost nothing resists.
 item.D1 Charms an enemy, which then attacks its own side.
 item.D2 Solid damage that always poisons.
-item.D3 May kill several enemies outright.
+item.D3 May kill several enemies instantly.
 item.D4 Heals and cures those of Law, but halves the HP of all others.
 item.D5 Heals and cures those of Chaos, but halves the HP of all others.
 item.D6 Reflects the next enemy spell, once.
-item.D7 Fells enemies outright, or does nothing. The undead fear it most.
-item.D8 Kills outright, or does nothing.
-item.D9 Escapes for certain, except where no escape is allowed.
+item.D7 Fells enemies instantly, or does nothing. The undead fear it most.
+item.D8 Kills instantly, or does nothing.
+item.D9 Always escapes, except where escape is not allowed.
 item.DA Saves one of Chaos from a deadly blow, once. No help against Mudo.
 item.DB Saves one of Chaos from a kiss that takes levels, once this battle.
 item.DC Saves one of Law from a deadly blow, once. No help against Mudo.
@@ -355,9 +355,9 @@ item.DD No harm from trapped floors until you change floors.
 item.DE Saves one person from instant death in this battle.
 item.DF No encounters where even one kind of demon is below your level.
 item.E0 No harm from trapped floors until the full moon.
-item.E1 Seals one enemy away for good, but not a great one.
-item.E2 Fortune decides: anything from full HP and MP to near death.
-item.E3 Ends the battle at once, except against great demons.
+item.E1 Seals one enemy away for good, but not powerful ones.
+item.E2 Leaves it to fate: anything from full HP and MP to near death.
+item.E3 Ends the battle at once, except against powerful demons.
 
 # Stones for trading.
 item.E4 Rag in Ginza trades it for a Mazio Stone.

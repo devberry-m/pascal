@@ -16,6 +16,7 @@
 #include "gfx/soften.h"
 #include "keybinds.h"
 #include "remaster/book.h"
+#include "remaster/classic.h"
 #include "remaster/remaster.h"
 #include "sdl_compat.h"
 #include "snes/ppu.h"
@@ -23,6 +24,7 @@
 #include "ui/narrate.h"
 #include "ui/panels.h"
 #include "ui/script_choice.h"
+#include "ui/second_window.h"
 #include "ui/settings_menu.h"
 #include "ui/text.h"
 #include "remaster/options.h"
@@ -45,47 +47,49 @@ static int Column(PascalCanvas *c, int end, int x, int y, int size, uint32_t col
   return PascalCanvas_Text(c, x, y, size, color, text);
 }
 
-static void DrawStatus(PascalCanvas *c, const PascalGameState *s) {
+/* The strip at the bottom of a picture that is `scale` times as high as the original one is here. */
+static void DrawStatus(PascalCanvas *c, const PascalGameState *s, float scale) {
   static const char *const kFacing[] = {"N", "E", "S", "W"};
-  static const char *const kAlignment[] = {"Law", "Neutral", "Chaos"};
   static const uint32_t kAlignmentColor[] = {0xFF8CC8FF, 0xFFE8E8E8, 0xFFFF8C78};
   char moon[24], text[96];
   if (s->moon == 0) snprintf(moon, sizeof(moon), "New");
   else if (s->moon == 8) snprintf(moon, sizeof(moon), "Full");
   else snprintf(moon, sizeof(moon), "%d/8 %s", s->moon < 8 ? s->moon : 16 - s->moon,
                 s->moon < 8 ? "waxing" : "waning");
-  const int size = 26, height = 36, top = c->height - height;
+  const float across = (float)c->width / (256 * kScale);
+  const int size = (int)lroundf(26 * scale), height = (int)lroundf(36 * scale), top = c->height - height,
+      line = top + (int)lroundf(5 * scale);
   PascalCanvas_Fill(c, 0, top, c->width, height, PascalPanel_Back());
   snprintf(text, sizeof(text), "X %d  Y %d  %s", s->x, s->y,
            s->outdoors ? "City" : kFacing[s->facing]);
-  int end = PascalCanvas_Text(c, 16, top + 5, size, PascalPanel_Text(), text);
+  int end = PascalCanvas_Text(c, (int)(16 * across), line, size, PascalPanel_Text(), text);
   snprintf(text, sizeof(text), "Moon %s", moon);
-  end = Column(c, end, 230, top + 5, size, PascalPanel_Dim(), text);
+  end = Column(c, end, (int)(230 * across), line, size, PascalPanel_Dim(), text);
   snprintf(text, sizeof(text), "Money %u", (unsigned)s->money);
-  end = Column(c, end, 450, top + 5, size, PascalPanel_Text(), text);
+  end = Column(c, end, (int)(450 * across), line, size, PascalPanel_Text(), text);
   snprintf(text, sizeof(text), "MAG %u", (unsigned)s->magnetite);
-  Column(c, end, 660, top + 5, size, PascalPanel_Text(), text);
-  const char *alignment = kAlignment[s->alignment];
-  PascalCanvas_Text(c, c->width - 16 - PascalCanvas_TextWidth(size, alignment),
-                    top + 5, size, kAlignmentColor[s->alignment], alignment);
+  Column(c, end, (int)(660 * across), line, size, PascalPanel_Text(), text);
+  const char *alignment = PascalUi_SideName((PascalLeaning)s->alignment);
+  PascalCanvas_Text(c, c->width - (int)(16 * across) - PascalCanvas_TextWidth(size, alignment), line, size,
+                    kAlignmentColor[s->alignment], alignment);
 }
 
-static void DrawMinimap(PascalCanvas *c, const PascalGameState *s) {
-  enum { kRadius = 8, kCell = 14, kSpan = (2 * kRadius + 1) * kCell };
-  const int left = c->width - kSpan - 56, top = 56, area = PascalPlaces_Area(s->x, s->y);
-  PascalCanvas_Fill(c, left - 6, top - 6, kSpan + 12, kSpan + 12, PascalPanel_Back());
-  for (int row = -kRadius; row <= kRadius; row++)
-    for (int column = -kRadius; column <= kRadius; column++)
+enum { kMapRadius = 8, kMapCells = 2 * kMapRadius + 1 };
+static void DrawMinimap(PascalCanvas *c, const PascalGameState *s, int left, int top, int cell) {
+  enum { kUsual = 14 };
+  const int area = PascalPlaces_Area(s->x, s->y), span = kMapCells * cell, dot = cell < kUsual ? 1 : cell / kUsual;
+  PascalCanvas_Fill(c, left - 6 * dot, top - 6 * dot, span + 12 * dot, span + 12 * dot, PascalPanel_Back());
+  for (int row = -kMapRadius; row <= kMapRadius; row++)
+    for (int column = -kMapRadius; column <= kMapRadius; column++)
       if (PascalGameState_Visited(s->x + column, s->y + row) &&
           PascalPlaces_Area(s->x + column, s->y + row) == area)
-        PascalCanvas_Fill(c, left + (column + kRadius) * kCell + 1,
-                          top + (row + kRadius) * kCell + 1, kCell - 2, kCell - 2,
-                          0xFF4878B0);
+        PascalCanvas_Fill(c, left + (column + kMapRadius) * cell + dot, top + (row + kMapRadius) * cell + dot,
+                          cell - 2 * dot, cell - 2 * dot, 0xFF4878B0);
   static const int kStep[4][2] = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
-  const int px = left + kRadius * kCell, py = top + kRadius * kCell;
-  PascalCanvas_Fill(c, px + 2, py + 2, kCell - 4, kCell - 4, 0xFFFFD050);
-  PascalCanvas_Fill(c, px + 5 + kStep[s->facing][0] * 6, py + 5 + kStep[s->facing][1] * 6,
-                    4, 4, 0xFFFFFFFF);
+  const int px = left + kMapRadius * cell, py = top + kMapRadius * cell, tip = cell / 2 - 2 * dot;
+  PascalCanvas_Fill(c, px + 2 * dot, py + 2 * dot, cell - 4 * dot, cell - 4 * dot, 0xFFFFD050);
+  PascalCanvas_Fill(c, px + tip + kStep[s->facing][0] * 6 * dot, py + tip + kStep[s->facing][1] * 6 * dot, 4 * dot,
+                    4 * dot, 0xFFFFFFFF);
 }
 
 /* The picture to show with "Less flashing". */
@@ -147,11 +151,32 @@ const uint32_t *PascalOverlay_Compose(const uint32_t *field, int *width, int *he
 static bool s_map_open; /* the large map of the original layout */
 static bool s_menu_fills;
 
+/* Whether the last picture fills the window, instead of lying in the middle of it. */
+static bool Fills(void) { return PascalRemaster_FillsWindow() || PascalClassic_FillsWindow(); }
+
+/* The look of 1992 on a wide window: the same picture, map and strip, put together anew. */
+static bool PresentClassic(const uint32_t *field, const PascalCanvas *whole, const PascalGameState *state, bool map,
+                           bool corner, int drawable_width, int drawable_height, SnesDesktopPresentSurface *out) {
+  PascalClassicCorner room;
+  if (!PascalClassic_Present(field, whole, map, drawable_width, drawable_height, &room, out)) return false;
+  if (room.side < 0) return true;
+  PascalCanvas canvas = {(uint32_t *)out->pixels, out->width, out->height}; /* its own */
+  const float down = (float)out->height / (kPascalFieldHeight * kScale), across = (float)out->width / (256 * kScale);
+  if (g_pascal_config.hud && state->in_game) DrawStatus(&canvas, state, fminf(down, across));
+  if (corner && !map && room.side >= kMapCells * 4) {
+    const int cell = room.side / kMapCells;
+    DrawMinimap(&canvas, state, room.left + (room.side - cell * kMapCells) / 2, room.top, cell);
+  }
+  return true;
+}
+
 /* The game's picture with whatever this port adds. False if nothing is added. */
 static bool PresentGame(const uint8_t *field, int field_width, int field_height, int drawable_width,
                         int drawable_height, SnesDesktopPresentSurface *out) {
+  enum { kCell = 14 };
   const PascalRuntimeConfig *config = &g_pascal_config;
   PascalRemaster_Reset(); /* the player may just have switched to the original look */
+  PascalClassic_Reset();
   if (!config->area_map) s_map_open = false;
   if (PascalGameplay_IsLeaving() && field_width <= 256 && field_height <= kMaxHeight) {
     static uint32_t black[256 * kMaxHeight];
@@ -159,28 +184,37 @@ static bool PresentGame(const uint8_t *field, int field_width, int field_height,
                                        .pitch = (size_t)field_width * sizeof(uint32_t)};
     return true;
   }
-  if (config->remaster && field_width == 256 && field_height >= kPascalFieldHeight &&
+  if (PascalConfig_IsWide() && field_width == 256 && field_height >= kPascalFieldHeight &&
       PascalRemaster_Present((const uint32_t *)field, drawable_width, drawable_height, out))
     return true;
-  if (!config->hud && !config->area_map && !config->hd_sprites &&
+  const bool classic = PascalConfig_IsClassic() && field_width == 256 && field_height >= kPascalFieldHeight;
+  if (!classic && !config->hud && !config->area_map && !config->hd_sprites &&
       !config->english && !config->stat_preview && !config->less_flashing)
     return false;
   if (field_width != 256 || field_height <= 0 || field_height > kMaxHeight) return false;
   PascalGameState state;
   PascalGameState_Read(&state);
-  if (!state.in_game && !config->english && !config->less_flashing) return false;
+  if (!classic && !state.in_game && !config->english && !config->less_flashing) return false;
   ChooseFont();
   PascalCanvas canvas;
   Compose((const uint32_t *)field, SoftenFlashes((const uint32_t *)field, field_width, field_height), field_width,
           field_height,
           state.in_game, &canvas);
-  if (config->hud && state.in_game) DrawStatus(&canvas, &state);
+  const bool map = s_map_open && state.in_game && state.exploring;
   /* Menus open where the minimap sits. The game also records no squares early
    * on or in scripted places, and an empty map would only be clutter. */
-  if (config->area_map == kPascalAreaMap_Corner && state.in_game && state.exploring &&
-      PascalGameState_Visited(state.x, state.y))
-    DrawMinimap(&canvas, &state);
-  if (s_map_open && state.in_game && state.exploring) PascalAutomap_Draw(&canvas, &state);
+  const bool corner = config->area_map == kPascalAreaMap_Corner && state.in_game && state.exploring &&
+      PascalGameState_Visited(state.x, state.y);
+  if (classic) {
+    canvas.height = kPascalFieldHeight * kScale;
+    if (map) PascalAutomap_Draw(&canvas, &state);
+    if (config->stat_preview && state.in_game) PascalStatPreview_Draw(&canvas);
+    if (PresentClassic((const uint32_t *)field, &canvas, &state, map, corner, drawable_width, drawable_height, out))
+      return true;
+  }
+  if (config->hud && state.in_game) DrawStatus(&canvas, &state, 1);
+  if (corner) DrawMinimap(&canvas, &state, canvas.width - kMapCells * kCell - 56, 56, kCell);
+  if (map) PascalAutomap_Draw(&canvas, &state);
   if (config->stat_preview && state.in_game) PascalStatPreview_Draw(&canvas);
   out->pixels = s_pixels;
   out->width = canvas.width;
@@ -208,7 +242,7 @@ static PascalPreview Preview(const uint8_t *field, int field_width, int field_he
   if (!PresentGame(field, field_width, field_height, drawable_width, drawable_height, &game))
     game.pixels = (void *)field, game.width = field_width, game.height = field_height,
         game.pitch = (size_t)field_width * sizeof(uint32_t);
-  const float shape = PascalRemaster_FillsWindow() ? (float)game.width / (float)game.height : 4.0f / 3;
+  const float shape = Fills() ? (float)game.width / (float)game.height : 4.0f / 3;
   float w = kPascalPreviewWidth, h = w / shape;
   if (h > kPascalPreviewHeight) h = kPascalPreviewHeight, w = h * shape;
   scale = fminf(scale, kMostScale);
@@ -260,14 +294,14 @@ int PascalOverlay_Present(const uint8_t *field, int field_width, int field_heigh
     if (drawn) *out = (SnesDesktopPresentSurface){.pixels = s_pixels, .width = canvas.width, .height = canvas.height,
                                                   .pitch = (size_t)canvas.width * sizeof(uint32_t)};
   }
-  if (drawn) PascalCapture_Picture(out, s_menu_fills || PascalRemaster_FillsWindow(), drawable_width, drawable_height);
+  if (drawn) PascalCapture_Picture(out, s_menu_fills || Fills(), drawable_width, drawable_height);
   return drawn;
 }
 
 void PascalOverlay_ComputeViewport(int width, int height, int drawable_width, int drawable_height,
                                    SnesDisplayViewport *view) {
   (void)width, (void)height;
-  if (!s_menu_fills && !PascalRemaster_FillsWindow()) return;
+  if (!s_menu_fills && !Fills()) return;
   *view = (SnesDisplayViewport){0, 0, drawable_width, drawable_height};
 }
 
@@ -281,6 +315,7 @@ static bool IsGameButton(int key) {
 }
 
 int PascalOverlay_HandleEvent(const union SDL_Event *event) {
+  if (PascalSecond_HandleEvent(event)) return 1;
   if (event->type == SDL_KEYDOWN && !IsGameButton(SNESRECOMP_SDL_EVENT_KEY(*event)) &&
       PascalCapture_HandleEvent(event)) return 1;
   if ((PascalBook_IsOpen() && PascalBook_HandleEvent(event)) || PascalMenu_HandleEvent(event)) return 1;

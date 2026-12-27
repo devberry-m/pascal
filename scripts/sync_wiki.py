@@ -30,6 +30,7 @@ WIKI_PAGES: list[tuple[str, str, str]] = [
     ("INTEL-AND-FUSION.md", "Combat-Intel-Negotiation-and-Fusion", "Combat Intel, Talk & Fusion"),
     ("TRANSLATIONS.md", "Translations-and-Script-Patches", "Translations & Script Patches"),
     ("GAMEPLAY-AND-ACCESSIBILITY.md", "Broken-Spells-Comfort-and-Accessibility", "Broken Spells, Comfort & Accessibility"),
+    ("CHALLENGE-MODE.md", "Challenge-Mode", "Challenge Mode"),
     ("TECHNICAL.md", "Technical-Notes", "Technical Notes"),
 ]
 
@@ -141,7 +142,7 @@ def build_sidebar(repo_web_url: str | None) -> str:
 
 def build_footer() -> str:
     return (
-        "Pascal — native static-recompilation PC port of *Shin Megami Tensei* (1992, Super Famicom). "
+        "Pascal: native static-recompilation PC port of *Shin Megami Tensei* (1992, Super Famicom). "
         "Built on RetroPortingToolKit/snesrecomp & recomp-ui with AI coding tools (Claude Opus 5.6, Gemini Carbon & GPT-6.3 Astra), "
         "directed and playtested by devberry-m. Original game © Atlus; independent non-commercial fan project.\n"
     )

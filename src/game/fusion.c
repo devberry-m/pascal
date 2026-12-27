@@ -4,6 +4,7 @@
 
 #include "common_cpu_infra.h"
 #include "common_rtl.h"
+#include "config/runtime_config.h"
 
 /* WRAM offsets. */
 enum {
@@ -122,7 +123,7 @@ static void MakeOfClasses(Mix *m, uint32_t classes, int count, int level) {
 static void RankUp(Mix *m) {
   if (--m->demon >= ClassStart(m->class_)) return;
   m->demon = ClassStart(m->class_ + 1) - 1;
-  m->broken |= m->class_ == 0; /* the game forgets to look up where the first class ends */
+  if (!g_pascal_config.bug_fixes) m->broken |= m->class_ == 0; /* the game forgets to look up where the first class ends */
 }
 static void RankDown(Mix *m) {
   if (++m->demon >= ClassStart(m->class_ + 1)) m->demon = ClassStart(m->class_);
@@ -208,7 +209,30 @@ static void MixByChance(Mix *m, int human, uint32_t classes) {
   while (RomByte(classes + count) != 0xFF) count++;
   const int level = m->slot[m->slot[0].class_ == human].level / 2;
   MakeOfClasses(m, classes, count, level + (Draw(m) & 31));
+  if (g_pascal_config.bug_fixes) m->refused = m->demon == kNothing || IsListed(m, kNeverMade, m->demon);
   m->said = kSaid_Chance;
+}
+
+/* A random church fusion can ask for a level above every class in its pool, or land on a banned
+ * demon. Use the other bytes of the random state to choose among valid draws, including repeated results.
+ * This is bounded even if every demon is banned. The game still checks for a match with a parent. */
+int PascalFusion_Redraw(int a, int b, uint16_t roll, int *race, int *level) {
+  PascalFusionState state;
+  PascalFusion_ReadState(&state);
+  Mix m = {.state = &state};
+  Fill(&m.slot[0], a);
+  Fill(&m.slot[1], b);
+  const bool messian = m.slot[0].class_ == kClass_Messian || m.slot[1].class_ == kClass_Messian;
+  int choices[32], count = 0;
+  for (m.chance = 0; m.chance < 32; m.chance++) {
+    if (messian) MixByChance(&m, kClass_Messian, kMessianClasses);
+    else MixByChance(&m, kClass_Gaian, kGaianClasses);
+    if (!m.refused) choices[count++] = m.demon;
+  }
+  const int demon = count ? choices[(roll * count) >> 16] : PASCAL_FUSION_SLIME;
+  *race = ClassOf(demon);
+  *level = LevelOf(demon);
+  return demon;
 }
 
 static void MixTwo(Mix *m) {
@@ -252,7 +276,8 @@ static void MixTwo(Mix *m) {
       m->demon = RomByte(kElementPairs + (b - kFirstElement) * 8 + a - kFirstElement);
       /* As the game counts, the first demon of a class falls into the class before. */
       m->class_ = 0;
-      while (ClassStart(m->class_ + 1) < m->demon) m->class_++;
+      while (m->class_ + 1 < kClassCount && ClassStart(m->class_ + 1) < m->demon + !!g_pascal_config.bug_fixes)
+        m->class_++;
     } else if (rule == 0x43) {
       MixByChance(m, kClass_Messian, kMessianClasses);
     } else if (rule == 0x44) {
@@ -440,9 +465,9 @@ static void Run(const PascalFusionState *state, int a, int b, int c, int chance,
 
 static int AlignmentMove(const PascalFusionState *state, int alignment) {
   if (FlagOf(state, kFlag_FixedAlignment)) return 0;
-  const int fraction = state->alignment_fraction & 0xFF; /* the game leaves these two values be */
-  if (alignment < kLaw) return fraction == 0 ? 0 : -1;
-  if (alignment >= kChaos) return fraction == 0xFF ? 0 : 1;
+  const int limit = (g_pascal_config.bug_fixes ? state->hero_alignment : state->alignment_fraction) & 0xFF;
+  if (alignment < kLaw) return limit == 0 ? 0 : -1;
+  if (alignment >= kChaos) return limit == 0xFF ? 0 : 1;
   return 0;
 }
 

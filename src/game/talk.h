@@ -14,6 +14,7 @@ typedef enum PascalTalkAnswer {
   kPascalTalk_LevelTooLow, /* the hero's */
   kPascalTalk_AlreadyHere, /* one of its kind is in the stock: it leaves, sometimes with a gift */
   kPascalTalk_NoRoom,      /* the computer is full */
+  kPascalTalk_AreaUsed,    /* a Nuzlocke run: another one has joined here before */
   kPascalTalk_FullMoon,    /* it does not listen tonight */
   kPascalTalk_HeroUnwell,  /* the hero cannot speak */
   kPascalTalk_NotInThisFight, /* a fight of the story, or two kinds of enemies at once */

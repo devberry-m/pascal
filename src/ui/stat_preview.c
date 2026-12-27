@@ -19,7 +19,7 @@ typedef struct Derived {
   int values[10];
 } Derived;
 static const char *const kNames[10] = {
-  "Sword power", "Sword hit", "Gun power", "Gun hit", "Defense",
+  "Sword power", "Sword accuracy", "Gun power", "Gun accuracy", "Defense",
   "Evasion", "Magic power", "Magic effect", "Max HP", "Max MP"};
 
 static int Word(int at) { return g_ram[at] | g_ram[at + 1] << 8; }

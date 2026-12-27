@@ -10,7 +10,10 @@
 #include "game/items.h"
 #include "game/journal.h"
 #include "game/places.h"
+#include "patches/run.h"
+#include "remaster/lower.h"
 #include "remaster/ui.h"
+#include "ui/second_window.h"
 
 void PascalUi_MoonText(int phase, char *text, size_t size) {
   const int eighths = phase <= 8 ? phase : 16 - phase;
@@ -27,13 +30,10 @@ void PascalUi_AlignmentGauge(PascalPaint *p, float x, float y, float w, float h,
   PascalIcon_Draw(p, kPascalIcon_Needle, at, y + h / 2, fmaxf(h * 2.75f, 24), 0xFFFFFFFF);
 }
 
-/* Where the party is, the moon, and the hero's leaning. The goal of the moment hangs below. */
-float PascalUi_Place(PascalFrame *f, float x, float y, float w) {
+/* The name of the place, or "", and the floor with the way the party looks. */
+static const char *Where(const PascalFrame *f, char *text, size_t size) {
   static const char *const kFacing[] = {"North", "East", "South", "West"};
-  PascalPaint *p = &f->paint;
-  const bool gauge = g_pascal_config.alignment_hints && f->state.in_game;
-  const float h = gauge ? 138 : 96;
-  char text[96], floor_text[16] = "";
+  char floor_text[16] = "";
   int px, py;
   const char *area = "";
   if (!f->state.outdoors && PascalPlaces_Here(&px, &py)) {
@@ -43,11 +43,26 @@ float PascalUi_Place(PascalFrame *f, float x, float y, float w) {
     PascalCity_Here(&px, &py);
     area = PascalCity_District(px, py);
   }
+  snprintf(text, size, "%s%s%s", floor_text, *floor_text ? "  " : "", kFacing[f->state.facing]);
+  return PascalUi_WithSides(area);
+}
+
+/* The goal of the moment, where it is of use. */
+static const PascalJournalEntry *Goal(const PascalFrame *f) {
+  const bool walking = f->state.exploring || f->page->screen == kPascalScreen_City;
+  return g_pascal_config.journal && walking ? PascalJournal_Current() : NULL;
+}
+
+/* Where the party is, the moon, and the hero's leaning. The goal of the moment hangs below. */
+float PascalUi_Place(PascalFrame *f, float x, float y, float w) {
+  PascalPaint *p = &f->paint;
+  const bool gauge = g_pascal_config.alignment_hints && f->state.in_game;
+  const float h = gauge ? 138 : 96;
+  char text[96];
+  const char *area = Where(f, text, sizeof(text));
   PascalUi_Box(p, kPascalBox_Glass, x, y, w, h, PascalTheme_Edge());
   PascalIcon_Moon(p, x + 50, y + 48, 57, f->state.moon);
-  snprintf(text, sizeof(text), "%s%s%s", *floor_text ? floor_text : "", *floor_text ? "  "
-           : "", kFacing[f->state.facing]);
-  const char *title = *area && g_pascal_config.english ? area : text;
+  const char *title = *area ? area : text;
   PascalPaint_TextFit(p, kPascalFace_Strong, 32, x + 98, y + 14, w - 118, kPascalAlign_Left, PascalTheme_Gold(), title);
   float at = x + 98;
   if (title != text) at += PascalPaint_Text(p, kPascalFace_Strong, 25, at, y + 53, kPascalAlign_Left,
@@ -55,16 +70,43 @@ float PascalUi_Place(PascalFrame *f, float x, float y, float w) {
   PascalUi_MoonText(f->state.moon, text, sizeof(text));
   PascalPaint_Text(p, kPascalFace_Text, 24, at, y + 54, kPascalAlign_Left, PascalTheme_Dim(), text);
   if (gauge) PascalUi_AlignmentGauge(p, x + 24, y + 111, w - 48, 8, f->state.alignment_value);
-  const bool walking = f->state.exploring || f->page->screen == kPascalScreen_City;
-  const PascalJournalEntry *goal = g_pascal_config.journal && g_pascal_config.english && walking
-      ? PascalJournal_Current() : NULL;
+  const PascalJournalEntry *goal = Goal(f);
   if (!goal) return h;
-  const float inner = w - 62, tall = PascalPaint_Paragraph(p, kPascalFace_Text, 24, 0, 0, inner, 0, goal->title, -1,
+  const char *aim = PascalUi_WithSides(goal->title);
+  const float inner = w - 62, tall = PascalPaint_Paragraph(p, kPascalFace_Text, 24, 0, 0, inner, 0, aim, -1,
                                                            false);
   PascalUi_Box(p, kPascalBox_Glass, x, y + h + 10, w, tall + 22, PascalTheme_Edge());
   PascalIcon_Draw(p, kPascalIcon_Quest, x + 25, y + h + 10 + 25, 22, PascalTheme_Gold());
-  PascalPaint_Paragraph(p, kPascalFace_Text, 24, x + 46, y + h + 20, inner, PascalTheme_Text(), goal->title, -1, true);
+  PascalPaint_Paragraph(p, kPascalFace_Text, 24, x + 46, y + h + 20, inner, PascalTheme_Text(), aim, -1,
+                        true);
   return h + 32 + tall;
+}
+
+float PascalUi_PlaceBand(PascalFrame *f, float x, float y, float w) {
+  enum { kInset = 80, kRight = 18 };
+  PascalPaint *p = &f->paint;
+  char text[96], moon[24];
+  const char *area = Where(f, text, sizeof(text));
+  const PascalJournalEntry *goal = Goal(f);
+  const bool gauge = g_pascal_config.alignment_hints != 0;
+  const float h = 78 + (goal ? 34 : 0) + (gauge ? 26 : 0);
+  PascalUi_Box(p, kPascalBox_Inset, x, y, w, h, PascalTheme_Edge());
+  PascalIcon_Moon(p, x + 40, y + 39, 50, f->state.moon);
+  PascalUi_MoonText(f->state.moon, moon, sizeof(moon));
+  float right = PascalPaint_Text(p, kPascalFace_Text, 25, x + w - kRight, y + 40, kPascalAlign_Right,
+                                 PascalTheme_Dim(), moon);
+  if (*area)
+    right = fmaxf(right, PascalPaint_Text(p, kPascalFace_Strong, 27, x + w - kRight, y + 9, kPascalAlign_Right,
+                                          PascalTheme_Text(), text));
+  PascalPaint_TextFit(p, kPascalFace_Strong, 36, x + kInset, y + 18, w - kInset - right - 2 * kRight,
+                      kPascalAlign_Left, PascalTheme_Gold(), *area ? area : text);
+  if (goal) {
+    PascalIcon_Draw(p, kPascalIcon_Quest, x + 40, y + 90, 22, PascalTheme_Gold());
+    PascalPaint_TextFit(p, kPascalFace_Text, 25, x + kInset, y + 74, w - kInset - kRight, kPascalAlign_Left,
+                        PascalTheme_Text(), PascalUi_WithSides(goal->title));
+  }
+  if (gauge) PascalUi_AlignmentGauge(p, x + 24, y + h - 20, w - 48, 8, f->state.alignment_value);
+  return h;
 }
 
 /* What the demons in the party use up for each step, in tenths. */
@@ -85,6 +127,7 @@ static void KeyHints(PascalFrame *f, float x, float y, float right) {
   const bool offered[] = {true, g_pascal_config.area_map != 0, g_pascal_config.quick_heal != 0, true};
   PascalPaint *p = &f->paint;
   const int pad = PascalBook_PadThere() ? 1 : 0;
+  if (PascalSecond_ShowsButtons()) return;
   for (int i = 0; i < 4; i++) {
     const char *key = kKeys[i][pad];
     if (!offered[i] || !key) continue;
@@ -99,14 +142,14 @@ static void KeyHints(PascalFrame *f, float x, float y, float right) {
 void PascalUi_Strip(PascalFrame *f) {
   enum { kFewSteps = 500 };
   PascalPaint *p = &f->paint;
-  const float y = f->strip_y + 6;
+  float y = f->strip_y + 6;
   char text[48];
   float x = p->width - f->margin;
   const int upkeep = f->state.exploring || f->page->screen == kPascalScreen_City ? Upkeep() : 0;
   if (upkeep > 0) {
     const int steps = (int)(f->state.magnetite * 10 / (unsigned)upkeep);
-    if (steps < kFewSteps) snprintf(text, sizeof(text), "lasts %d steps", steps);
-    else snprintf(text, sizeof(text), "%d.%d a step", upkeep / 10, upkeep % 10);
+    if (steps < kFewSteps) snprintf(text, sizeof(text), "%d steps left", steps);
+    else snprintf(text, sizeof(text), "%d.%d per step", upkeep / 10, upkeep % 10);
     x -= PascalPaint_Text(p, kPascalFace_Text, 22, x, y + 5, kPascalAlign_Right, steps < kFewSteps ? PascalTheme_Bad()
                           : PascalTheme_Dim(), text) + 12;
   }
@@ -117,6 +160,16 @@ void PascalUi_Strip(PascalFrame *f) {
   x -= PascalPaint_Text(p, kPascalFace_Strong, 28, x, y, kPascalAlign_Right, PascalTheme_Text(), text) + 8;
   x -= PascalPaint_Text(p, kPascalFace_Text, 22, x, y + 5, kPascalAlign_Right, PascalTheme_Dim(), PascalItem_MaccaNow()
                         ? "Macca" : "Yen");
+  const int area = PascalRun_IsNuzlocke() ? PascalRun_Area() : -1;
+  const bool city = f->page->screen == kPascalScreen_City;
+  if (area >= 0 && (f->state.exploring || city)) {
+    const bool used = PascalRun_AreaUsed(area);
+    x -= 34;
+    if (city) x = p->width - f->margin, y -= 36; /* the panel beside the map is too narrow for one line */
+    x -= PascalPaint_Text(p, kPascalFace_Text, 22, x, y + 5, kPascalAlign_Right, used ? PascalTheme_Dim()
+                          : PascalTheme_Good(), used ? "recruit used" : "recruit available") + 8;
+    x -= PascalPaint_Text(p, kPascalFace_Strong, 22, x, y + 5, kPascalAlign_Right, PascalTheme_Text(), "Nuzlocke");
+  }
   if (g_pascal_config.key_hints && f->state.exploring && !f->page->windows) KeyHints(f, f->margin, y + 5, x - 30);
 }
 
@@ -129,8 +182,18 @@ static bool OneButton(const PascalFrame *f) {
 
 float PascalUi_ButtonsLeft(const PascalFrame *f, float y) {
   const int shown = OneButton(f) ? 1 : f->page->buttons;
-  if (!shown || y > f->margin + (float)shown * (kButtonHeight + kButtonGap)) return f->paint.width + 100;
+  if (!shown || PascalLower_IsOn() || y > f->margin + (float)shown * (kButtonHeight + kButtonGap)) return f->paint.width + 100;
   return f->view_x + f->view_w - f->margin - kButtonWidth - 14;
+}
+
+int PascalUi_ButtonEffect(const PascalPage *page, int button) {
+  if (g_pascal_config.alignment_hints < 2 || page->buttons != 4 || !page->button[2].text ||
+      strcmp(page->button[2].text, "TALK")) return 0;
+  int effect[2];
+  if (button == 0) return PascalAlignment_BattlePreview(effect);
+  if (button != 2) return 0;
+  PascalAlignment_TalkPreview(effect);
+  return effect[0] ? effect[0] : effect[1];
 }
 
 void PascalUi_Buttons(PascalFrame *f) {
@@ -151,18 +214,11 @@ void PascalUi_Buttons(PascalFrame *f) {
     PascalUi_Piece(p, &page->button[i], kPascalFace_Strong, 32, x + (kWidth - shift) / 2, y + 9, kWidth - 40,
                    kPascalAlign_Center, PascalTheme_Text());
   }
-  /* The first menu of a battle: what winning and talking would do. */
-  if (g_pascal_config.alignment_hints < 2 || page->buttons != 4 || !page->button[2].text ||
-      strcmp(page->button[2].text, "TALK")) return;
-  int groups[2], fights[2];
-  PascalAlignment_TalkPreview(groups);
-  const int talk = groups[0] ? groups[0] : groups[1], effects[] = {PascalAlignment_BattlePreview(fights), talk},
-      rows[] = {0, 2};
-  for (int i = 0; i < 2; i++) {
-    if (!effects[i]) continue;
-    PascalUi_ChangeText(effects[i], true, text, sizeof(text));
-    PascalUi_Chip(p, x - 26, f->margin + (float)rows[i] * (kHeight + kGap) + 10, PascalUi_ChangeColor(effects[i]),
-                  text);
+  for (int i = 0; i < page->buttons; i++) {
+    const int effect = PascalUi_ButtonEffect(page, i);
+    if (!effect) continue;
+    PascalUi_ChangeText(effect, true, text, sizeof(text));
+    PascalUi_Chip(p, x - 26, f->margin + (float)i * (kHeight + kGap) + 10, PascalUi_ChangeColor(effect), text);
   }
 }
 

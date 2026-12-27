@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "common_rtl.h"
+#include "config/runtime_config.h"
 /* Tests that leave src/ui/script.c out define this, and get words in place of the names. */
 #ifndef PASCAL_JOURNAL_WITHOUT_SCRIPT
 #include "ui/script.h"
@@ -355,19 +356,21 @@ static const Line *FirstLine(const Entry *entry, LineKind kind) {
 }
 
 /* A name as the player gave it. Before that, a word that fits the sentence. */
-static void PersonName(int person, char *out, size_t size) {
+static void PersonName(int person, bool english, char *out, size_t size) {
   static const char *const kNobody[kPeople] = {"you", "the girl", "your friend", "your other friend"};
   const uint8_t *name = &g_ram[kNames + 8 * person];
   snprintf(out, size, "%s", kNobody[person]);
 #ifndef PASCAL_JOURNAL_WITHOUT_SCRIPT
-  if (*name != 0x00 && *name != 0xFF) PascalScript_Name(name, out, size);
+  if (*name == 0x00 || *name == 0xFF) return;
+  if (english) PascalScript_Name(name, out, size);
+  else PascalScript_OriginalName(name, out, size);
 #else
-  (void)name;
+  (void)name, (void)english;
 #endif
 }
 
 /* Puts in what stands in braces. Anything unknown stays as it is, so that a typing mistake can be seen. */
-static void Expand(const char *text, char *out, size_t size) {
+static void Expand(const char *text, bool english, char *out, size_t size) {
   static const char *const kInserts[] = {"{hero}", "{heroine}", "{law}", "{chaos}", "{terminals}"};
   size_t n = 0;
   while (*text && n + 1 < size) {
@@ -378,7 +381,7 @@ static void Expand(const char *text, char *out, size_t size) {
       continue;
     }
     char value[64];
-    if (insert < kPeople) PersonName(insert, value, sizeof(value));
+    if (insert < kPeople) PersonName(insert, english, value, sizeof(value));
     else snprintf(value, sizeof(value), "%d", TerminalsUsed());
     for (const char *c = value; *c && n + 1 < size; c++) out[n++] = *c;
     text += strlen(kInserts[insert]);
@@ -393,7 +396,7 @@ static Standing StandingOf(const Entry *entry) {
       : kStanding_Hidden;
 }
 
-static void Describe(const Entry *entry, bool done, PascalJournalEntry *out) {
+static void Describe(const Entry *entry, bool done, bool english, PascalJournalEntry *out) {
   memset(out, 0, sizeof(*out));
   out->id = entry->id;
   out->chapter = entry->chapter;
@@ -401,8 +404,8 @@ static void Describe(const Entry *entry, bool done, PascalJournalEntry *out) {
   out->done = done;
   const Line *title = FirstLine(entry, kLine_Title), *text = done ? FirstLine(entry, kLine_After) : NULL;
   if (!text) text = FirstLine(entry, kLine_Text);
-  Expand(title ? title->text : "", out->title, sizeof(out->title));
-  Expand(text ? text->text : "", out->text, sizeof(out->text));
+  Expand(title ? title->text : "", english, out->title, sizeof(out->title));
+  Expand(text ? text->text : "", english, out->text, sizeof(out->text));
   for (int i = 0; i < entry->line_count && !done; i++) {
     const Line *line = &s_lines[entry->first_line + i];
     if (line->kind == kLine_Place && out->place_count < kPascalJournalPlaces && LineHolds(line))
@@ -417,14 +420,14 @@ static int CurrentEntry(void) {
   return -1;
 }
 
-int PascalJournal_Read(PascalJournalEntry *entries, int max) {
+int PascalJournal_Read(PascalJournalEntry *entries, int max, bool english) {
   if (!PascalJournal_Load() || !InGame()) return 0;
   const int current = CurrentEntry();
   int count = 0;
   for (int i = 0; i < s_entry_count && count < max; i++) {
     const Standing standing = StandingOf(&s_entries[i]);
     if (standing == kStanding_Hidden) continue;
-    Describe(&s_entries[i], standing == kStanding_Done, &entries[count]);
+    Describe(&s_entries[i], standing == kStanding_Done, english, &entries[count]);
     entries[count++].current = i == current;
   }
   return count;
@@ -435,7 +438,7 @@ const PascalJournalEntry *PascalJournal_Current(void) {
   if (!PascalJournal_Load() || !InGame()) return NULL;
   const int current = CurrentEntry();
   if (current < 0) return NULL;
-  Describe(&s_entries[current], false, &entry);
+  Describe(&s_entries[current], false, g_pascal_config.english, &entry);
   entry.current = true;
   return &entry;
 }

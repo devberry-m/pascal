@@ -1,6 +1,8 @@
 #pragma once
+#include "game/alignment.h"
 #include "game/items.h"
 #include "patches/game_state.h"
+#include "patches/tap.h"
 #include "remaster/icons.h"
 #include "remaster/page.h"
 #include "remaster/paint.h"
@@ -55,13 +57,33 @@ float PascalUi_Piece(PascalPaint *p, const PascalPiece *piece, PascalFace face, 
                      float most,
                      PascalAlign align, uint32_t color);
 
+/* What the game itself has a name for is called as in the language that is on: in Japanese by the game's own characters.
+ * Only the words that are Pascal's are always English. NULL if there is no such thing. */
+const char *PascalUi_NameOf(PascalThing thing, int number); /* names.c, as are the next five */
+void PascalUi_PersonName(const uint8_t *name, char *out, size_t size);
+const char *PascalUi_HumanName(void);
+const char *PascalUi_DogName(void);
+const char *PascalUi_SideName(PascalLeaning side);
+/* The same text with the sides' names in it as the game has them, for drawing; the voice stays English. Up to four
+ * such texts can be in use at a time. */
+const char *PascalUi_WithSides(const char *text);
+
+/* A part of a canvas that can be tapped, and what for. `at_once`: the choice is made, not only looked at. */
+typedef struct PascalTapArea { float x, y, w, h; PascalTap tap; bool at_once; } PascalTapArea;
+
 void PascalUi_Party(PascalFrame *f);    /* cards.c */
 void PascalUi_PartyHealed(const PascalPage *page); /* the figures on the game's own list are out of date now */
 void PascalUi_PartyColumn(PascalFrame *f, float x, float y, float w, float h);
 void PascalUi_City(PascalFrame *f, const PascalLayers *layers); /* city.c: a page of its own */
+/* The city by itself, as large as the game's picture, and the part of it that is good to show. */
+void PascalUi_CityScene(const PascalLayers *layers, uint32_t *out);
+void PascalUi_CityPart(int *left, int *top, int *right, int *bottom);
 void PascalUi_Strip(PascalFrame *f);    /* hud.c, as are the next three */
 float PascalUi_Place(PascalFrame *f, float x, float y, float w); /* returns the height */
+float PascalUi_PlaceBand(PascalFrame *f, float x, float y, float w); /* the same, low and wide */
 void PascalUi_Buttons(PascalFrame *f);
+/* What a button of the first menu of a battle does to the alignment, in tenths: what winning and talking would. */
+int PascalUi_ButtonEffect(const PascalPage *page, int button);
 /* Where the buttons begin that reach down to `y`; past the right edge if none does. */
 float PascalUi_ButtonsLeft(const PascalFrame *f, float y);
 void PascalUi_Signs(PascalFrame *f);
@@ -69,9 +91,18 @@ void PascalUi_Signs(PascalFrame *f);
 bool PascalUi_Asking(const PascalFrame *f);
 void PascalUi_Windows(PascalFrame *f);  /* windows.c, as is the next */
 void PascalUi_Sheet(PascalFrame *f);
+/* The list that is open, or the answers to a question, for a screen of its own. The first call reads it for the
+ * others. Drawing fills in what can be tapped and returns how much that is. */
+bool PascalUi_OpenList(PascalFrame *f, float *w, float *h);
+int PascalUi_DrawOpenList(PascalFrame *f, float x, float bottom, PascalTapArea *areas, int most);
+/* About the row under the cursor. Returns the height; draws nothing if `paint` is false. */
+float PascalUi_OpenListDetails(PascalFrame *f, float x, float y, float w, bool paint);
 /* fight.c: the enemies below `y` on the left, and the choice that is open. */
 void PascalUi_Foes(PascalFrame *f, float y);
 void PascalUi_Command(PascalFrame *f);
+/* The same on a page of their own, as wide as asked for. Return the height; draw nothing if `paint` is false. */
+float PascalUi_FoesPage(PascalFrame *f, float x, float y, float w, bool brief, bool paint);
+float PascalUi_CommandBox(PascalFrame *f, float x, float y, float w, bool paint);
 /* What the attack under the cursor would do. Returns the height; draws nothing if `paint` is false. */
 float PascalUi_Forecast(PascalPaint *p, float x, float y, float w, bool paint);
 void PascalUi_Replies(PascalPaint *p, float right, float y, float row, int rows, float *used);

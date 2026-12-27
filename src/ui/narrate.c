@@ -252,7 +252,7 @@ static void ReadStatus(bool points, char *message, char *choice, size_t size) {
   const int at = kRecords + record;
   if (points && Word(kPointsGiven)) {
     const int stat = Word(kMenuIndex) % kStatCount;
-    snprintf(message, size, "Points to share out: %d.", Word(kPointsGiven));
+    snprintf(message, size, "Points to assign: %d.", Word(kPointsGiven));
     snprintf(choice, size, "%s %d, %d left", kStatNames[stat], Word(at + kStats + 2 * stat), Word(kPointsLeft));
     return;
   }
@@ -292,7 +292,7 @@ void PascalNarrate_Forget(void) {
 
 static void DescribePlace(const PascalGameState *s) {
   static const char *const kFacing[] = {"North", "East", "South", "West"};
-  static const char *const kRoom[] = {"", ", way out", ", stairs", ", lift"};
+  static const char *const kRoom[] = {"", ", exit", ", stairs", ", elevator"};
   const int place = s->outdoors << 20 | s->y << 12 | s->x << 4 | s->facing;
   if (place == s_last_place) return;
   s_last_place = place;
@@ -333,7 +333,7 @@ void PascalNarrate_Update(void) {
     if (wait == kWait_List) SplitChoices(new_message, new_choice, sizeof(new_choice));
     /* This one shows no question. */
     if (wait == kWait_Menu && Word(kMenuText) == kPointsMenu) snprintf(new_message, sizeof(new_message),
-            "Keep these figures?");
+            "Keep these stats?");
   }
   const bool typing = s_typing;
   /* Text appears a letter at a time; wait until it stands still. That takes

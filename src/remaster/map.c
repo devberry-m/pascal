@@ -21,13 +21,13 @@ typedef struct Mark {
 
 /* In the order of PascalPlaceKind. No icon: not marked. */
 static const Mark kMarks[kPascalPlace_Count] = {
-  [kPascalPlace_Exit] = {kPascalIcon_Exit, "Way out", 0xFF7FE08A},
+  [kPascalPlace_Exit] = {kPascalIcon_Exit, "Exit", 0xFF7FE08A},
   [kPascalPlace_StairsUp] = {kPascalIcon_StairsUp, "Stairs up", 0xFFFFD84A},
   [kPascalPlace_StairsDown] = {kPascalIcon_StairsDown, "Stairs down", 0xFFFFD84A},
-  [kPascalPlace_Lift] = {kPascalIcon_Lift, "Lift", 0xFF9AD0FF},
+  [kPascalPlace_Lift] = {kPascalIcon_Lift, "Elevator", 0xFF9AD0FF},
   [kPascalPlace_Warp] = {kPascalIcon_Warp, "Warp", 0xFFC79BFF},
-  [kPascalPlace_Hole] = {kPascalIcon_Hole, "Hole", 0xFFFF7668},
-  [kPascalPlace_Turner] = {kPascalIcon_Turner, "Turns you round", 0xFFFF7668},
+  [kPascalPlace_Hole] = {kPascalIcon_Hole, "Pit", 0xFFFF7668},
+  [kPascalPlace_Turner] = {kPascalIcon_Turner, "Spinning floor", 0xFFFF7668},
   [kPascalPlace_Poison] = {kPascalIcon_Poison, "Poison floor", 0xFFC080FF},
   [kPascalPlace_HurtsNotChaos] = {kPascalIcon_Hurts, "Hurts all but Chaos", 0xFFFF7668},
   [kPascalPlace_HurtsNotLaw] = {kPascalIcon_Hurts, "Hurts all but Law", 0xFF7EB6FF},
@@ -42,7 +42,7 @@ static const Mark kMarks[kPascalPlace_Count] = {
   [kPascalPlace_JewelShop] = {kPascalIcon_Gem, "Jewel shop", 0xFFEBC76E},
   [kPascalPlace_Bar] = {kPascalIcon_Mug, "Bar", 0xFFE0AC6C},
   [kPascalPlace_Cafe] = {kPascalIcon_Cup, "Cafe", 0xFFE0AC6C},
-  [kPascalPlace_Person] = {kPascalIcon_Person, "Somebody", 0xFFC8D4E6},
+  [kPascalPlace_Person] = {kPascalIcon_Person, "Person", 0xFFC8D4E6},
   [kPascalPlace_Event] = {kPascalIcon_Event, "Event", 0xFFFFFFFF},
   [kPascalPlace_Jewel] = {kPascalIcon_Gem, "Jewel", 0xFF7FE0C8},
   [kPascalPlace_Chest] = {kPascalIcon_Chest, "Chest", 0xFFEBC76E},
@@ -174,6 +174,130 @@ void PascalMap_DrawFloor(PascalPaint *p, const PascalMapView *v) {
     }
   }
 #undef INSIDE
+}
+
+void PascalMap_DrawLegend(PascalPaint *p, int area, float x, float y, float bottom) {
+  bool there[kPascalPlace_Count] = {false};
+  int left, top, right, low;
+  if (!PascalPlaces_AreaBounds(area, &left, &top, &right, &low)) return;
+  for (int j = top; j <= low; j++)
+    for (int i = left; i <= right; i++) {
+      PascalPlace place;
+      if (PascalPlaces_Area(i, j) == area && PascalPlaces_Visited(i, j) &&
+          PascalPlaces_At(i, j, &place)) there[place.kind] = true;
+    }
+  const PascalJournalEntry *goal = g_pascal_config.journal ? PascalJournal_Current() : NULL;
+  for (int i = 0; goal && i < goal->place_count; i++) {
+    if (goal->places[i].city || PascalPlaces_Area(goal->places[i].x, goal->places[i].y) != area) continue;
+    PascalMap_QuestMark(p, x + 14, y + 17, 28, true);
+    PascalPaint_Text(p, kPascalFace_Text, 25, x + 40, y + 2, kPascalAlign_Left, PascalTheme_Text(), "Your quest");
+    y += 36;
+    break;
+  }
+  for (int kind = 0; kind < kPascalPlace_Count && y < bottom; kind++) {
+    const char *words = PascalMap_Legend(kind);
+    if (!there[kind] || !words) continue;
+    PascalMap_Mark(p, kind, x + 14, y + 17, 28, false);
+    PascalPaint_Text(p, kPascalFace_Text, 25, x + 40, y + 2, kPascalAlign_Left, PascalTheme_Text(),
+                     PascalUi_WithSides(words));
+    y += 36;
+  }
+  if (y >= bottom || !PascalMap_MoreToSee(area)) return;
+  PascalMap_UnexploredMark(p, x + 14, y + 17, 28);
+  PascalPaint_Text(p, kPascalFace_Text, 25, x + 40, y + 2, kPascalAlign_Left, PascalTheme_Text(), "Not explored yet");
+}
+
+typedef struct Box { float x, y, w, h; const char *name; } Box;
+
+/* Writes a name beside a point where it covers no other, or not at all. */
+static void Name(PascalPaint *p, Box *box, int *boxes, int most, float x, float y, float away, uint32_t ink,
+                 const char *name) {
+  enum { kSize = 21, kNear = 90 };
+  const char *drawn = PascalUi_WithSides(name);
+  const float w = PascalPaint_TextWidth(p, kPascalFace_Strong, kSize, drawn), h = kSize * 1.2f;
+  const float at[][2] = {{x + away, y - h / 2}, {x - away - w, y - h / 2}, {x - w / 2, y - away - h},
+                         {x - w / 2, y + away},
+                         {x + away, y + away / 2}, {x + away, y - away / 2 - h}, {x - away - w, y + away / 2},
+                             {x - away - w, y - away / 2 - h}};
+  for (int i = 0; i < *boxes; i++)
+    /* its other door */
+    if (box[i].name && !strcmp(box[i].name, name) && fabsf(box[i].x - x) < kNear && fabsf(box[i].y - y) < kNear) return;
+  for (int i = 0; *boxes < most && i < (int)(sizeof(at) / sizeof(at[0])); i++) {
+    bool free = true;
+    for (int k = 0; k < *boxes && free; k++)
+      free = at[i][0] > box[k].x + box[k].w || at[i][0] + w < box[k].x || at[i][1] > box[k].y + box[k].h ||
+          at[i][1] + h < box[k].y;
+    if (!free) continue;
+    box[(*boxes)++] = (Box){at[i][0], at[i][1], w, h, name};
+    PascalUi_Box(p, kPascalBox_Tag, at[i][0] - 5, at[i][1], w + 10, h, 0);
+    PascalPaint_Text(p, kPascalFace_Strong, kSize, at[i][0], at[i][1], kPascalAlign_Left, ink, drawn);
+    return;
+  }
+}
+
+/* The whole city, as large as it fits. Fills in the view's center and cell. */
+void PascalMap_DrawCity(PascalPaint *p, PascalMapView *v) {
+  static const uint32_t kInk[] = {0, 0xFF5B5636, 0xFF6E727C, 0xFF8A7A58, 0xFF4A4636, 0xFF3C5590, 0xFF9AA39A,
+                                  0xFFEBE08A, 0xFF5B5636};
+  enum { kMost = 160 };
+  static PascalEntrance entrance[kMost];
+  static Box box[2 * kMost + 1];
+  int boxes = 0, left, top, right, bottom;
+  PascalCity_Bounds(&left, &top, &right, &bottom);
+  const float cell = v->cell = fminf(v->w / (float)(right - left + 1), v->h / (float)(bottom - top + 1));
+  v->center_x = (float)(left + right + 1) / 2, v->center_y = (float)(top + bottom + 1) / 2;
+  const float ox = v->x + (v->w - cell * (float)(right - left + 1)) / 2,
+      oy = v->y + (v->h - cell * (float)(bottom - top + 1)) / 2;
+#define X(square) (ox + ((float)((square) - left) + 0.5f) * cell)
+#define Y(square) (oy + ((float)((square) - top) + 0.5f) * cell)
+  for (int j = top; j <= bottom; j++)
+    for (int i = left; i <= right; i++) {
+      const PascalCityKind kind = PascalCity_Tile(i, j).kind;
+      const uint32_t ink = kind == kPascalCity_Entrance ? kInk[kPascalCity_Buildings] : kInk[kind];
+      if (ink) PascalPaint_Fill(p, ox + (float)(i - left) * cell, oy + (float)(j - top) * cell, cell + 0.4f,
+                                cell + 0.4f, ink);
+    }
+  const int count = PascalCity_Entrances(entrance, kMost);
+  const PascalJournalEntry *goal = g_pascal_config.journal ? PascalJournal_Current() : NULL;
+  const float dot = fmaxf(cell * 0.6f, 5);
+  for (int i = 0; i < count; i++) {
+    const PascalEntrance *e = &entrance[i];
+    if (!e->visited || !e->open) continue;
+    PascalIcon_Draw(p, kPascalIcon_Entrance, X(e->x), Y(e->y), 30, 0xFFEBE08A);
+    box[boxes++] = (Box){X(e->x) - dot, Y(e->y) - dot, 2 * dot, 2 * dot, NULL};
+  }
+  for (int i = 0; goal && i < goal->place_count; i++)
+    if (goal->places[i].city)
+      PascalIcon_Draw(p, kPascalIcon_Quest, X(goal->places[i].x), Y(goal->places[i].y), 30, PascalTheme_Gold());
+  if (v->here_x >= 0) box[boxes++] = (Box){X(v->here_x) - 10, Y(v->here_y) - 10, 20, 20, NULL};
+  for (int i = 0; i < count; i++)
+    if (entrance[i].visited && entrance[i].open)
+      Name(p, box, &boxes, 2 * kMost + 1, X(entrance[i].x), Y(entrance[i].y), dot + 7, 0xFFFFFFFF, entrance[i].name);
+  if (v->here_x >= 0) PascalIcon_Draw(p, kPascalIcon_Here, X(v->here_x), Y(v->here_y), 30, 0xFF3C9CFF);
+#undef X
+#undef Y
+}
+
+bool PascalMap_KnownBounds(int area, int *left, int *top, int *right, int *bottom) {
+  int l, t, r, b;
+  *left = *top = 999, *right = *bottom = -1;
+  if (!PascalPlaces_AreaBounds(area, &l, &t, &r, &b)) return false;
+  for (int j = t; j <= b; j++)
+    for (int i = l; i <= r; i++) {
+      if (PascalPlaces_Area(i, j) != area || !PascalPlaces_Visited(i, j)) continue;
+      if (i < *left) *left = i;
+      if (i > *right) *right = i;
+      if (j < *top) *top = j;
+      if (j > *bottom) *bottom = j;
+    }
+  return *right >= 0;
+}
+
+bool PascalMap_SquareAt(const PascalMapView *v, float x, float y, int *square_x, int *square_y) {
+  if (v->cell <= 0 || x < v->x || y < v->y || x >= v->x + v->w || y >= v->y + v->h) return false;
+  *square_x = (int)floorf((x - v->x - v->w / 2) / v->cell + v->center_x);
+  *square_y = (int)floorf((y - v->y - v->h / 2) / v->cell + v->center_y);
+  return true;
 }
 
 void PascalUi_Minimap(PascalFrame *f) {

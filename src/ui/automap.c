@@ -14,9 +14,9 @@ static const struct {
   const char *symbol, *legend;
   uint32_t color;
 } kMarks[] = {
-  {kPascalRoom_Exit, "X", "X way out   ", 0xFF7FE08A},
+  {kPascalRoom_Exit, "X", "X exit   ", 0xFF7FE08A},
   {kPascalRoom_Stairs, "S", "S stairs   ", 0xFFFFE070},
-  {kPascalRoom_Lift, "L", "L lift   ", 0xFF9AD0FF},
+  {kPascalRoom_Lift, "E", "E elevator   ", 0xFF9AD0FF},
 };
 enum { kMarkCount = sizeof(kMarks) / sizeof(kMarks[0]) };
 
@@ -42,7 +42,7 @@ void PascalAutomap_Draw(PascalCanvas *c, const PascalGameState *s) {
   static uint8_t seen[kH][kW];
   PascalCanvas_Fill(c, 0, 0, c->width, c->height, PascalPanel_Back() | 0xE8000000u);
   if (s->outdoors || !PascalGameState_Visited(s->x, s->y)) {
-    const char *text = s->outdoors ? "There is no map of the city" : "Nothing mapped here yet";
+    const char *text = s->outdoors ? "No map for the city" : "Nothing explored here yet";
     PascalCanvas_Text(c, (c->width - PascalCanvas_TextWidth(34, text)) / 2, c->height / 2 - 20,
                       34, PascalPanel_Text(), text);
     return;

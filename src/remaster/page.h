@@ -55,7 +55,8 @@ enum { kPascalFiles = 2, kPascalPeople = 4 };
 
 /* One of the two files on the page for saving and loading, as far as it is written there. */
 typedef struct PascalFile {
-  const char *place; /* the terminal, or NULL */
+  PascalPiece place; /* the terminal; without a name if there is none */
+  bool no_data; /* it was asked for and holds nothing */
   int people;
   PascalPiece person[kPascalPeople];
 } PascalFile;
@@ -68,16 +69,22 @@ typedef enum PascalComing {
   kPascalComing_Rest,     /* what is left of a list for a moment */
 } PascalComing;
 
+/* A window with its frame, in rows and columns of the map. */
+typedef struct PascalWindow { int left, top, right, bottom; } PascalWindow;
+enum { kPascalWindows = 6 };
+
 typedef struct PascalPage {
   PascalScreen screen;
   PascalComing coming;
   bool framed;                /* `Other`: the game's own frame, such as between two pages */
   bool empty;                 /* and nothing written in it yet */
   int windows;                /* how many windows are open; their lines are in one list */
+  PascalWindow window[kPascalWindows]; /* the first of them */
   int left, right;            /* columns inside the widest of them */
   int lines;
   PascalLine line[kPascalLines];
   bool waiting;               /* the arrow that asks for a button is up */
+  bool more_above, more_below; /* the arrows of a list that is longer than its window */
   int buttons, chosen;        /* chosen is -1 if none is marked */
   PascalPiece button[kPascalButtons];
   int signs;                  /* writing over the view, such as "STAIRS" */
@@ -91,6 +98,7 @@ typedef struct PascalPage {
   PascalLine sheet[kPascalLines];
   /* The cursor's bar: which line of which list, and which columns. */
   int cursor_line;            /* in `line`, or -1 */
+  bool menu; /* a heading of the game's menus is there: what follows is a list, however short */
   int cursor_member;          /* in `member`, or -1 */
   int cursor_first, cursor_last;
   int cursor_sheet;           /* in `sheet`, or -1 */
@@ -103,7 +111,5 @@ typedef struct PascalPage {
 } PascalPage;
 
 /* Reads the page of the current frame. Valid until the next call. Without `english`, pieces have
- * text only where the game writes in letters itself, and there are no messages. */
+ * text only where the game writes in letters itself, and messages are in its own characters (ui/cells.h). */
 const PascalPage *PascalPage_Read(const PascalLayers *layers, bool english);
-/* One line of a character of the game's font, a bit for each pixel with the left one on top. */
-int PascalPage_FontLine(int tile, int line);

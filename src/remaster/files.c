@@ -4,6 +4,7 @@
 
 #include "common_rtl.h"
 #include "config/runtime_config.h"
+#include "patches/run.h"
 #include "remaster/ui.h"
 
 /* The page where the game asks for a file. It shows a place, names and levels; the rest is in the file as well. */
@@ -37,14 +38,17 @@ static void DrawFile(PascalFrame *f, int index, const uint8_t *saved, float x, f
   if (chosen) PascalUi_Cursor(p, x + 12, y + 22, w - 34, 50);
   snprintf(text, sizeof(text), "File %d", index + 1);
   PascalPaint_Text(p, kPascalFace_Strong, 34, left, y + 27, kPascalAlign_Left, PascalTheme_Text(), text);
+  if (file->people && PascalRun_FileNote(index, text, sizeof(text)))
+    PascalPaint_Text(p, kPascalFace_Text, 27, right - 10, y + 31, kPascalAlign_Right,
+                     PascalTheme_RowInk(chosen, PascalTheme_Gold()), text);
   if (!file->people) {
     PascalPaint_Text(p, kPascalFace_Text, 34, x + w / 2, y + h / 2 - 20, kPascalAlign_Center, PascalTheme_Dim(),
-                     "Empty");
+                     file->no_data ? "No data" : "Empty");
     return;
   }
   float at = y + 96;
-  if (file->place) PascalPaint_TextFit(p, kPascalFace_Strong, 44, left, at - 6, inner - 260, kPascalAlign_Left,
-                                       PascalTheme_Gold(), file->place);
+  if (file->place.name) PascalUi_Piece(p, &file->place, kPascalFace_Strong, 44, left, at - 6, inner - 260,
+                                       kPascalAlign_Left, PascalTheme_Gold());
   if (!saved) return;
   const int moon = saved[kMoon] >> 4, alignment = Word(saved, kMemory1000 + kAlignment) & 0xFF;
   PascalUi_MoonText(moon, text, sizeof(text));
@@ -87,8 +91,7 @@ static void DrawFile(PascalFrame *f, int index, const uint8_t *saved, float x, f
   /* Then the demons, those in the party in white. */
   for (int i = kPeople, n = 0; i < kRecords; i++) {
     const int record = kMemory1000 + i * kRecord, flags = Word(saved, record);
-    const char *name = flags & kIsThere ? PascalScript_NameOf(kPascalThing_Demon, Word(saved, record + kId) & 0xFF)
-        : NULL;
+    const char *name = flags & kIsThere ? PascalUi_NameOf(kPascalThing_Demon, Word(saved, record + kId) & 0xFF) : NULL;
     const float dx = left + (float)(n % 2) * (inner / 2 + 10), dy = at + (float)(n / 2) * kDemonRow;
     if (!name || dy + kDemonRow > y + h) continue;
     const uint32_t ink = flags & kInParty ? PascalTheme_Text() : PascalTheme_Dim();

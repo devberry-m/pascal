@@ -1,0 +1,5 @@
+/* What Java looks for in the library. The rest stays inside, so that it can be optimized as a whole. */
+{
+  global: JNI_OnLoad; Java_*; SDL_main;
+  local: *;
+};

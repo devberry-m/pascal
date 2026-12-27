@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pascal
+Comment=Native static-recompilation port of a 1992 RPG
+Exec=pascal
+Icon=pascal
+Categories=Game;RolePlaying;
+Terminal=false

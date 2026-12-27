@@ -376,7 +376,7 @@ jobs:
           # From rom_identity.txt, not a copy baked into this workflow.
           ROM_SHA256="$(python3 snesrecomp/tools/rom_identity.py rom_identity.txt --get expected_sha256)"
           {
-            echo "Pascal ${TAG} — setup packs"
+            echo "Pascal ${TAG}: setup packs"
             echo
             echo "These packs do not contain the game. Each holds a setup program, the"
             echo "recompiler and the source; on first run it takes your own copy of"

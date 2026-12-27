@@ -17,7 +17,7 @@ typedef struct PascalTextLayer {
   uint8_t source[256]; /* the row of pixels of the map that each scanline shows */
   PascalTextRow rows[kPascalTextRows];
   int count, labels;
-  bool english;
+  bool english, original;
   unsigned version; /* of the script the labels are from */
   int wiped; /* the frame when the game began to take this text away, or 0 */
   bool gone[kPascalTextRows]; /* then, the rows it has taken already */
@@ -31,5 +31,7 @@ typedef struct PascalTextLayer {
 /* Reads a background (0 to 3). `dialogue`: look for whole messages too; `letters`: for the
  * single kana of the name entry too; `english` off leaves out the labels. */
 void PascalTextLayer_Read(PascalTextLayer *l, int layer, int height, bool dialogue, bool letters, bool english);
+/* The same with whole messages in the game's own characters, for who plays in Japanese. */
+void PascalTextLayer_ReadOriginal(PascalTextLayer *l, int layer, int height);
 /* The scanline where a row starts, or -1 if none of it is on screen. */
 int PascalTextLayer_RowTop(const PascalTextLayer *l, int row, int height);

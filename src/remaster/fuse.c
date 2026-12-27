@@ -13,9 +13,9 @@
 enum { kRow = 52, kPad = 26 };
 
 static const char *NameOf(int demon, bool item) {
-  if (!item && demon == PASCAL_FUSION_DOG) return "Pascal";
-  const char *name = !item && demon >= 0x100 ? PascalScript_NameOf(kPascalThing_Boss, demon - 0x100)
-      : PascalScript_NameOf(item ? kPascalThing_Item : kPascalThing_Demon, demon);
+  if (!item && demon == PASCAL_FUSION_DOG) return PascalUi_DogName();
+  const char *name = !item && demon >= 0x100 ? PascalUi_NameOf(kPascalThing_Boss, demon - 0x100)
+      : PascalUi_NameOf(item ? kPascalThing_Item : kPascalThing_Demon, demon);
   return name ? name : "?";
 }
 
@@ -27,7 +27,7 @@ static uint32_t Judge(const PascalFusionResult *r, char *text, size_t size) {
     return PascalTheme_Dim();
   }
   if (r->kind == kPascalFusion_Unknown) {
-    snprintf(text, size, "Left to chance");
+    snprintf(text, size, "Random result");
     return PascalTheme_Gold();
   }
   if (r->kind == kPascalFusion_Broken) {
@@ -40,8 +40,8 @@ static uint32_t Judge(const PascalFusionResult *r, char *text, size_t size) {
     return PascalTheme_Gold();
   }
   if (r->too_strong) note = "  level too high", color = PascalTheme_Bad();
-  else if (r->twin) note = "  you have one", color = PascalTheme_Bad();
-  else if (r->opposed) note = "  will not serve you", color = PascalTheme_Gold();
+  else if (r->twin) note = "  already have one", color = PascalTheme_Bad();
+  else if (r->opposed) note = "  opposed alignment", color = PascalTheme_Gold();
   snprintf(text, size, "%s  Lv %d%s", NameOf(r->demon, false), r->level, note);
   return color;
 }
@@ -54,15 +54,16 @@ static void DrawResult(PascalFrame *f, const PascalFusionScreen *s, float x, flo
   } else {
     char text[96];
     const uint32_t color = Judge(r, text, sizeof(text));
-    if (r->kind == kPascalFusion_Impossible) snprintf(text, sizeof(text), "Nothing comes of this");
-    PascalPaint_Text(p, kPascalFace_Strong, 36, x, y, kPascalAlign_Left, color, text);
-    y += 60;
+    if (r->kind == kPascalFusion_Impossible) snprintf(text, sizeof(text), "No fusion possible");
+    /* what tells about an item begins with its name */
+    const float told = r->item >= 0 ? PascalUi_Details(p, kPascalThing_Item, r->item, x, y, w, true) : 0;
+    if (told > 0) y += told + 14;
+    else PascalPaint_Text(p, kPascalFace_Strong, 36, x, y, kPascalAlign_Left, color, text), y += 60;
     if (r->kind == kPascalFusion_Broken) {
       PascalPaint_TextFit(p, kPascalFace_Text, 27, x, y, w, kPascalAlign_Left, PascalTheme_Text(),
-                          "A fault of the original: these three hang it for good. Choose others.");
+                          "A bug in the original game: fusing these three freezes it. Choose others.");
       y += 40;
     }
-    if (r->item >= 0) y += PascalUi_Details(p, kPascalThing_Item, r->item, x, y, w, true) + 14;
   }
   if (r->kind == kPascalFusion_Unknown && s->picked_count + 1 >= 2) {
     enum { kAll = 64, kShown = 12 };
@@ -139,7 +140,6 @@ static const PascalFusionScreen *TheList(const PascalPage *page, bool *opens) {
 }
 
 bool PascalUi_Fusion(PascalFrame *f) {
-  if (!g_pascal_config.english) return false;
   const bool tell = g_pascal_config.fusion_results != 0;
   bool opens;
   const PascalFusionScreen *s = TheList(f->page, &opens);
@@ -150,7 +150,7 @@ bool PascalUi_Fusion(PascalFrame *f) {
   PascalUi_Ground(p, 0, 0, p->width, p->height);
   if (!s) return true;
   PascalUi_Header(p, 104);
-  static const char *const kAsk[] = {"Choose the first", "Choose the second", "Choose the third"};
+  static const char *const kAsk[] = {"Choose the first demon", "Choose the second demon", "Choose the third demon"};
   PascalPaint_Text(p, kPascalFace_Strong, 44, m, 28, kPascalAlign_Left, PascalTheme_Text(),
                    s->demons == 1 && !s->stage ? "Choose the sword" : kAsk[s->stage]);
   *text = 0;
@@ -172,7 +172,7 @@ bool PascalUi_Fusion(PascalFrame *f) {
     PascalDemon d;
     if (s->rows[i].demon >= 0x100 ? PascalBoss_Read(s->rows[i].demon - 0x100, &d)
                                   : PascalDemon_Read(s->rows[i].demon, &d)) {
-      const char *race = PascalScript_NameOf(kPascalThing_Class, d.race);
+      const char *race = PascalUi_NameOf(kPascalThing_Class, d.race);
       snprintf(text, sizeof(text), "%s %d", race ? race : "", d.level);
       PascalPaint_TextFit(p, kPascalFace_Text, 25, x + w * 0.38f, y + 8, w * 0.2f, kPascalAlign_Left,
                           PascalTheme_RowInk(i == s->cursor, PascalTheme_Dim()), text);

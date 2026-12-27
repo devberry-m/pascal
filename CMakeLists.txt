@@ -34,10 +34,15 @@ endif()
 # Must precede the include: runner.cmake reads it to add the loader sources.
 set(SNESRECOMP_ENABLE_MODS ON CACHE BOOL
     "Mod package loader + trusted plugins (required for every title)" FORCE)
+# Optimize fully unless told otherwise. The framework's own default, "quick"
+# (-O1), is for its engineering builds, and neither its setup program nor our
+# release workflow asks for another. Must precede the include as well.
+set(SNESRECOMP_BUILD_PROFILE release CACHE STRING
+    "release: -O3, for players; quick: -O1, compiles faster")
 include(${SNESRECOMP_ROOT}/runner/runner.cmake)
 include(cmake/patch_framework.cmake)
 
-add_executable(pascal
+set(PASCAL_SOURCES
     ${SNESRECOMP_RUNNER_SOURCES}
     src/main.c
     src/host_contract.c
@@ -48,6 +53,8 @@ add_executable(pascal
     src/game/battle.c
     src/game/demons.c
     src/game/describe.c
+    src/game/difficulty.c
+    src/game/enemy_mind.c
     src/game/fusion.c
     src/game/items.c
     src/game/journal.c
@@ -61,16 +68,24 @@ add_executable(pascal
     src/patches/auto_walk.c
     src/patches/battle_names.c
     src/patches/demon_memory.c
+    src/patches/difficulty.c
     src/patches/game_state.c
+    src/patches/limits.c
+    src/patches/nuzlocke.c
     src/patches/quick_heal.c
+    src/patches/randomizer.c
     src/patches/roster.c
+    src/patches/run.c
     src/patches/spell_fixes.c
+    src/patches/bug_fixes.c
+    src/patches/tap.c
     src/patches/tasks.c
     src/patches/gameplay.c
     src/remaster/book.c
     src/remaster/card_pictures.c
     src/remaster/cards.c
     src/remaster/city.c
+    src/remaster/classic.c
     src/remaster/demon.c
     src/remaster/fight.c
     src/remaster/files.c
@@ -78,7 +93,9 @@ add_executable(pascal
     src/remaster/hud.c
     src/remaster/icons.c
     src/remaster/log.c
+    src/remaster/lower.c
     src/remaster/map.c
+    src/remaster/names.c
     src/remaster/notice.c
     src/remaster/page.c
     src/remaster/paint.c
@@ -108,7 +125,20 @@ add_executable(pascal
     src/ui/stat_preview.c
     src/ui/text.c
     src/ui/text_layer.c
+    src/ui/window_icon.c
 )
+if(ANDROID)
+    list(APPEND PASCAL_SOURCES src/ui/android.c) # in place of second_window.c
+    # The app (android/) loads the game as a library.
+    add_library(pascal SHARED ${PASCAL_SOURCES})
+    set_target_properties(pascal PROPERTIES OUTPUT_NAME main)
+    target_link_libraries(pascal PRIVATE android log)
+else()
+    add_executable(pascal ${PASCAL_SOURCES} src/ui/second_window.c)
+    if(WIN32)
+        target_sources(pascal PRIVATE src/pascal.rc)
+    endif()
+endif()
 
 # ROM identity. rom_identity.txt is the one place the digests live: the build
 # turns it into snesrecomp_rom_identity.h (SNESRECOMP_ROM_EXPECTED_SHA256 and
@@ -146,6 +176,7 @@ snesrecomp_target_mod_catalog(pascal ${CMAKE_SOURCE_DIR}/mods/preloaded)
 # is staged with snesrecomp_target_stage_dir, never with a separate ALL target.
 snesrecomp_target_stage_dir(pascal ${CMAKE_SOURCE_DIR}/translations translations)
 snesrecomp_target_stage_dir(pascal ${CMAKE_SOURCE_DIR}/fonts fonts)
+snesrecomp_target_stage_dir(pascal ${CMAKE_SOURCE_DIR}/assets/icons icons)
 
 target_include_directories(pascal PRIVATE
     ${SNESRECOMP_RUNNER_INCLUDE_DIRS}
@@ -190,8 +221,12 @@ include(${RECOMP_UI_ROOT}/recomp_ui.cmake)
 # shows assets/img/boxart.tga by default. EXISTS-guarded in recomp_ui.cmake,
 # so this configures cleanly before any art is fetched.
 recomp_target_launcher_ui(pascal CONSOLE snes
-    BOXART "${CMAKE_SOURCE_DIR}/launcher_assets/img/boxart.tga")
+    BOXART "${CMAKE_SOURCE_DIR}/launcher_assets/img/boxart.tga"
+    BRAND "${CMAKE_SOURCE_DIR}/launcher_assets/img/brand_game.tga")
 pascal_correct_host(pascal)
+if(ANDROID)
+    pascal_correct_launcher(pascal)
+endif()
 
 # Generate & rebuild from inside the launcher: pick ROM -> recompile locally
 # -> cmake --build -> relaunch. The implementation is the framework's; this

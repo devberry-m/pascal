@@ -9,12 +9,19 @@
 #include "mod_hook.h"
 #include "mod_operand.h"
 #include "patches/arm.h"
-#include "patches/battle_names.h"
 #include "patches/auto_walk.h"
+#include "patches/battle_names.h"
 #include "patches/demon_memory.h"
+#include "patches/difficulty.h"
 #include "patches/game_state.h"
+#include "patches/limits.h"
+#include "patches/nuzlocke.h"
+#include "patches/randomizer.h"
 #include "patches/roster.h"
+#include "patches/run.h"
+#include "patches/bug_fixes.h"
 #include "patches/spell_fixes.h"
+#include "patches/tap.h"
 #include "snes/ppu.h"
 #include "ui/script.h"
 
@@ -162,7 +169,7 @@ uint32 PascalHook_HoldMessage(CpuState *cpu, uint32 pc24) {
 /* The wide screen has the two files side by side: left and right choose one there, as up and down do. */
 static bool ChoosesFile(void) {
   enum { kBank = 0x1900, kAddress = 0x190C, kWait_File = 0x0F88D9 };
-  if (!g_pascal_config.remaster) return false;
+  if (!PascalConfig_IsWide()) return false;
   for (int task = 0; task < 3; task++)
     if ((Word(kAddress + 2 * task) | g_ram[kBank + task] << 16) == kWait_File) return true;
   return false;
@@ -185,7 +192,7 @@ uint32 PascalHook_Buttons(CpuState *cpu, uint32 pc24) {
   /* Compiled code may hand over to the interpreter right here, which then calls this again. */
   if (s_buttons_frame == snes_frame_counter) return 0;
   s_buttons_frame = snes_frame_counter;
-  cpu->A = PascalWalk_Buttons(cpu->A);
+  cpu->A = PascalTap_Buttons(PascalWalk_Buttons(cpu->A));
   if (PascalScript_Pages()) cpu->A = PascalScript_Buttons(cpu->A);
   if (ChoosesFile()) cpu->A = SideBySide(cpu->A);
   if (PascalRoster_WantsButtons()) cpu->A = PascalRoster_Buttons(cpu, cpu->A);
@@ -277,15 +284,24 @@ void PascalGameplay_BeforeFrame(void) {
     PascalArm_Operand(c->fast_steps, 0x00CA8B, 0x20);
     PascalArm_Operand(c->fast_steps, 0x00C3B2, 0x04); /* pause before a held step repeats */
     PascalSpells_Apply(c->spell_fixes);
+    PascalBugs_Apply(c->bug_fixes);
+    PascalDifficulty_Apply();
+    PascalLimits_Apply();
   }
+  PascalRun_Update();
+  PascalNuzlocke_Update();
+  PascalRandomizer_Update();
+  PascalLimits_Update();
   PascalRoster_BeforeFrame();
-  ARM(PascalWalk_Active() || PascalScript_Pages() || ChoosesFile() || PascalRoster_WantsButtons(), 0x008238);
+  ARM(PascalWalk_Active() || PascalTap_Active() || PascalScript_Pages() || ChoosesFile() || PascalRoster_WantsButtons(),
+      0x008238);
   ARM(PascalScript_Pages(), 0x0FED38, 0x0FF804);
   if (s_leaving) s_leaving = PascalGameplay_IsLeaving() ? s_leaving - 1 : 0;
   if (c->title_after_save) LeaveAfterSaving();
+  if (c->bug_fixes) PascalBugs_Deliver();
   if (c->sort_items && PascalGameState_Idle()) SortItems();
   PascalMemory_Update();
-  PascalBattleNames_Update(c->remaster && c->english);
+  PascalBattleNames_Update(c->remaster);
 }
 
 void PascalGameplay_Forget(void) {

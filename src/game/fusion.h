@@ -142,3 +142,6 @@ typedef struct PascalFusionPair {
   int levels;   /* the sum of the two */
 } PascalFusionPair;
 int PascalFusion_Recipes(int demon, PascalFusionPair *pairs, int max);
+
+/* Replacement for an invalid Messian or Gaian draw. The roll uses two bytes of random state. */
+int PascalFusion_Redraw(int a, int b, uint16_t roll, int *race, int *level);

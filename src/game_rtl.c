@@ -17,6 +17,8 @@
 #include "patches/game_state.h"
 #include "patches/gameplay.h"
 #include "patches/roster.h"
+#include "patches/run.h"
+#include "patches/tap.h"
 #include "patches/tasks.h"
 #include "remaster/log.h"
 #include "remaster/remaster.h"
@@ -47,6 +49,7 @@ static void ForgetThePast(bool session_reset)
     PascalLayers_Forget();
     PascalNarrate_Forget();
     PascalWalk_Forget();
+    PascalTap_Forget();
     PascalGameplay_Forget();
     PascalBattleNames_Forget();
     PascalRoster_Forget();
@@ -74,9 +77,10 @@ static void LoadState(struct SaveLoadInfo *sli, uint32_t version)
     PascalMemory_LoadState(sli);
 }
 
-/* The framework expects nothing after its part. */
+/* Asked right before a state is loaded. The framework expects nothing after its part. */
 static bool StateIsSound(const void *data, size_t size)
 {
+    if (!RtlIsRollbackLoad()) PascalRun_StateComes();
     return snes_beam_frame_driver_state_preflight(data, data ? size - PascalMemory_StateSize(data, size) : size);
 }
 
@@ -88,6 +92,7 @@ static void RunRollback(PascalRollback *r)
     if (r->in && mark != 0x52425350u) { r->ok = false; return; }
     PascalTasks_Rollback(r);
     PascalWalk_Rollback(r);
+    PascalTap_Rollback(r);
     PascalGameplay_Rollback(r);
     PascalBattleNames_Rollback(r);
     PascalRoster_Rollback(r);
@@ -122,6 +127,7 @@ static void OnStateLoaded(uint32_t version)
     if (RtlIsRollbackLoad()) return; /* ExecStateLoad puts the live frame state back */
     PascalTasks_Reset();
     ForgetThePast(false);
+    PascalRun_StateLoaded();
 }
 
 const RtlGameInfo kGameInfo = {

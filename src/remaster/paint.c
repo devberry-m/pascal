@@ -16,6 +16,7 @@
 #if defined(__GNUC__)
 #pragma GCC diagnostic pop
 #endif
+#include "ui/cells.h"
 #include "ui/menufont.h"
 
 /* ---- Pixels ---- */
@@ -385,20 +386,42 @@ static void DrawDotGlyph(PascalPaint *p, const PascalMenuGlyph *g, float dot, fl
     }
 }
 
+enum { kCellWidth = 8 };
+/* One of the game's own characters, with its voicing mark in the line above, where the game has it. */
+static void DrawCell(PascalPaint *p, int codepoint, float dot, float left, float top, uint32_t argb, unsigned alpha) {
+  enum { kLines = 8, kBlank = 0xCF };
+  const int tile = PascalCell_Tile(codepoint), mark = PascalCell_Mark(codepoint);
+  if (tile == kBlank) return;
+  for (int shadow = 1; shadow >= 0; shadow--) {
+    const float by = (float)shadow * dot;
+    const uint32_t ink = shadow ? 0xFF000000 : argb;
+    const unsigned strength = shadow ? alpha / 2 : alpha;
+    DrawDotGlyph(p, PascalMenuFont_Tile(tile), dot, left + by, top + by, ink, strength);
+    if (mark) DrawDotGlyph(p, PascalMenuFont_Tile(mark), dot, left + by, top - kLines * dot + by, ink, strength);
+  }
+}
+
 static float LayoutDots(PascalPaint *p, const Hand *hand, float x, float y, uint32_t argb, const char *text,
                         const char *end) {
   enum { kCapital = 7 };
   const float start = x, top = roundf(y + hand->middle - (kCapital / 2.0f + 1) * hand->dot);
   const unsigned alpha = p ? Alpha(p, argb) : 0;
+  float spare = 0; /* what the last letter keeps free behind it */
   for (const char *next = text; *text && (!end || text < end); text = next) {
-    const PascalMenuGlyph *g = DotGlyph(hand, NextCodepoint(&next));
+    const int codepoint = NextCodepoint(&next);
+    if (PascalCell_Is(codepoint)) {
+      if (alpha) DrawCell(p, codepoint, hand->dot, x, top, Tinted(text, argb), alpha);
+      x += kCellWidth * hand->dot, spare = 0;
+      continue;
+    }
+    const PascalMenuGlyph *g = DotGlyph(hand, codepoint);
     if (alpha && *text != ' ') {
       DrawDotGlyph(p, g, hand->dot, x + hand->dot, top + hand->dot, 0xFF000000, alpha / 2);
       DrawDotGlyph(p, g, hand->dot, x, top, Tinted(text, argb), alpha);
     }
-    x += (float)(g->width + hand->gap) * hand->dot;
+    x += (float)(g->width + hand->gap) * hand->dot, spare = (float)(hand->gap - 1) * hand->dot;
   }
-  return x > start ? x - start - (float)(hand->gap - 1) * hand->dot : 0;
+  return x > start ? x - start - spare : 0;
 }
 
 /* Lays out the text up to `end` (or its end) from x in pixels; draws it if p is given. */
@@ -443,7 +466,7 @@ static Hand HandInDots(const PascalPaint *p, PascalFace face, float size, const 
 }
 
 static Hand TakeUp(const PascalPaint *p, PascalFace face, float size, const char *text) {
-  if (!s_readable) return HandInDots(p, face, size, text);
+  if (!s_readable || PascalCell_In(text)) return HandInDots(p, face, size, text); /* the fonts have no kana */
   const int pixels = Pixels(p, size * kReadableSize);
   return (Hand){.font = (int)face, .pixels = pixels < 6 ? 6 : pixels};
 }
@@ -580,7 +603,8 @@ void PascalPaint_Picture(PascalPaint *p, const uint32_t *source, int stride, int
                          float y, float w, float h) {
   static Step across[kMaxTarget];
   static uint32_t lines[2][kMaxTarget];
-  int kept[2] = {-1, -1};
+  int kept[2] = {-2, -2}; /* none, and none that comes before the first */
+  bool repeats = false; /* the later of the two lines is the same as the one before */
   const int full_left = Pixels(p, x), full_top = Pixels(p, y), full_right = Pixels(p, x + w),
       full_bottom = Pixels(p, y + h);
   const int left = Clamp(full_left, 0, p->pixel_width), right = Clamp(full_right, 0, p->pixel_width);
@@ -595,14 +619,56 @@ void PascalPaint_Picture(PascalPaint *p, const uint32_t *source, int stride, int
     for (int k = 0; k < (down.next ? 2 : 1); k++) {
       const int row = down.at + k;
       if (kept[row & 1] == row) continue;
-      Enlarge(source + (size_t)row * stride, across, count, lines[row & 1]);
+      const uint32_t *from = source + (size_t)row * stride;
+      repeats = kept[~row & 1] == row - 1 && !memcmp(from + sx, from - stride + sx, (size_t)sw * sizeof(*from));
+      if (repeats) memcpy(lines[row & 1], lines[~row & 1], (size_t)count * sizeof(**lines));
+      else Enlarge(from, across, count, lines[row & 1]);
       kept[row & 1] = row;
     }
     uint32_t *to = p->pixels + (size_t)i * p->pixel_width + left;
     const uint32_t *a = lines[down.at & 1], *b = lines[(down.at + 1) & 1];
-    if (!down.next) memcpy(to, a, (size_t)count * sizeof(*to));
+    if (!down.next || repeats) memcpy(to, a, (size_t)count * sizeof(*to));
     else
       for (int k = 0; k < count; k++) to[k] = Lerp(a[k], b[k], down.next);
+  }
+}
+
+void PascalPaint_Cutout(PascalPaint *p, const uint32_t *source, int stride, int sx, int sy, int sw, int sh, float x,
+                        float y, float w, float h, float strength) {
+  static Step across[kMaxTarget];
+  const int full_left = Pixels(p, x), full_top = Pixels(p, y), full_right = Pixels(p, x + w),
+      full_bottom = Pixels(p, y + h);
+  const int left = Clamp(full_left, 0, p->pixel_width), right = Clamp(full_right, 0, p->pixel_width);
+  const int top = Clamp(full_top, 0, p->pixel_height), bottom = Clamp(full_bottom, 0, p->pixel_height);
+  const int count = right - left < kMaxTarget ? right - left : kMaxTarget;
+  if (count <= 0 || bottom <= top) return;
+  const float per_x = (float)sw / (float)(full_right - full_left), per_y = (float)sh / (float)(full_bottom - full_top);
+  FindSteps(across, count, (float)sx + (float)(left - full_left) * per_x, per_x, sx, sx + sw - 1);
+  for (int i = top; i < bottom; i++) {
+    Step down;
+    FindSteps(&down, 1, (float)sy + (float)(i - full_top) * per_y, per_y, sy, sy + sh - 1);
+    const uint32_t *a = source + (size_t)down.at * stride, *b = down.next ? a + stride : a;
+    uint32_t *to = p->pixels + (size_t)i * p->pixel_width + left;
+    for (int k = 0; k < count; k++) {
+      const int at = across[k].at, next = across[k].next ? at + 1 : at;
+      if (next == at && a == b) { /* one pixel of the source, as nearly everywhere */
+        if (a[at] >> 24) Blend(&to[k], a[at], (unsigned)(255 * strength * p->fade));
+        continue;
+      }
+      const uint32_t from[4] = {a[at], a[next], b[at], b[next]};
+      if (!((from[0] | from[1] | from[2] | from[3]) >> 24)) continue;
+      const unsigned u = across[k].next, v = down.next;
+      const unsigned part[4] = {(256 - u) * (256 - v), u * (256 - v), (256 - u) * v, u * v};
+      uint32_t seen = 0, red = 0, green = 0, blue = 0; /* of 65536 */
+      for (int n = 0; n < 4; n++) {
+        if (!(from[n] >> 24)) continue;
+        seen += part[n];
+        red += (from[n] >> 16 & 255) * part[n], green += (from[n] >> 8 & 255) * part[n];
+        blue += (from[n] & 255) * part[n];
+      }
+      if (seen) Blend(&to[k], red / seen << 16 | green / seen << 8 | blue / seen,
+                      (unsigned)((float)seen / 65536 * 255 * strength * p->fade));
+    }
   }
 }
 

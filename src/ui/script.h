@@ -31,7 +31,7 @@ typedef struct PascalLabel {
   int row, rows;       /* which of the given rows it replaces */
   int first, last;     /* columns; for dialogue, those of the widest row */
   int shown;           /* bytes of the English to show while the game is typing */
-  char english[kPascalMaxEnglish];
+  char english[kPascalMaxEnglish]; /* from PascalScript_Transcribe, a message in the game's own characters */
   const char *brief;   /* a shorter form of a name for narrow columns, or NULL */
   PascalThing thing;   /* for a name; `number` is its place in the game's table */
   int number;
@@ -77,6 +77,9 @@ const char *PascalScript_NameOf(PascalThing thing, int number);
  * for single kana, as on the screen where the player types a name. */
 int PascalScript_Translate(const PascalTextRow *rows, int count, bool dialogue, bool letters,
                            PascalLabel *labels, int max);
+/* The same, but with whole messages in the game's own characters (see ui/cells.h), and without pages. Names are in
+ * English here too. */
+int PascalScript_Transcribe(const PascalTextRow *rows, int count, PascalLabel *labels, int max);
 /* The rows the last scene has typed so far: it draws them with sprites, so they
  * are rebuilt from the script. Returns how many, 0 outside that scene. */
 int PascalScript_SpriteRows(PascalTextRow *rows, int max);
@@ -85,5 +88,8 @@ int PascalScript_GameOverRows(PascalTextRow *rows);
 
 /* A name of up to eight characters as the game stores it, in letters. */
 void PascalScript_Name(const uint8_t *name, char *out, size_t size);
+/* The same in the game's own characters, false if there is none; and the name of an entry of its tables, or NULL. */
+bool PascalScript_OriginalName(const uint8_t *name, char *out, size_t size);
+const char *PascalScript_OriginalNameOf(PascalThing thing, int number);
 struct PascalRollback;
 void PascalScript_Rollback(struct PascalRollback *r);

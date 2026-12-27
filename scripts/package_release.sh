@@ -141,7 +141,7 @@ allowed_imgs = {
     Path(p).name for p in ui_tracked
     if (p.startswith("assets/common/img/") or p.startswith("assets/consoles/snes/img/"))
     and not p.endswith(".md")
-}
+} | {"brand_game.tga"}
 src_fonts = exe_dir / "assets" / "fonts"
 src_imgs = exe_dir / "assets" / "img"
 if not src_fonts.is_dir():
@@ -155,6 +155,12 @@ if src_imgs.is_dir():
     for item in sorted(src_imgs.iterdir()):
         if item.is_file() and item.name in allowed_imgs:
             shutil.copy2(item, clean_dir / "assets" / "img" / item.name)
+src_icons = ROOT_ICONS = Path("assets/icons")
+if src_icons.is_dir():
+    (clean_dir / "icons").mkdir(parents=True, exist_ok=True)
+    for item in sorted(src_icons.iterdir()):
+        if item.is_file():
+            shutil.copy2(item, clean_dir / "icons" / item.name)
 PY
 
 PACK="${RETCOMM_TOOLCHAIN_DIR:-${TOOLCHAIN_DIR:-}}"

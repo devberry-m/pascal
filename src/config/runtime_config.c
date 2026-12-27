@@ -13,7 +13,8 @@
 #define PASCAL_CONFIG_FILE "pascal.ini"
 #define PASCAL_CONFIG_TEMP "pascal.ini.tmp"
 
-PascalRuntimeConfig g_pascal_config = {.encounter_rate = 100, .magnetite_use = 100};
+PascalRuntimeConfig g_pascal_config = {.encounter_rate = 100, .magnetite_use = 100, .difficulty = 1,
+                                      .damage_taken = 100, .damage_dealt = 100, .experience = 100, .money = 100};
 static bool s_new = true;
 static struct { bool on; PascalRuntimeConfig before; } s_held;
 
@@ -28,8 +29,21 @@ static const struct {
   {"English", &g_pascal_config.english, 1},
   {"Script", &g_pascal_config.script, 4},
   {"EncounterRate", &g_pascal_config.encounter_rate, 200},
-  {"MagnetiteUse", &g_pascal_config.magnetite_use, 100},
+  {"MagnetiteUse", &g_pascal_config.magnetite_use, 200},
+  {"Difficulty", &g_pascal_config.difficulty, 3},
+  {"DamageTaken", &g_pascal_config.damage_taken, 200},
+  {"DamageDealt", &g_pascal_config.damage_dealt, 200},
+  {"Experience", &g_pascal_config.experience, 200},
+  {"Money", &g_pascal_config.money, 200},
+  {"LevelCap", &g_pascal_config.level_cap, 1},
+  {"BattleItems", &g_pascal_config.battle_items, 4},
+  {"PartyDemons", &g_pascal_config.party_demons, 3},
+  {"Nuzlocke", &g_pascal_config.nuzlocke, 1},
+  {"RandomItems", &g_pascal_config.randomizer, 2},
+  {"RandomDemons", &g_pascal_config.random_demons, 1},
+  {"Seed", &g_pascal_config.seed, 65535},
   {"SpellFixes", &g_pascal_config.spell_fixes, 1},
+  {"BugFixes", &g_pascal_config.bug_fixes, 1},
   {"FastSteps", &g_pascal_config.fast_steps, 1},
   {"MessageSpeed", &g_pascal_config.message_speed, 2},
   {"SortItems", &g_pascal_config.sort_items, 1},
@@ -41,7 +55,8 @@ static const struct {
   {"Speech", &g_pascal_config.speech, 1},
   {"Ruleset", &g_pascal_config.preset, kPascalPreset_Custom - 1},
   {"OwnRules", &g_pascal_config.own_rules, 1},
-  {"Remaster", &g_pascal_config.remaster, 1},
+  {"Remaster", &g_pascal_config.remaster, kPascalScreenMode_Count - 1},
+  {"SecondScreen", &g_pascal_config.second_screen, 1},
   {"Descriptions", &g_pascal_config.descriptions, 1},
   {"AlignmentHints", &g_pascal_config.alignment_hints, 3},
   {"AreaMap", &g_pascal_config.area_map, 2},

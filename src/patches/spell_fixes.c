@@ -7,6 +7,7 @@
 #include "mod_hook.h"
 #include "mod_operand.h"
 #include "patches/arm.h"
+#include "patches/limits.h"
 
 enum { kSabbatma = 0x3D, kSabbatmaon = 0x3E, kFirstRow = 0x1F /* of two tables for the spells of support */ };
 
@@ -119,7 +120,8 @@ static int Room(void) {
     demons += record >= kFirstDemon;
     promised += Promised(record) >= 0;
   }
-  const int most = g_ram[kFlags + kFourthDemon / 8] >> kFourthDemon % 8 & 1 ? 4 : 3;
+  int most = g_ram[kFlags + kFourthDemon / 8] >> kFourthDemon % 8 & 1 ? 4 : 3;
+  if (most > PascalLimits_Demons()) most = PascalLimits_Demons();
   const int places = kPlaces - members, more = most - demons;
   return (places < more ? places : more) - promised;
 }

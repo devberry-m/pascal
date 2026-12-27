@@ -19,6 +19,7 @@
 #include "remaster/map.h"
 #include "remaster/remaster.h"
 #include "sdl_compat.h"
+#include "ui/cells.h"
 #include "ui/menu_pad.h"
 #include "ui/script.h"
 #include "ui/settings_menu.h"
@@ -82,7 +83,7 @@ static bool Offered(Tab tab) {
     case kTab_Map: return g_pascal_config.area_map;
     case kTab_Goals: return g_pascal_config.journal;
     case kTab_Demons: return g_pascal_config.compendium;
-    case kTab_Fusion: return g_pascal_config.fusion_results && g_pascal_config.english; /* as the setting says */
+    case kTab_Fusion: return g_pascal_config.fusion_results;
     default: return true;
   }
 }
@@ -198,7 +199,7 @@ static void Press(Key key) {
 /* ---- Input ---- */
 
 static bool Allowed(void) {
-  return g_pascal_config.remaster && !PascalMenu_IsOpen() && PascalRemaster_Ready();
+  return PascalConfig_IsWide() && !PascalMenu_IsOpen() && PascalRemaster_Ready();
 }
 
 bool PascalBook_Show(void) {
@@ -206,11 +207,16 @@ bool PascalBook_Show(void) {
   return s_book.open;
 }
 
+bool PascalBook_ShowMap(void) {
+  if (!s_book.open && Allowed() && Offered(kTab_Map)) Open(kTab_Map);
+  return s_book.open;
+}
+
 void PascalBook_Close(void) {
   if (s_book.open) s_book.open = false, s_book.leaving = true;
 }
 
-bool PascalBook_CanShow(void) { return g_pascal_config.remaster && PascalRemaster_Ready(); }
+bool PascalBook_CanShow(void) { return PascalConfig_IsWide() && PascalRemaster_Ready(); }
 
 bool PascalBook_HandleEvent(const union SDL_Event *event) {
   if (event->type != SDL_KEYDOWN) return false;
@@ -365,63 +371,6 @@ static void Empty(PascalPaint *p, float x, float y, float w, const char *text) {
   PascalPaint_Paragraph(p, kPascalFace_Text, 32, x + kPad, y + 24, w - 2 * kPad, PascalTheme_Dim(), text, -1, true);
 }
 
-static void Legend(PascalPaint *p, int area, float x, float y, float bottom) {
-  bool there[kPascalPlace_Count] = {false};
-  int left, top, right, low;
-  if (!PascalPlaces_AreaBounds(area, &left, &top, &right, &low)) return;
-  for (int j = top; j <= low; j++)
-    for (int i = left; i <= right; i++) {
-      PascalPlace place;
-      if (PascalPlaces_Area(i, j) == area && PascalPlaces_Visited(i, j) &&
-          PascalPlaces_At(i, j, &place)) there[place.kind] = true;
-    }
-  const PascalJournalEntry *goal = g_pascal_config.journal ? PascalJournal_Current() : NULL;
-  for (int i = 0; goal && i < goal->place_count; i++) {
-    if (goal->places[i].city || PascalPlaces_Area(goal->places[i].x, goal->places[i].y) != area) continue;
-    PascalMap_QuestMark(p, x + 14, y + 17, 28, true);
-    PascalPaint_Text(p, kPascalFace_Text, 25, x + 40, y + 2, kPascalAlign_Left, PascalTheme_Text(), "Your quest");
-    y += 36;
-    break;
-  }
-  for (int kind = 0; kind < kPascalPlace_Count && y < bottom; kind++) {
-    const char *words = PascalMap_Legend(kind);
-    if (!there[kind] || !words) continue;
-    PascalMap_Mark(p, kind, x + 14, y + 17, 28, false);
-    PascalPaint_Text(p, kPascalFace_Text, 25, x + 40, y + 2, kPascalAlign_Left, PascalTheme_Text(), words);
-    y += 36;
-  }
-  if (y >= bottom || !PascalMap_MoreToSee(area)) return;
-  PascalMap_UnexploredMark(p, x + 14, y + 17, 28);
-  PascalPaint_Text(p, kPascalFace_Text, 25, x + 40, y + 2, kPascalAlign_Left, PascalTheme_Text(), "Not explored yet");
-}
-
-typedef struct Box { float x, y, w, h; const char *name; } Box;
-
-/* Writes a name beside a point where it covers no other, or not at all. */
-static void Name(PascalPaint *p, Box *box, int *boxes, int most, float x, float y, float away, uint32_t ink,
-                 const char *name) {
-  enum { kSize = 21, kNear = 90 };
-  const float w = PascalPaint_TextWidth(p, kPascalFace_Strong, kSize, name), h = kSize * 1.2f;
-  const float at[][2] = {{x + away, y - h / 2}, {x - away - w, y - h / 2}, {x - w / 2, y - away - h},
-                         {x - w / 2, y + away},
-                         {x + away, y + away / 2}, {x + away, y - away / 2 - h}, {x - away - w, y + away / 2},
-                             {x - away - w, y - away / 2 - h}};
-  for (int i = 0; i < *boxes; i++)
-    /* its other door */
-    if (box[i].name && !strcmp(box[i].name, name) && fabsf(box[i].x - x) < kNear && fabsf(box[i].y - y) < kNear) return;
-  for (int i = 0; *boxes < most && i < (int)(sizeof(at) / sizeof(at[0])); i++) {
-    bool free = true;
-    for (int k = 0; k < *boxes && free; k++)
-      free = at[i][0] > box[k].x + box[k].w || at[i][0] + w < box[k].x || at[i][1] > box[k].y + box[k].h ||
-          at[i][1] + h < box[k].y;
-    if (!free) continue;
-    box[(*boxes)++] = (Box){at[i][0], at[i][1], w, h, name};
-    PascalUi_Box(p, kPascalBox_Tag, at[i][0] - 5, at[i][1], w + 10, h, 0);
-    PascalPaint_Text(p, kPascalFace_Strong, kSize, at[i][0], at[i][1], kPascalAlign_Left, ink, name);
-    return;
-  }
-}
-
 static void AddMark(int x, int y) {
   if (s_book.marks < kMostMarks) s_book.mark[s_book.marks].x = (uint8_t)x, s_book.mark[s_book.marks++].y = (uint8_t)y;
 }
@@ -467,7 +416,7 @@ static const char *Obstacle(int from_x, int from_y, int to_x, int to_y) {
         PascalPlaces_Route(from_x, from_y, before[at] % kPascalMapWidth, before[at] / kPascalMapWidth, way, 4,
                            true) < 0)
       return PascalMap_Legend(place.kind) ? PascalMap_Legend(place.kind) : place.kind == kPascalPlace_Door
-          ? "A guarded door" : "Somebody";
+          ? "Guarded door" : "Someone";
   }
   return NULL;
 }
@@ -480,58 +429,34 @@ static void Info(PascalPaint *p, float x, float bottom, float w, const char *wha
   const float y = bottom - kHeight;
   PascalUi_Box(p, kPascalBox_Window, x, y, w, kHeight, PascalTheme_Edge());
   if (!s_book.can_go) snprintf(text, sizeof(text), "%s", elsewhere);
-  else if (length < 0 && obstacle) snprintf(text, sizeof(text), "In the way: %s", obstacle);
+  else if (length < 0 && obstacle) snprintf(text, sizeof(text), "Blocked by: %s", obstacle);
   else if (length < 0) snprintf(text, sizeof(text), "%s", none);
   else if (length == 0) snprintf(text, sizeof(text), "You are here");
   else if (!g_pascal_config.auto_walk) snprintf(text, sizeof(text), "%d step%s away", length, length == 1 ? "" : "s");
   else snprintf(text, sizeof(text), "%d step%s  \xC2\xB7  %s: go there", length, length == 1 ? "" : "s", s_pad
                 ? s_accept : "Enter");
   Tell("%s%s%s", what ? what : "", what && *what ? ", " : "", text);
-  const float used = PascalPaint_TextWidth(p, kPascalFace_Text, 27, text);
+  const char *way = PascalUi_WithSides(text);
+  const float used = PascalPaint_TextWidth(p, kPascalFace_Text, 27, way);
   PascalPaint_Text(p, kPascalFace_Text, 27, x + w - 20, y + 11, kPascalAlign_Right, s_book.can_go && length > 0
-                   ? PascalTheme_Good() : PascalTheme_Dim(), text);
+                   ? PascalTheme_Good() : PascalTheme_Dim(), way);
   if (what && *what) PascalPaint_TextFit(p, kPascalFace_Strong, 29, x + 20, y + 9, w - used - 70, kPascalAlign_Left,
-                                         PascalTheme_Text(), what);
+                                         PascalTheme_Text(), PascalUi_WithSides(what));
 }
 
 static void DrawCityMap(PascalFrame *f, float x, float y, float w, float h) {
-  static const uint32_t kInk[] = {0, 0xFF5B5636, 0xFF6E727C, 0xFF8A7A58, 0xFF4A4636, 0xFF3C5590, 0xFF9AA39A,
-                                  0xFFEBE08A, 0xFF5B5636};
   enum { kMost = 160 };
   static PascalEntrance entrance[kMost];
-  static Box box[2 * kMost + 1];
-  int boxes = 0;
   PascalPaint *p = &f->paint;
   int left, top, right, bottom, hx, hy;
   PascalCity_Bounds(&left, &top, &right, &bottom);
   PascalCity_Here(&hx, &hy);
-  const float cell = fminf(w / (float)(right - left + 1), h / (float)(bottom - top + 1));
-  const float ox = x + (w - cell * (float)(right - left + 1)) / 2, oy = y + (h - cell * (float)(bottom - top + 1)) / 2;
-  for (int j = top; j <= bottom; j++)
-    for (int i = left; i <= right; i++) {
-      const PascalCityKind kind = PascalCity_Tile(i, j).kind;
-      const uint32_t ink = kind == kPascalCity_Entrance ? kInk[kPascalCity_Buildings] : kInk[kind];
-      if (ink) PascalPaint_Fill(p, ox + (float)(i - left) * cell, oy + (float)(j - top) * cell, cell + 0.4f,
-                                cell + 0.4f, ink);
-    }
-  const int count = PascalCity_Entrances(entrance, kMost);
-  const PascalJournalEntry *goal = g_pascal_config.journal ? PascalJournal_Current() : NULL;
-  const float dot = fmaxf(cell * 0.6f, 5);
-  for (int i = 0; i < count; i++) {
-    const PascalEntrance *e = &entrance[i];
-    if (!e->visited || !e->open) continue;
-    const float ex = ox + ((float)(e->x - left) + 0.5f) * cell, ey = oy + ((float)(e->y - top) + 0.5f) * cell;
-    PascalIcon_Draw(p, kPascalIcon_Entrance, ex, ey, 30, 0xFFEBE08A);
-    box[boxes++] = (Box){ex - dot, ey - dot, 2 * dot, 2 * dot, NULL};
-  }
-  for (int i = 0; goal && i < goal->place_count; i++)
-    if (goal->places[i].city)
-      PascalIcon_Draw(p, kPascalIcon_Quest, ox + ((float)(goal->places[i].x - left) + 0.5f) * cell,
-                      oy + ((float)(goal->places[i].y - top) + 0.5f) * cell, 30, PascalTheme_Gold());
-  const float mx = ox + ((float)(hx - left) + 0.5f) * cell, my = oy + ((float)(hy - top) + 0.5f) * cell;
   /* inside, the game does not say where in the city that is */
   const bool outside = f->page->screen == kPascalScreen_City;
-  if (outside) box[boxes++] = (Box){mx - 10, my - 10, 20, 20, NULL};
+  PascalMapView view = {.x = x, .y = y, .w = w, .h = h, .here_x = outside ? hx : -1, .here_y = hy};
+  PascalMap_DrawCity(p, &view);
+  const int count = PascalCity_Entrances(entrance, kMost);
+  const PascalJournalEntry *goal = g_pascal_config.journal ? PascalJournal_Current() : NULL;
   s_book.left = left, s_book.top = top, s_book.right = right, s_book.bottom = bottom, s_book.can_go = outside;
   s_book.marks = 0;
   for (int i = 0; i < count; i++) if (entrance[i].visited && entrance[i].open) AddMark(entrance[i].x, entrance[i].y);
@@ -541,15 +466,10 @@ static void DrawCityMap(PascalFrame *f, float x, float y, float w, float h) {
     const int last = s_book.marks - 1;
     s_book.px = outside ? hx : last >= 0 ? s_book.mark[last].x : (left + right) / 2;
     s_book.py = outside ? hy : last >= 0 ? s_book.mark[last].y : (top + bottom) / 2;
+    return;
   }
-  for (int i = 0; i < count; i++)
-    if (entrance[i].visited && entrance[i].open)
-      Name(p, box, &boxes, 2 * kMost + 1, ox + ((float)(entrance[i].x - left) + 0.5f) * cell,
-           oy + ((float)(entrance[i].y - top) + 0.5f) * cell,
-           dot + 7, 0xFFFFFFFF, entrance[i].name);
-  if (outside) PascalIcon_Draw(p, kPascalIcon_Here, mx, my, 30, 0xFF3C9CFF);
-  if (!s_book.pointing) return;
-  Cursor(p, ox + (float)(s_book.px - left) * cell, oy + (float)(s_book.py - top) * cell, cell);
+  Cursor(p, x + w / 2 + ((float)s_book.px - view.center_x) * view.cell,
+         y + h / 2 + ((float)s_book.py - view.center_y) * view.cell, view.cell);
   const char *name = NULL;
   for (int i = 0; i < count; i++)
     if (entrance[i].x == s_book.px && entrance[i].y == s_book.py && entrance[i].visited) name = entrance[i].name;
@@ -561,7 +481,7 @@ static void DrawCityMap(PascalFrame *f, float x, float y, float w, float h) {
     length = PascalCity_Route(hx, hy, to_x, to_y, way, sizeof(way));
   }
   Info(p, x, y + h + 64, w, name ? name : PascalCity_District(s_book.px, s_book.py), length, "You are not in the city",
-       "No street leads there from here", NULL);
+       "No route there from here", NULL);
 }
 
 static void MapPage(PascalFrame *f, float x, float y, float w, float h) {
@@ -584,7 +504,7 @@ static void MapPage(PascalFrame *f, float x, float y, float w, float h) {
   const int rows = count + 1 + s_book.others, first = Scroll(kTab_Map, rows, kShown);
   float line = y + 20;
   if (count) PascalPaint_TextFit(p, kPascalFace_Strong, 32, x + kPad, line, kSide - 2 * kPad, kPascalAlign_Left,
-                                 PascalTheme_Gold(), PascalPlaces_AreaName(s_book.area));
+                                 PascalTheme_Gold(), PascalUi_WithSides(PascalPlaces_AreaName(s_book.area)));
   line += count ? 52 : 0;
   for (int i = first; i < rows && i < first + kShown; i++, line += kRow) {
     char text[64] = "City";
@@ -598,7 +518,8 @@ static void MapPage(PascalFrame *f, float x, float y, float w, float h) {
       PascalPaint_Text(p, kPascalFace_Text, 25, x + kSide - kPad, line + 6, kPascalAlign_Right,
                        PascalTheme_RowInk(i == *row, PascalTheme_Dim()), text);
       PascalPaint_TextFit(p, kPascalFace_Text, 27, x + kPad, line + 4, kSide - 2 * kPad - 60, kPascalAlign_Left,
-                          PascalTheme_RowInk(i == *row, PascalTheme_Dim()), PascalPlaces_AreaName(one));
+                          PascalTheme_RowInk(i == *row, PascalTheme_Dim()),
+                          PascalUi_WithSides(PascalPlaces_AreaName(one)));
       continue;
     }
     PascalPaint_Text(p, kPascalFace_Text, 30, x + kPad, line + 2, kPascalAlign_Left, PascalTheme_Text(), text);
@@ -607,9 +528,9 @@ static void MapPage(PascalFrame *f, float x, float y, float w, float h) {
                        "you are here");
   }
   char keys[80];
-  if (s_book.pointing) snprintf(keys, sizeof(keys), "%s: next mark   %s: back", s_pad ? "Shoulders" : "Q, E", s_pad
+  if (s_book.pointing) snprintf(keys, sizeof(keys), "%s: next marker   %s: back", s_pad ? "Shoulders" : "Q, E", s_pad
                                 ? s_back : "Esc");
-  else snprintf(keys, sizeof(keys), "%s: point at the map", s_pad ? s_accept : "Enter");
+  else snprintf(keys, sizeof(keys), "%s: choose a spot", s_pad ? s_accept : "Enter");
   PascalPaint_Text(p, kPascalFace_Text, 22, x + kPad, y + h - 40, kPascalAlign_Left, PascalTheme_Dim(), keys);
   s_book.right = -1, s_book.left = 0; /* nothing to point at, until there is */
   if (*row == count) {
@@ -617,14 +538,9 @@ static void MapPage(PascalFrame *f, float x, float y, float w, float h) {
     return;
   }
   const int area = *row < count ? known[*row] : s_book.other[*row - count - 1];
-  Legend(p, area, x + kPad, line + 24, y + h - 80);
-  int left, top, right, bottom, l = 999, t = 999, r = -1, b = -1;
-  if (!PascalPlaces_AreaBounds(area, &left, &top, &right, &bottom)) return;
-  for (int j = top; j <= bottom; j++)
-    for (int i = left; i <= right; i++)
-      if (PascalPlaces_Area(i, j) == area && PascalPlaces_Visited(i, j))
-        l = i < l ? i : l, r = i > r ? i : r, t = j < t ? j : t, b = j > b ? j : b;
-  if (r < 0) return;
+  PascalMap_DrawLegend(p, area, x + kPad, line + 24, y + h - 80);
+  int l, t, r, b;
+  if (!PascalMap_KnownBounds(area, &l, &t, &r, &b)) return;
   const float cell = fminf(fminf(mw / (float)(r - l + 3), mh / (float)(b - t + 3)), 60);
   const bool here = inside && PascalPlaces_Area(hx, hy) == area;
   const PascalMapView view = {.area = area, .x = mx, .y = my, .w = mw, .h = mh, .cell = cell,
@@ -680,7 +596,7 @@ static void MapPage(PascalFrame *f, float x, float y, float w, float h) {
   for (int i = 0; goal && i < goal->place_count; i++)
     if (!goal->places[i].city && goal->places[i].x == s_book.px && goal->places[i].y == s_book.py) what = goal->title;
   Info(p, mx, y + h - 8, mw, what, length, "You are not on this floor",
-       PascalPlaces_Visited(s_book.px, s_book.py) ? "No known way" : "Not explored yet", obstacle);
+       PascalPlaces_Visited(s_book.px, s_book.py) ? "No known route" : "Not explored yet", obstacle);
 }
 
 typedef enum Goal { kGoal_Open, kGoal_Side, kGoal_Done } Goal;
@@ -706,7 +622,7 @@ static void GoalsPage(PascalFrame *f, float x, float y, float w, float h) {
   static PascalJournalEntry entry[kPascalJournalMax];
   PascalPaint *p = &f->paint;
   int order[kPascalJournalMax], n = 0;
-  const int count = PascalJournal_Read(entry, kPascalJournalMax);
+  const int count = PascalJournal_Read(entry, kPascalJournalMax, g_pascal_config.english);
   const float left = w * 0.44f, rx = x + left + 16, rw = w - left - 16;
   PascalUi_Box(p, kPascalBox_Inset, x, y, left, h, PascalTheme_Edge());
   PascalUi_Box(p, kPascalBox_Inset, rx, y, rw, h, PascalTheme_Edge());
@@ -715,7 +631,7 @@ static void GoalsPage(PascalFrame *f, float x, float y, float w, float h) {
   for (int i = 0; i < count; i++) if (!entry[i].done && !entry[i].current) order[n++] = i;
   for (int i = count - 1; i >= 0; i--) if (entry[i].done) order[n++] = i;
   if (!n) {
-    Empty(p, x, y, left, "Nothing to do yet.");
+    Empty(p, x, y, left, "No quests yet.");
     return;
   }
   enum { kKey = 58 };
@@ -727,20 +643,23 @@ static void GoalsPage(PascalFrame *f, float x, float y, float w, float h) {
     if (i == chosen) Bar(p, x + kPad, line, left - 2 * kPad, kRow - 4);
     GoalMark(p, e->done ? kGoal_Done : e->side ? kGoal_Side : kGoal_Open, x + kPad + 10, line + 21);
     PascalPaint_TextFit(p, kPascalFace_Text, 30, x + kPad + 34, line + 2, left - 2 * kPad - 34, kPascalAlign_Left,
-                        e->done ? PascalTheme_RowInk(i == chosen, PascalTheme_Dim()) : PascalTheme_Text(), e->title);
+                        e->done ? PascalTheme_RowInk(i == chosen, PascalTheme_Dim()) : PascalTheme_Text(),
+                        PascalUi_WithSides(e->title));
   }
   const PascalJournalEntry *e = &entry[order[chosen]];
   PascalPaint_TextFit(p, kPascalFace_Strong, 40, rx + kPad, y + 20, rw - 2 * kPad, kPascalAlign_Left,
-                      PascalTheme_Gold(),
-                      e->title);
+                      PascalTheme_Gold(), PascalUi_WithSides(e->title));
   char text[96];
   snprintf(text, sizeof(text), "%s%s", e->chapter ? e->chapter : "", e->done ? "  \xC2\xB7  done" : e->side
            ? "  \xC2\xB7  can be left undone" : "");
   PascalPaint_Text(p, kPascalFace_Text, 25, rx + kPad, y + 74, kPascalAlign_Left, PascalTheme_Dim(), text);
-  Tell("%s%s. %s", e->title, e->done ? ", done" : e->side ? ", optional" : "", e->text);
+  static PascalJournalEntry told[kPascalJournalMax]; /* the voice is English */
+  if (g_pascal_config.speech) PascalJournal_Read(told, kPascalJournalMax, true);
+  Tell("%s%s. %s", e->title, e->done ? ", done" : e->side ? ", optional" : "",
+       g_pascal_config.speech ? told[order[chosen]].text : e->text);
   float at = y + 124;
-  at += PascalPaint_Paragraph(p, kPascalFace_Text, 31, rx + kPad, at, rw - 2 * kPad, PascalTheme_Text(), e->text, -1,
-                              true) + 24;
+  at += PascalPaint_Paragraph(p, kPascalFace_Text, 31, rx + kPad, at, rw - 2 * kPad, PascalTheme_Text(),
+                              PascalUi_WithSides(e->text), -1, true) + 24;
   if (e->place_count) {
     PascalPaint_Text(p, kPascalFace_Strong, 27, rx + kPad, at, kPascalAlign_Left, PascalTheme_Gold(),
                      e->done ? "Where it was" : "Where to go");
@@ -754,7 +673,8 @@ static void GoalsPage(PascalFrame *f, float x, float y, float w, float h) {
     if (!g->city) PascalPlaces_FloorLabel(PascalPlaces_Area(g->x, g->y), floor_text, sizeof(floor_text));
     snprintf(text, sizeof(text), "%s%s%s%s", g->city ? "In the city: " : "", name, *floor_text ? ", " : "", floor_text);
     GoalMark(p, e->done ? kGoal_Done : e->side ? kGoal_Side : kGoal_Open, rx + kPad + 11, at + 20);
-    PascalPaint_Text(p, kPascalFace_Text, 27, rx + kPad + 30, at, kPascalAlign_Left, PascalTheme_Dim(), text);
+    PascalPaint_Text(p, kPascalFace_Text, 27, rx + kPad + 30, at, kPascalAlign_Left, PascalTheme_Dim(),
+                     PascalUi_WithSides(text));
   }
 }
 
@@ -763,14 +683,15 @@ static void LogPage(PascalFrame *f, float x, float y, float w, float h) {
   PascalUi_Box(p, kPascalBox_Inset, x, y, w, h, PascalTheme_Edge());
   const int count = PascalLog_Count();
   if (!count) {
-    Empty(p, x, y, w, "Nothing has been said since the game was started.");
+    Empty(p, x, y, w, "No messages since you started the game.");
     return;
   }
   int *row = &s_book.row[kTab_Log];
   /* The newest line is at the bottom; going up goes back in time. */
   if (*row > 0) *row = 0;
   if (*row < 1 - count) *row = 1 - count;
-  Tell("%s", PascalLog_Line(-*row));
+  const char *told = PascalLog_Line(-*row); /* the voice is English */
+  Tell("%s", PascalCell_In(told) ? "A line in Japanese" : told);
   float bottom = y + h - 24;
   const float inner = fminf(w - 2 * kPad, 1300);
   for (int i = -*row; i < count; i++) {
@@ -785,15 +706,24 @@ static void LogPage(PascalFrame *f, float x, float y, float w, float h) {
   }
 }
 
+/* By the alphabet, or by the order of the kana, for which a voicing mark makes no difference. */
+static int CompareNames(const char *a, const char *b) {
+  for (; PascalCell_At(a) && PascalCell_At(b); a += kPascalCell_Bytes, b += kPascalCell_Bytes) {
+    const int by = PascalCell_Tile(PascalCell_At(a)) - PascalCell_Tile(PascalCell_At(b));
+    if (by) return by;
+  }
+  return SDL_strcasecmp(a, b);
+}
+
 /* In the order that is set. What is the same there goes by level, then by number. */
 static int ByOrder(const void *a, const void *b) {
   const int m = *(const int *)a, n = *(const int *)b, order = g_pascal_config.demon_order;
   PascalDemon x, y;
   PascalDemon_Read(m, &x), PascalDemon_Read(n, &y);
   if (order == kPascalOrder_Name) {
-    const char *first = PascalScript_NameOf(kPascalThing_Demon, m);
-    const char *second = PascalScript_NameOf(kPascalThing_Demon, n);
-    const int by = SDL_strcasecmp(first ? first : "?", second ? second : "?");
+    const char *first = PascalUi_NameOf(kPascalThing_Demon, m);
+    const char *second = PascalUi_NameOf(kPascalThing_Demon, n);
+    const int by = CompareNames(first ? first : "?", second ? second : "?");
     if (by) return by;
   } else if (order == kPascalOrder_Race && x.race != y.race) {
     return x.race - y.race;
@@ -825,10 +755,10 @@ static float Homes(PascalPaint *p, int demon, float x, float y, float w) {
     if (*floor_text && !strstr(line[k], floor_text)) snprintf(line[k] + used, sizeof(line[k]) - used, " %s",
                                                               floor_text);
   }
-  if (lines) PascalPaint_Text(p, kPascalFace_Strong, 25, x, y, kPascalAlign_Left, PascalTheme_Gold(), "Met in");
+  if (lines) PascalPaint_Text(p, kPascalFace_Strong, 25, x, y, kPascalAlign_Left, PascalTheme_Gold(), "Appears in");
   for (int i = 0; i < lines; i++, y += 32)
     PascalPaint_TextFit(p, kPascalFace_Text, 25, x + kWords, y, w - kWords, kPascalAlign_Left, PascalTheme_Text(),
-                        line[i]);
+                        PascalUi_WithSides(line[i]));
   return y;
 }
 
@@ -853,18 +783,18 @@ static void Recipes(PascalPaint *p, int demon, float x, float y, float bottom) {
     qsort(pair, (size_t)count, sizeof(*pair), ByReach);
   }
   if (!count || y + 32 > bottom) return;
-  PascalPaint_Text(p, kPascalFace_Strong, 25, x, y, kPascalAlign_Left, PascalTheme_Gold(), "Made of");
+  PascalPaint_Text(p, kPascalFace_Strong, 25, x, y, kPascalAlign_Left, PascalTheme_Gold(), "Fused from");
   for (int i = 0; i < count && y + 32 <= bottom; i++, y += 32) {
     const int part[2] = {pair[i].a, pair[i].b};
     float at = x + kWords;
     if (i + 1 < count && y + 64 > bottom) {
       char text[48];
-      snprintf(text, sizeof(text), "and %d more ways", count - i);
+      snprintf(text, sizeof(text), "and %d more", count - i);
       PascalPaint_Text(p, kPascalFace_Text, 25, at, y, kPascalAlign_Left, PascalTheme_Dim(), text);
       return;
     }
     for (int k = 0; k < 2; k++) {
-      const char *name = PascalScript_NameOf(kPascalThing_Demon, part[k]);
+      const char *name = PascalUi_NameOf(kPascalThing_Demon, part[k]);
       const uint32_t ink = PascalDemon_Owned(part[k]) ? PascalTheme_Gold() : PascalDemon_Known(part[k])
           ? PascalTheme_Text()
           : PascalTheme_Dim();
@@ -921,7 +851,7 @@ static void DemonsPage(PascalFrame *f, float x, float y, float w, float h) {
   PascalUi_Box(p, kPascalBox_Inset, rx, y, rw, h, PascalTheme_Edge());
   if (!count) {
     Empty(p, x, y, left,
-          "Demons are written down here once they are in your party, or were beaten while the Devil Analyzer was on.");
+          "Demons appear here once they join your party or you defeat them with the Devil Analyzer on.");
     return;
   }
   enum { kHeading = 46 };
@@ -938,9 +868,11 @@ static void DemonsPage(PascalFrame *f, float x, float y, float w, float h) {
     PascalDemon d;
     PascalDemon_Read(list[i], &d);
     if (i == chosen) Bar(p, x + kPad, line, left - 2 * kPad, kRow - 4);
-    const char *name = PascalScript_NameOf(kPascalThing_Demon, list[i]),
-        *race = PascalScript_NameOf(kPascalThing_Class, d.race);
-    if (i == chosen) Tell("%s, %s, level %d%s. Sorted by %s", name ? name : "?", race ? race : "", d.level,
+    const char *name = PascalUi_NameOf(kPascalThing_Demon, list[i]),
+        *race = PascalUi_NameOf(kPascalThing_Class, d.race);
+    const char *called = PascalScript_NameOf(kPascalThing_Demon, list[i]), /* the voice is English */
+        *kind = PascalScript_NameOf(kPascalThing_Class, d.race);
+    if (i == chosen) Tell("%s, %s, level %d%s. Sorted by %s", called ? called : "?", kind ? kind : "", d.level,
                           PascalDemon_Owned(list[i]) ? ", in your party" : "", kOrders[order]);
     PascalPaint_TextFit(p, kPascalFace_Text, 24, x + kPad, line + 6, left * 0.3f, kPascalAlign_Left,
                         PascalTheme_RowInk(i == chosen, PascalTheme_Dim()), race ? race : "");
@@ -956,6 +888,18 @@ static void DemonsPage(PascalFrame *f, float x, float y, float w, float h) {
   Recipes(p, demon, rx + kPad, at + 8, y + h - 24);
 }
 
+/* What it is made of. */
+static void PlanParts(const PascalFusionPlan *n, bool aloud, char *text, size_t size) {
+  int used = 0;
+  *text = 0;
+  for (int k = 0; k < 3 && n->demons[k] >= 0 && used < (int)size; k++) {
+    const bool dog = n->demons[k] == PASCAL_FUSION_DOG;
+    const char *part = aloud ? dog ? "Pascal" : PascalScript_NameOf(kPascalThing_Demon, n->demons[k])
+                     : dog ? PascalUi_DogName() : PascalUi_NameOf(kPascalThing_Demon, n->demons[k]);
+    used += snprintf(text + used, size - (size_t)used, "%s%s", k ? " + " : "", part ? part : "?");
+  }
+}
+
 static void FusionPage(PascalFrame *f, float x, float y, float w, float h) {
   static PascalFusionPlan plan[256];
   static int count, made_at = -1;
@@ -966,7 +910,7 @@ static void FusionPage(PascalFrame *f, float x, float y, float w, float h) {
   PascalUi_Box(p, kPascalBox_Inset, x, y, left, h, PascalTheme_Edge());
   PascalUi_Box(p, kPascalBox_Inset, rx, y, rw, h, PascalTheme_Edge());
   if (!count) {
-    Empty(p, x, y, left, "Two demons are needed for a fusion. What yours could make is listed here.");
+    Empty(p, x, y, left, "You need two demons for a fusion. What yours can make will be listed here.");
     return;
   }
   const int room = (int)((h - 40) / kRow), first = Scroll(kTab_Fusion, count, room), chosen = s_book.row[kTab_Fusion];
@@ -974,7 +918,7 @@ static void FusionPage(PascalFrame *f, float x, float y, float w, float h) {
   char text[160];
   for (int i = first; i < count && i < first + room; i++, line += kRow) {
     const PascalFusionPlan *n = &plan[i];
-    const char *name = PascalScript_NameOf(kPascalThing_Demon, n->result.demon);
+    const char *name = PascalUi_NameOf(kPascalThing_Demon, n->result.demon);
     if (i == chosen) Bar(p, x + kPad, line, left - 2 * kPad, kRow - 4);
     snprintf(text, sizeof(text), "%d", n->result.level);
     PascalPaint_Text(p, kPascalFace_Text, 26, x + kPad + 34, line + 5, kPascalAlign_Right,
@@ -983,22 +927,20 @@ static void FusionPage(PascalFrame *f, float x, float y, float w, float h) {
                         n->result.allowed ? PascalTheme_Text()
                             : PascalTheme_RowInk(i == chosen, PascalTheme_Dim()),
                         name ? name : "?");
-    int used = 0;
-    for (int k = 0; k < 3 && n->demons[k] >= 0; k++) {
-      const char *part = n->demons[k] == PASCAL_FUSION_DOG ? "Pascal"
-          : PascalScript_NameOf(kPascalThing_Demon, n->demons[k]);
-      used += snprintf(text + used, sizeof(text) - (size_t)used, "%s%s", k ? " + " : "", part ? part : "?");
-      if (used >= (int)sizeof(text)) break;
+    if (i == chosen) { /* the voice is English */
+      const char *called = PascalScript_NameOf(kPascalThing_Demon, n->result.demon);
+      PlanParts(n, true, text, sizeof(text));
+      Tell("%s, level %d, from %s", called ? called : "?", n->result.level, text);
     }
-    if (i == chosen) Tell("%s, level %d, from %s", name ? name : "?", n->result.level, text);
+    PlanParts(n, false, text, sizeof(text));
     PascalPaint_TextFit(p, kPascalFace_Text, 24, x + kPad + 70 + left * 0.34f, line + 6, left * 0.66f - 2 * kPad - 72,
                         kPascalAlign_Left, PascalTheme_RowInk(i == chosen, PascalTheme_Dim()), text);
   }
   const PascalFusionPlan *n = &plan[chosen];
   const float at = y + 20 + PascalUi_DemonPage(p, n->result.demon, g_pascal_config.fusion_results == kPascalTell_All,
                                                rx + kPad, y + 20, rw - 2 * kPad) + 16;
-  const char *note = n->result.too_strong ? "Your level is too low for it." : n->result.twin ? "You have one already."
-                     : n->result.opposed ? "It stands against you and cannot be called." : NULL;
+  const char *note = n->result.too_strong ? "Your level is too low." : n->result.twin ? "You already have one."
+                     : n->result.opposed ? "Its alignment opposes yours, so you cannot summon it." : NULL;
   if (!note) return;
   PascalPaint_Text(p, kPascalFace_Strong, 27, rx + kPad, at, kPascalAlign_Left, PascalTheme_Bad(), note);
   const size_t told = strlen(s_row);

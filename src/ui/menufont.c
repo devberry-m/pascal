@@ -140,16 +140,23 @@ static int TileFor(int c) {
 }
 
 /* The font's ink is colour 3; colour 2 softens a few corners; 0 and 1 are paper. */
-static void ReadTile(int tile, PascalMenuGlyph *g) {
+static void ReadCell(int tile, PascalMenuGlyph *g) {
   static const uint8_t kInk[4] = {0, 0, 128, 255};
   const uint8_t *at = RomPtr(kFont + tile * 16);
+  for (int y = 0; y < 8; y++)
+    for (int x = 0; x < 8; x++)
+      g->row[y][x] = kInk[(at[2 * y] >> (7 - x) & 1) | (at[2 * y + 1] >> (7 - x) & 1) << 1];
+  g->width = 8;
+}
+
+/* The same without the empty columns at its sides. */
+static void ReadTile(int tile, PascalMenuGlyph *g) {
   int first = 8, last = -1;
+  ReadCell(tile, g);
   for (int y = 0; y < 8; y++)
     for (int x = 0; x < 8; x++) {
-      const uint8_t ink = kInk[(at[2 * y] >> (7 - x) & 1) | (at[2 * y + 1] >> (7 - x) & 1) << 1];
-      g->row[y][x] = ink;
-      if (ink && x < first) first = x;
-      if (ink && x > last) last = x;
+      if (g->row[y][x] && x < first) first = x;
+      if (g->row[y][x] && x > last) last = x;
     }
   g->width = last < first ? 0 : last - first + 1;
   for (int y = 0; y < 8; y++) {
@@ -180,6 +187,13 @@ static const PascalMenuGlyph *Glyphs(void) {
   static bool loaded;
   if (!loaded) Load(glyphs), loaded = true;
   return glyphs;
+}
+
+const PascalMenuGlyph *PascalMenuFont_Tile(int tile) {
+  static PascalMenuGlyph tiles[256];
+  PascalMenuGlyph *g = &tiles[tile & 0xFF];
+  if (!g->width) ReadCell(tile & 0xFF, g);
+  return g;
 }
 
 bool PascalMenuFont_Has(int codepoint) {

@@ -106,6 +106,10 @@ typedef struct PascalBattle {
  * original nothing reads those steps, and without the option for broken spells this is 0. */
 int PascalBattle_StepGap(int attacker, int target);
 
+/* Shared with the optional corrections to the battle routines. */
+int PascalBattle_ForceHigh(int attacker);
+bool PascalBattle_WallBlocks(int attacker, int side);
+
 /* False if no battle is on, or its enemies have not come yet. */
 bool PascalBattle_Read(PascalBattle *out);
 

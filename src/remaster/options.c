@@ -7,6 +7,7 @@
 #include "config/runtime_config.h"
 #include "remaster/book.h"
 #include "remaster/ui.h"
+#include "ui/second_window.h"
 
 /* The pages are laid out on 1920 by 1080 units, which go to the middle of windows of another shape. */
 enum { kWidth = 1920, kHeight = 1080, kHead = 112, kText = 30, kRow = 56 };
@@ -75,12 +76,12 @@ static void Header(PascalPaint *p, uint32_t color, const char *title, float *end
 }
 
 /* A value with an arrow at each side that leads somewhere. `right` is where the right arrow ends. */
-static void Value(PascalPaint *p, const PascalOption *o, float right, float y, float most, bool arrows, uint32_t ink,
-                  PascalMenuTarget row) {
+static void Value(PascalPaint *p, const PascalOption *o, bool asks, float right, float y, float most, bool arrows,
+                  uint32_t ink, PascalMenuTarget row) {
   enum { kArrow = 34 };
   const char *blocked = PascalOption_Blocked(o);
   const float used = PascalPaint_TextFit(p, kPascalFace_Text, kText, right - kArrow - 10, y, most, kPascalAlign_Right,
-                                         ink, blocked ? blocked : PascalOption_Value(o));
+                                         ink, asks ? "Confirm?" : blocked ? blocked : PascalOption_Value(o));
   if (blocked) return;
   const float left = right - kArrow - 10 - used;
   PascalMenuTarget target = row;
@@ -117,20 +118,24 @@ static float Note(PascalPaint *p, float x, float y, float w, uint32_t color, con
 static void GroupNotes(PascalPaint *p, PascalGroup group, float x, float y, float w) {
   static const char *const kNotes[kPascalGroupCount] = {
     [kPascalGroup_Challenge] =
-        "Enhanced and Experimental fix the broken spells. Every preset leaves the rest as it was in 1992.",
-    [kPascalGroup_Accessibility] = "The presets never change these.",
-    [kPascalGroup_Language] = "The presets never change this."};
+        "Presets do not change these. You can change them at any time, except Nuzlocke run.",
+    [kPascalGroup_Rules] =
+        "Enhanced and Experimental turn both fixes on. Every preset starts with the percentages at 100%.",
+    [kPascalGroup_Accessibility] = "Presets do not change these.",
+    [kPascalGroup_Language] = "Presets do not change this."};
   if (!kNotes[group] && group != kPascalGroup_Intel) return;
   PascalPaint_Fill(p, x, y, w, PascalPaint_Dot(p, 1), PascalTheme_Edge());
   y += 18;
   if (kNotes[group]) {
-    Note(p, x, y, w, PascalTheme_Dim(), kNotes[group]);
+    y += Note(p, x, y, w, PascalTheme_Dim(), kNotes[group]);
+    if (group == kPascalGroup_Challenge && PascalOptions_Losses())
+      Note(p, x, y, w, PascalTheme_Text(), PascalOptions_Losses());
     return;
   }
-  y += Note(p, x, y, w, PascalTheme_Gold(), "Intel shows what the original kept hidden.");
-  y += Note(p, x, y, w, PascalTheme_Text(), "Known means demons that were ever with you and those recorded in your "
+  y += Note(p, x, y, w, PascalTheme_Gold(), "Intel shows what the original game kept hidden.");
+  y += Note(p, x, y, w, PascalTheme_Text(), "Known demons are those that have been in your party or are recorded in your "
             "Devil Analyzer.");
-  Note(p, x, y, w, PascalTheme_Dim(), "A fusion that would freeze the game is always marked once results are shown.");
+  Note(p, x, y, w, PascalTheme_Dim(), "Fusion results always warn you about fusions that would freeze the game.");
 }
 
 static void Rows(PascalPaint *p, const PascalMenuView *v, float x, float y, float w, float h) {
@@ -148,7 +153,7 @@ static void Rows(PascalPaint *p, const PascalMenuView *v, float x, float y, floa
     Spot(x + 12, line, w - 24, kRow, row);
     PascalPaint_TextFit(p, kPascalFace_Text, kText, x + 52, line + 9, w * 0.46f, kPascalAlign_Left,
                         blocked && !here ? faint : PascalTheme_Text(), PascalOption_Label(o));
-    Value(p, o, x + w - 24, line + 9, w * 0.4f, here, ink, row);
+    Value(p, o, here && v->question, x + w - 24, line + 9, w * 0.4f, here, ink, row);
   }
   GroupNotes(p, v->group, x + 26, line + 20, w - 52);
 }
@@ -177,7 +182,8 @@ static void Details(PascalPaint *p, const PascalMenuView *v, const PascalPreview
   if (blocked) PascalPaint_Text(p, kPascalFace_Text, 28, x + w - 26, y + 3, kPascalAlign_Right, PascalTheme_Bad(),
                                 blocked);
   y += 48;
-  PascalPaint_Paragraph(p, kPascalFace_Text, 28, x + 26, y, w - 52, PascalTheme_Text(), PascalOption_Help(o), -1, true);
+  PascalPaint_Paragraph(p, kPascalFace_Text, 28, x + 26, y, w - 52, PascalTheme_Text(),
+                        v->question ? v->question : PascalOption_Help(o), -1, true);
 }
 
 static void Settings(PascalPaint *p, const PascalMenuView *v, const PascalPreview *preview) {
@@ -199,11 +205,11 @@ static void Settings(PascalPaint *p, const PascalMenuView *v, const PascalPrevie
                             PascalPreset_Name(now)) + 12;
   PascalPaint_Text(p, kPascalFace_Text, kText, right, s_top + 38, kPascalAlign_Right, PascalTheme_Dim(), "Preset:");
   for (int i = 0; i < kPascalGroupCount; i++) {
-    const float x = s_left + 40 + (float)i * 308;
+    const float x = s_left + 40 + (float)i * 264;
     const bool here = i == (int)v->group;
-    Button(p, x, s_top + 142, 300, here, here && v->place == kPascalMenuPlace_Groups,
+    Button(p, x, s_top + 142, 256, here, here && v->place == kPascalMenuPlace_Groups,
            PascalOptions_GroupName((PascalGroup)i));
-    Spot(x, s_top + 142, 300, 60, (PascalMenuTarget){kPascalMenuPlace_Groups, i, 0, false});
+    Spot(x, s_top + 142, 256, 60, (PascalMenuTarget){kPascalMenuPlace_Groups, i, 0, false});
   }
   Rows(p, v, s_left + 40, s_top + 232, 960, 706);
   if (v->about) AboutButton(p, v, s_left + 1036, s_top + 232, 844, 706);
@@ -244,8 +250,9 @@ static void Presets(PascalPaint *p, const PascalMenuView *v) {
   char text[160];
   float title;
   Header(p, PascalTheme_Text(), "How do you want to play?", &title);
-  snprintf(text, sizeof(text), "Every option can be toggled, mixed and matched at any time: %s opens the settings.",
-           PascalBook_PadThere() ? "a click of the right stick" : "Esc");
+  snprintf(text, sizeof(text), "You can change every setting at any time: %s opens the settings.",
+           PascalSecond_ShowsButtons() ? "the Settings button"
+           : PascalBook_PadThere() ? "a click of the right stick" : "Esc");
   const float right = s_left + kWidth - 48;
   PascalPaint_TextFit(p, kPascalFace_Text, 28, right, s_top + 40, right - title - 40, kPascalAlign_Right,
                       PascalTheme_Dim(), text);
@@ -259,19 +266,20 @@ static void Presets(PascalPaint *p, const PascalMenuView *v) {
   Spot(x, y, 1800, 62, row);
   const float label = PascalPaint_Text(p, kPascalFace_Text, kText, x + 26, y + 12, kPascalAlign_Left,
                                        PascalTheme_Text(), PascalOption_Label(language));
-  PascalPaint_Text(p, kPascalFace_Text, 26, x + 26 + label + 40, y + 15, kPascalAlign_Left,
-                   PascalTheme_RowInk(here, PascalTheme_Dim()), "T switches it at any time");
-  Value(p, language, x + 1780, y + 12, 600, true, here ? PascalTheme_Text() : PascalTheme_Good(), row);
+  if (!PascalSecond_ShowsButtons())
+    PascalPaint_Text(p, kPascalFace_Text, 26, x + 26 + label + 40, y + 15, kPascalAlign_Left,
+                     PascalTheme_RowInk(here, PascalTheme_Dim()), "Press T to switch at any time");
+  Value(p, language, false, x + 1780, y + 12, 600, true, here ? PascalTheme_Text() : PascalTheme_Good(), row);
 
   for (int i = 0; i < kPascalPresetCount; i++)
     Card(p, v, (PascalPreset)i, s_left + 60 + (float)i * 456, s_top + 228);
 
   const int changes = v->begun && v->card != kPascalPreset_Custom ? PascalPreset_Changes() : 0;
-  if (changes == 1) snprintf(text, sizeof(text), "This replaces the setting you changed yourself.");
-  else if (changes) snprintf(text, sizeof(text), "This replaces the %d settings you changed yourself.", changes);
+  if (changes == 1) snprintf(text, sizeof(text), "This replaces the setting you changed.");
+  else if (changes) snprintf(text, sizeof(text), "This replaces the %d settings you changed.", changes);
   else snprintf(text, sizeof(text), "%s", v->begun
                 ? "The first three keep encounters, prices and enemy strength as they were in 1992."
-                : "Only looking? The demo sandbox starts from a ready-made save.");
+                : "Just looking around? The demo sandbox starts from a ready-made save.");
   PascalPaint_TextFit(p, kPascalFace_Text, 28, x, s_top + 966, v->begun ? 1030 : 920, kPascalAlign_Left,
                       changes ? PascalTheme_Gold() : PascalTheme_Dim(), text);
   PascalPaint_Text(p, kPascalFace_Text, 24, x, s_top + 1018, kPascalAlign_Left, PascalTheme_Dim(),

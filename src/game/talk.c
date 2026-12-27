@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "common_rtl.h"
+#include "patches/run.h"
 
 /* ROM tables. */
 enum {
@@ -80,16 +81,17 @@ static void Write(PascalTalk *t) {
     [kPascalTalk_Unknown] = "",
     [kPascalTalk_CanJoin] = "Can join",
     [kPascalTalk_NeverJoins] = "Never joins",
-    [kPascalTalk_AlreadyHere] = "You have one already",
+    [kPascalTalk_AlreadyHere] = "You already have one",
     [kPascalTalk_NoRoom] = "No room for another demon",
-    [kPascalTalk_FullMoon] = "Will not listen at full moon",
-    [kPascalTalk_HeroUnwell] = "You are in no state to talk",
-    [kPascalTalk_NotInThisFight] = "Will not talk in this fight",
-    [kPascalTalk_Angered] = "Angry: no more talk in this fight",
+    [kPascalTalk_AreaUsed] = "Nuzlocke: already recruited one here",
+    [kPascalTalk_FullMoon] = "Will not talk during a full moon",
+    [kPascalTalk_HeroUnwell] = "You cannot talk in this condition",
+    [kPascalTalk_NotInThisFight] = "Will not talk in this battle",
+    [kPascalTalk_Angered] = "Angry: will not talk again in this battle",
   };
-  if (t->answer == kPascalTalk_LevelTooLow) snprintf(t->text, sizeof(t->text), "Joins from level %d", t->needed_level);
+  if (t->answer == kPascalTalk_LevelTooLow) snprintf(t->text, sizeof(t->text), "Joins at level %d or higher", t->needed_level);
   else if (t->answer == kPascalTalk_WrongSide)
-    snprintf(t->text, sizeof(t->text), "Joins only if you lean less to %s", t->most_alignment < 255 ? "Chaos" : "Law");
+    snprintf(t->text, sizeof(t->text), "Joins only if you lean less toward %s", t->most_alignment < 255 ? "Chaos" : "Law");
   else snprintf(t->text, sizeof(t->text), "%s", kText[t->answer]);
 }
 
@@ -110,6 +112,7 @@ static PascalTalk Judge(int demon, bool enemy) {
     [kPascalTalk_LevelTooLow] = Word(kRecords + kLevel) < d[0],
     [kPascalTalk_AlreadyHere] = owned,
     [kPascalTalk_NoRoom] = !t.room,
+    [kPascalTalk_AreaUsed] = enemy && PascalRun_IsNuzlocke() && PascalRun_AreaUsed(PascalRun_Area()),
     [kPascalTalk_FullMoon] = g_ram[kMoon] >> 4 == kFullMoon,
     [kPascalTalk_HeroUnwell] = Word(kRecords + kStatus) & kUnwell,
     [kPascalTalk_NotInThisFight] = enemy && (g_ram[kFixedFight] & 1 || (Word(kTwoKinds) & 0xC000) == 0xC000),
@@ -581,12 +584,12 @@ static const char *Hint(const PascalReply *r, int goes_on, bool threatened) {
   if (r->joins >= 99) return "It joins";
   if (r->joins > 0) return "May join";
   if (r->attacks >= 99) return "It attacks";
-  if (r->ends >= 99) return "Ends the talk";
+  if (r->ends >= 99) return "Ends the conversation";
   if (!goes_on) return "Ends badly";
   if (r->attacks > 0) return "Risky";
   if (r->mood >= 5) return threatened ? "Scares it" : "Pleases it";
-  if (r->mood <= -5) return threatened ? "Calms its fear" : "Annoys it";
-  return r->ends > 0 ? "It may leave" : "Changes little";
+  if (r->mood <= -5) return threatened ? "Calms it" : "Annoys it";
+  return r->ends > 0 ? "It may leave" : "Little effect";
 }
 
 static int Percent(double part) { return (int)(part * 100 + 0.5); }

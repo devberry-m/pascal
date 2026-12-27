@@ -9,6 +9,7 @@ typedef enum PascalGroup {
   kPascalGroup_Comfort,
   kPascalGroup_Intel,     /* what the original kept hidden */
   kPascalGroup_Challenge,
+  kPascalGroup_Rules,
   kPascalGroup_Accessibility,
   kPascalGroup_Language,
   kPascalGroupCount,
@@ -28,6 +29,8 @@ const char *PascalOptions_GroupName(PascalGroup group);
 /* The option in a row of a group, or NULL past the last one. */
 const PascalOption *PascalOptions_At(PascalGroup group, int row);
 int PascalOptions_Count(PascalGroup group);
+/* Whom a Nuzlocke run has cost so far, or NULL. */
+const char *PascalOptions_Losses(void);
 
 const char *PascalOption_Label(const PascalOption *o);
 /* The value as the menu shows it; good until the next call. */
@@ -40,6 +43,8 @@ const char *PascalOption_Blocked(const PascalOption *o);
 bool PascalOption_CanStep(const PascalOption *o, int by);
 /* One step. With `around` the last is followed by the first. False if nothing changed. */
 bool PascalOption_Step(const PascalOption *o, int by, bool around);
+/* What to ask before the next step, because it cannot be taken back, or NULL. */
+const char *PascalOption_Question(const PascalOption *o);
 bool PascalOption_IsOff(const PascalOption *o);
 /* Whether the player has changed it since choosing a preset. */
 bool PascalOption_Changed(const PascalOption *o);

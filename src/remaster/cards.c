@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "common_rtl.h"
+#include "config/runtime_config.h"
 #include "game/battle.h"
 #include "remaster/ui.h"
 #include "ui/script.h"
@@ -17,7 +18,7 @@ enum {
 
 typedef struct Card {
   char name[48], ailment[12];
-  const PascalPiece *piece; /* the name in the game's characters, without the English text */
+  const PascalPiece *piece; /* the name as the game has it on the screen, without the English text */
   const PascalPiece *command;
   const char *race;
   int level, hp, most_hp, mp, most_mp;
@@ -96,12 +97,12 @@ static bool ReadCard(const PascalPage *page, int place, int active_actor, bool i
   }
   if (page->party) c->marked = page->cursor_member >= 0 ? page->cursor_member == place : offset == active_actor;
   if (record < kPeople) {
-    PascalScript_Name(&g_ram[kNames + 8 * record], c->name, sizeof(c->name));
-    c->race = "Human";
+    PascalUi_PersonName(&g_ram[kNames + 8 * record], c->name, sizeof(c->name));
+    c->race = PascalUi_HumanName();
   } else {
-    const char *name = PascalScript_NameOf(kPascalThing_Demon, Word(at + kDemon));
+    const char *name = PascalUi_NameOf(kPascalThing_Demon, Word(at + kDemon));
     snprintf(c->name, sizeof(c->name), "%s", name ? name : "");
-    c->race = PascalScript_NameOf(kPascalThing_Class, Word(at + kClass));
+    c->race = PascalUi_NameOf(kPascalThing_Class, Word(at + kClass));
   }
   if (c->piece && c->piece->text) c->piece = NULL;
   c->alignment = PascalGameState_AlignmentOf(Word(at + kAlignment));

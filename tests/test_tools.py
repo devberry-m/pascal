@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import build_android  # noqa: E402
 import find_routines  # noqa: E402
 import fix_stack_guard  # noqa: E402
 import parse_dasm_hints as hints  # noqa: E402
@@ -171,6 +172,14 @@ class FixStackGuard(unittest.TestCase):
         first, second = fix_stack_guard.widen(text).split("  L_8001_M1X1:")
         self.assertIn("0x1FFEu", first)
         self.assertIn("0x1FFDu", second)
+
+
+class AndroidVersionCode(unittest.TestCase):
+    def test_grows_from_beta_to_release(self):
+        order = ["0.1.2", "0.1.3", "0.2.0-beta.1", "0.2.0-beta.12", "0.2.0-rc.1", "0.2.0-rc.2", "0.2.0", "0.2.1-beta.1", "0.10.0"]
+        codes = [build_android.version_code(v) for v in order]
+        self.assertEqual(codes, sorted(set(codes)))
+        self.assertGreater(codes[0], 200051)  # the test versions called 0.2.0-beta.1 and 0.2.0-rc.1
 
 
 class CheckTranslationFont(unittest.TestCase):

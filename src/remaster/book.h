@@ -11,6 +11,7 @@ bool PascalBook_IsOpen(void);
 void PascalBook_Close(void);
 /* Opens the page that was open last. False where there is none, as on the title screen. */
 bool PascalBook_Show(void);
+bool PascalBook_ShowMap(void);
 bool PascalBook_HandleEvent(const union SDL_Event *event);
 /* Reads the gamepad; call it once for every turn of the host's loop. */
 void PascalBook_Poll(void);

@@ -12,10 +12,12 @@
 #include "gfx/soften.h"
 #include "remaster/book.h"
 #include "remaster/log.h"
+#include "remaster/lower.h"
 #include "patches/auto_walk.h"
 #include "patches/quick_heal.h"
 #include "patches/roster.h"
 #include "remaster/ui.h"
+#include "ui/cells.h"
 #include "ui/overlay.h"
 #include "ui/settings_menu.h"
 
@@ -35,9 +37,9 @@ bool PascalRemaster_Heal(void) {
   if (!g_pascal_config.quick_heal || !s_fills || !s_idle) return false;
   if (!PascalQuickHeal(&healing, true)) {
     PascalUi_Notify(healing.short_of_mp ? "Not enough MP to heal"
-                    : healing.held_back ? "Too lightly hurt to spend MP on"
-                    : healing.hurt || healing.ailing ? "Nobody can heal this now"
-                    : healing.fallen ? "Quick healing does not revive anybody" : "Everyone is well", PascalTheme_Dim());
+                    : healing.held_back ? "Injuries too minor to spend MP on"
+                    : healing.hurt || healing.ailing ? "No one can heal this right now"
+                    : healing.fallen ? "Quick healing cannot revive the fallen" : "Everyone is healthy", PascalTheme_Dim());
     return true;
   }
   PascalUi_PartyHealed(s_page);
@@ -46,7 +48,7 @@ bool PascalRemaster_Heal(void) {
   if (healing.cured) used += (size_t)snprintf(text + used, sizeof(text) - used, "%s%d cured", healing.healed ? ", "
                                               : "", healing.cured);
   used += (size_t)snprintf(text + used, sizeof(text) - used, " for %d MP", healing.cost);
-  if (healing.more) snprintf(text + used, sizeof(text) - used, "  \xC2\xB7  again for more");
+  if (healing.more) snprintf(text + used, sizeof(text) - used, "  \xC2\xB7  press again to heal more");
   else if (healing.short_of_mp) snprintf(text + used, sizeof(text) - used, "  \xC2\xB7  MP ran out");
   PascalUi_Notify(text, PascalTheme_Good());
   return true;
@@ -54,34 +56,21 @@ bool PascalRemaster_Heal(void) {
 
 /* ---- Writing in the game's own characters ---- */
 
-static float Cells(PascalPaint *p, const PascalPiece *piece, float size, float x, float y, PascalAlign align,
-                   uint32_t color) {
-  enum { kLines = 8 };
-  /* In whole pixels beside the other letters in dots. */
-  const float dot = fmaxf(roundf(size * 0.8f / kLines * p->scale), 1) / p->scale,
-      width = (float)(piece->last + 1 - piece->first) * kLines * dot;
-  if (align == kPascalAlign_Center) x -= width / 2;
-  if (align == kPascalAlign_Right) x -= width;
-  y += size * 0.2f;
-  for (int i = piece->first; i <= piece->last; i++, x += kLines * dot)
-    for (int mark = 0; mark < 2; mark++) {
-      const int tile = mark ? piece->cells[i] >> 8 : piece->cells[i] & 0xFF;
-      if (!tile || tile == kPascalBlank) continue;
-      for (int line = 0; line < kLines; line++) {
-        const int bits = PascalPage_FontLine(tile, line);
-        for (int k = 0; k < kLines; k++)
-          if (bits >> (7 - k) & 1)
-            PascalPaint_Fill(p, x + (float)k * dot, y + (float)(line - (mark ? kLines : 0)) * dot, dot, dot, color);
-      }
-    }
-  return width;
+static void InCells(const PascalPiece *piece, char *out) {
+  for (int i = piece->first; i <= piece->last; i++, out += kPascalCell_Bytes) PascalCell_Put(out, piece->cells[i]);
+  *out = 0;
 }
 
 float PascalUi_Piece(PascalPaint *p, const PascalPiece *piece, PascalFace face, float size, float x, float y,
                      float most,
                      PascalAlign align, uint32_t color) {
-  if (!piece->text) return piece->cells ? Cells(p, piece, size, x, y, align, color) : 0;
+  char cells[kPascalColumns * kPascalCell_Bytes + 1];
   const char *text = piece->text;
+  if (!text) {
+    if (!piece->cells) return 0;
+    InCells(piece, cells);
+    text = cells;
+  }
   if (piece->brief && PascalPaint_TextWidth(p, face, size, text) > most * 1.25f) text = piece->brief;
   return PascalPaint_TextFit(p, face, size, x, y, most, align, color, text);
 }
@@ -230,9 +219,10 @@ bool PascalRemaster_Present(const uint32_t *field, int drawable_width, int drawa
     PascalUi_Signs(f);
     if (f->page->sheet_lines && !f->page->party_covered) PascalUi_Sheet(f);
     else PascalUi_Party(f), PascalUi_Strip(f);
-    PascalUi_Place(f, f->margin, f->margin, 380);
+    if (!PascalLower_IsOn()) PascalUi_Place(f, f->margin, f->margin, 380);
     PascalUi_Foes(f, f->margin + 148);
-    if (f->page->buttons) PascalUi_Buttons(f), PascalUi_Command(f);
+    if (PascalLower_IsOn()) ; /* it has all of these */
+    else if (f->page->buttons) PascalUi_Buttons(f), PascalUi_Command(f);
     else PascalUi_Minimap(f);
     PascalUi_Windows(f);
   } else if (f->page->screen == kPascalScreen_City) {
@@ -250,7 +240,7 @@ bool PascalRemaster_Present(const uint32_t *field, int drawable_width, int drawa
     whole = true;
   }
   if (!whole) s_wide_at = snes_frame_counter;
-  static const char *const kEnds[] = {NULL, "You have arrived", NULL, "Stopped  \xC2\xB7  G: go on", "No known way on"};
+  static const char *const kEnds[] = {NULL, "You have arrived", NULL, "Stopped  \xC2\xB7  G: go on", "No known route from here"};
   if (f->page->waiting || f->page->buttons || f->page->cursor_line >= 0) PascalWalk_Interrupt();
   const PascalWalkEnd end = PascalWalk_TakeEnd();
   if (kEnds[end]) PascalUi_Notify(end == kPascalWalkEnd_Interrupted && PascalBook_PadThere() ? "Stopped"
@@ -258,6 +248,7 @@ bool PascalRemaster_Present(const uint32_t *field, int drawable_width, int drawa
                                       : PascalTheme_Gold());
   if (PascalWalk_Active()) PascalUi_NotifyWhile("On the way  \xC2\xB7  any button stops", PascalTheme_Dim());
   PascalUi_Notices(f);
+  PascalLower_Update(f, s_ready, s_idle);
   f->paint.fade = 1;
   PascalBook_Draw(f);
   /* The panels too: they darken and light up with the game. */

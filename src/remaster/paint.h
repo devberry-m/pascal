@@ -60,5 +60,8 @@ void PascalPaint_Picture(PascalPaint *p, const uint32_t *source, int stride, int
 /* The same with alpha, for pictures of any size over what is there. */
 void PascalPaint_Sprite(PascalPaint *p, const uint32_t *source, int stride, int sw, int sh, float x, float y, float w,
                         float h, float strength);
+/* The same for a part of a picture of one color per pixel or none, with pixels as even as PascalPaint_Picture's. */
+void PascalPaint_Cutout(PascalPaint *p, const uint32_t *source, int stride, int sx, int sy, int sw, int sh, float x,
+                        float y, float w, float h, float strength);
 /* Averages a picture down, or repeats its pixels, to fill `tw` by `th` pixels of `out`. */
 void PascalPaint_Resize(const uint32_t *source, int stride, int sw, int sh, uint32_t *out, int tw, int th);

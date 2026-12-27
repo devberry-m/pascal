@@ -247,7 +247,7 @@ static void TakeShot(const SnesDesktopPresentSurface *picture, bool whole) {
     }
     atomic_store(&s_shot_saved, false);
     atomic_store(&s_shot_not_saved, false);
-    Say("The screenshot could not be saved", PascalTheme_Bad());
+    Say("Could not save the screenshot", PascalTheme_Bad());
   }
 }
 
@@ -423,7 +423,7 @@ static void Start(int window_width, int window_height) {
   if (s_video.thread) SDL_WaitThread(s_video.thread, NULL);
   s_video.thread = NULL;
   if (!HasEncoder()) {
-    Say("Videos need ffmpeg, which is not installed", PascalTheme_Bad());
+    Say("Recording videos needs ffmpeg, which is not installed", PascalTheme_Bad());
     return;
   }
 #ifndef _WIN32
@@ -431,7 +431,7 @@ static void Start(int window_width, int window_height) {
 #endif
   if (!s_video.lock) s_video.lock = SDL_CreateMutex();
   if (!s_video.lock) {
-    Say("The video could not be started", PascalTheme_Bad());
+    Say("Could not start the video", PascalTheme_Bad());
     return;
   }
   int height = window_height < kLeastHeight ? kLeastHeight : window_height > kMostHeight ? kMostHeight : window_height;
@@ -458,7 +458,7 @@ static void Start(int window_width, int window_height) {
   SDL_UnlockMutex(s_video.lock);
   s_video.thread = have_sound ? SDL_CreateThread(WriteVideo, "video", NULL) : NULL;
   if (!s_video.thread) {
-    Say("The video could not be started", PascalTheme_Bad());
+    Say("Could not start the video", PascalTheme_Bad());
     return;
   }
   KeepState(s_video.name);
@@ -543,9 +543,9 @@ void PascalCapture_Picture(SnesDesktopPresentSurface *picture, bool whole, int w
   s_shot_wanted = s_video_wanted = false;
   if (atomic_load(&s_recording)) AddPicture(picture, whole);
   if (atomic_exchange(&s_shot_saved, false)) Say("Screenshot saved", PascalTheme_Good());
-  if (atomic_exchange(&s_shot_not_saved, false)) Say("The screenshot could not be saved", PascalTheme_Bad());
+  if (atomic_exchange(&s_shot_not_saved, false)) Say("Could not save the screenshot", PascalTheme_Bad());
   if (atomic_exchange(&s_saved, false)) Say("Video saved", PascalTheme_Good());
-  if (atomic_exchange(&s_not_saved, false)) Say("The video could not be saved", PascalTheme_Bad());
+  if (atomic_exchange(&s_not_saved, false)) Say("Could not save the video", PascalTheme_Bad());
   if (!PascalCapture_Busy() || !Copy(&shown, picture)) return;
   PascalPaint paint;
   PascalPaint_On(&paint, shown.pixels, shown.width, shown.height);

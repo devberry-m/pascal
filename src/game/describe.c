@@ -113,11 +113,11 @@ static void TargetFact(Line *line, PascalTarget target, int least, int most, int
     case kPascalTarget_AllEnemies: Fact(line, "all enemies"); break;
     case kPascalTarget_Self: Fact(line, "user"); break;
     case kPascalTarget_Ally: case kPascalTarget_Ailing: Fact(line, "one ally"); break;
-    case kPascalTarget_Person: Fact(line, "one person"); break;
+    case kPascalTarget_Person: Fact(line, "one human"); break;
     case kPascalTarget_Party: Fact(line, "party"); break;
     case kPascalTarget_None: break;
   }
-  if (fails) Fact(line, "fails %d%%", fails);
+  if (fails) Fact(line, "%d%% fail chance", fails);
 }
 
 static void AilmentFact(Line *line, PascalAilment ailment, int chance, bool by_wisdom) {
@@ -135,7 +135,7 @@ static void WhereFact(Line *line, bool battle, bool field) {
 static void SpellFacts(Line *line, const PascalSkill *skill, PascalTarget target, int least, int most) {
   Fact(line, "%s", kKinds[skill->kind]);
   TargetFact(line, target, least, most, skill->fails);
-  if (skill->effect == kPascalEffect_Strike) Fact(line, "%d%% of an attack", skill->power);
+  if (skill->effect == kPascalEffect_Strike) Fact(line, "%d%% of normal attack", skill->power);
   else if (skill->power) Fact(line, "power %d", skill->power);
   AilmentFact(line, skill->ailment, skill->chance, skill->by_wisdom);
 }
@@ -162,7 +162,7 @@ static void WearerFacts(Line *line, const PascalItem *item) {
  * little, so that is not worth a word. */
 static void GuardFacts(Line *line, const PascalItem *item) {
   static const struct { int value; const char *verb; } kVerbs[] = {
-    {PASCAL_ABSORBS, "absorbs"}, {PASCAL_REFLECTS, "reflects"}, {PASCAL_REFLECTS_HALF, "half reflects"},
+    {PASCAL_ABSORBS, "absorbs"}, {PASCAL_REFLECTS, "reflects"}, {PASCAL_REFLECTS_HALF, "reflects half of"},
     {0, "blocks"}, {25, "quarters"}, {50, "halves"},
     {150, "weak to"}, {200, "weak to"}, {250, "weak to"}, {300, "weak to"}};
   for (size_t v = 0; v < sizeof(kVerbs) / sizeof(kVerbs[0]); v++) {
@@ -184,19 +184,19 @@ static void GearFacts(Line *line, const PascalItem *item) {
   Fact(line, "%s", kTypes[item->type]);
   if (item->type <= kPascalItem_Gun) {
     Fact(line, "attack %d", item->power);
-    Fact(line, "hit %d", item->hit);
+    Fact(line, "accuracy %d", item->hit);
     const bool sword = item->type == kPascalItem_Sword;
     if (!item->hits_max) Fact(line, "enemy group");
     else if (item->hits_max > 1) {
-      Range(text, sizeof(text), item->hits_min, item->hits_max, sword ? "blow" : "enemy", sword ? "blows" : "enemies");
+      Range(text, sizeof(text), item->hits_min, item->hits_max, sword ? "hit" : "enemy", sword ? "hits" : "enemies");
       Fact(line, "%s", text);
     }
-    if (item->fails) Fact(line, "fails %d%%", item->fails);
+    if (item->fails) Fact(line, "%d%% fail chance", item->fails);
   } else if (item->type == kPascalItem_Bullets) {
     Fact(line, "attack +%d", item->power);
     /* Some bullets count as Support, which no demon resists. That word would only puzzle here. */
     if (item->kind != kPascalKind_Gun && item->kind != kPascalKind_Support)
-      Fact(line, "counts as %s", kKinds[item->kind]);
+      Fact(line, "%s type", kKinds[item->kind]);
     AilmentFact(line, item->ailment, item->chance, false);
   } else {
     Fact(line, "defense %d", item->defense);

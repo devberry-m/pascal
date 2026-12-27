@@ -12,6 +12,14 @@ typedef struct PascalMapView {
   int route_length;
 } PascalMapView;
 void PascalMap_DrawFloor(PascalPaint *p, const PascalMapView *view);
+/* The whole city, as large as it fits. Fills in where that is: the center and the cell. */
+void PascalMap_DrawCity(PascalPaint *p, PascalMapView *view);
+/* The square under a point of the canvas; false beside the map. */
+bool PascalMap_SquareAt(const PascalMapView *view, float x, float y, int *square_x, int *square_y);
+/* The squares of a floor that the party has seen; false if there are none. */
+bool PascalMap_KnownBounds(int area, int *left, int *top, int *right, int *bottom);
+/* What the marks on a floor mean, line by line down to `bottom`. */
+void PascalMap_DrawLegend(PascalPaint *p, int area, float x, float y, float bottom);
 /* Whether a way on from the squares the party knows is still to be taken, and the mark for it. */
 bool PascalMap_MoreToSee(int area);
 void PascalMap_UnexploredMark(PascalPaint *p, float x, float y, float size);

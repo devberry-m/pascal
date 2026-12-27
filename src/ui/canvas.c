@@ -1,4 +1,5 @@
 #include "ui/canvas.h"
+#include "ui/cells.h"
 #include "ui/menufont.h"
 
 #include <math.h>
@@ -106,14 +107,15 @@ static int LayoutMenus(PascalCanvas *c, int x, int y, int size, uint32_t argb, c
   const int top = y + (size - 8 * dot) / 2;
   while (*text) {
     const int code = NextCodepoint(&text);
-    const PascalMenuGlyph *g = s_letters == kPascalLetters_Narrow ? PascalMenuFont_Narrow(code)
-        : PascalMenuFont_Glyph(code);
+    const bool cell = PascalCell_Is(code); /* one of the game's own, which bring their gaps; without its voicing mark */
+    const PascalMenuGlyph *g = cell ? PascalMenuFont_Tile(PascalCell_Tile(code))
+        : s_letters == kPascalLetters_Narrow ? PascalMenuFont_Narrow(code) : PascalMenuFont_Glyph(code);
     for (int j = 0; c && j < kMenuFontRows; j++)
       for (int i = 0; i < g->width; i++)
         if (g->row[j][i])
           PascalCanvas_Fill(c, x + i * dot, top + j * dot, dot, dot,
                             (argb & 0xFFFFFF) | (argb >> 24) * g->row[j][i] / 255 << 24);
-    x += (g->width + kMenuFontGap - (s_letters != kPascalLetters_Usual)) * dot;
+    x += (g->width + (cell ? 0 : kMenuFontGap - (s_letters != kPascalLetters_Usual))) * dot;
   }
   return x;
 }
@@ -121,7 +123,7 @@ static int LayoutMenus(PascalCanvas *c, int x, int y, int size, uint32_t argb, c
 /* Lays the text out; draws it as well when c is not NULL. */
 static int Layout(PascalCanvas *c, int x, int y, int size, uint32_t argb,
                   const char *text) {
-  if (s_menus) return LayoutMenus(c, x, y, size, argb, text);
+  if (s_menus || PascalCell_In(text)) return LayoutMenus(c, x, y, size, argb, text);
   if (!s_font) return x;
   float scale = stbtt_ScaleForPixelHeight(s_font, (float)size) * s_grow, pen = (float)x;
   int ascent;

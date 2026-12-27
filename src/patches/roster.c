@@ -146,13 +146,13 @@ static void OnFrameWait(CpuState *cpu, uint32_t pc24) {
 void PascalRoster_BeforeFrame(void) {
   static bool on;
   EndRefresh();
-  if (on == g_pascal_config.remaster) return;
-  on = g_pascal_config.remaster;
+  if (on == PascalConfig_IsWide()) return;
+  on = PascalConfig_IsWide();
   if (on) interp_bridge_add_pre_opcode_hook(kFrameWait, OnFrameWait);
   else interp_bridge_remove_pre_opcode_hook(kFrameWait, OnFrameWait);
 }
 
-bool PascalRoster_WantsButtons(void) { return g_pascal_config.remaster && Where().menu; }
+bool PascalRoster_WantsButtons(void) { return PascalConfig_IsWide() && Where().menu; }
 
 /* As the game itself does it. */
 static void Sound(CpuState *cpu, int number) {
@@ -167,7 +167,7 @@ static void Sound(CpuState *cpu, int number) {
 bool PascalRoster_Viewing(PascalViewing *v) {
   uint16_t list[kRows * kPages], close[kRows * kPages];
   const Place at = Where();
-  if (!g_pascal_config.remaster || !Viewing(&at) || !Order(list)) return false;
+  if (!PascalConfig_IsWide() || !Viewing(&at) || !Order(list)) return false;
   *v = (PascalViewing){-1};
   for (int i = 0; i < kRows * kPages; i++) {
     if (list[i] == kNobody) continue;
@@ -183,14 +183,14 @@ bool PascalRoster_Viewing(PascalViewing *v) {
 
 bool PascalRoster_List(int *page, int *pages) {
   const Place at = Where();
-  if (!g_pascal_config.remaster || at.menu != kAtList) return false;
+  if (!PascalConfig_IsWide() || at.menu != kAtList) return false;
   *page = Word(kPage), *pages = (Word(kCount) + kRows - 1) / kRows;
   return *page < *pages;
 }
 
 bool PascalRoster_Busy(void) {
   const Place at = Where();
-  return g_pascal_config.remaster && Busy(&at);
+  return PascalConfig_IsWide() && Busy(&at);
 }
 
 /* On somebody's page the game forgets every few frames what is held, so that it counts as pressed again. This keeps it

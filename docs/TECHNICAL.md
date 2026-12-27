@@ -6,6 +6,7 @@ it. For what it does for the player, see the [feature guide](FEATURES.md).
 - [What has been checked](#what-has-been-checked)
 - [How it is compiled](#how-it-is-compiled)
 - [Hooks](#hooks)
+- [The challenge modes](#the-challenge-modes)
 - [Settings and presets](#settings-and-presets)
 - [What the player knows about demons](#what-the-player-knows-about-demons)
 - [The English text](#the-english-text)
@@ -54,9 +55,17 @@ In 103 of these cases a few pictures differ: by one line where the screen is
 split or its colors change partway down, or in the frame in which a dark screen
 starts to light up.
 
+The challenge modes were checked in the same ways. With all of them off, 60 stages of the story from power-on to the
+credits and 92 random games from other saves leave the game in the same state as the version before them. With nearly all
+of them on at once, those stages and the ones to the other two endings can still be finished, and native and interpreted
+code agree. Every boss was fought on Merciless, and 48 scenes were played with memory checks. The strength of the
+difficulties itself comes from simulated battles, not from people who played the game through. The simulation was held
+against nearly a thousand fights in the game itself, with the same parties and tactics, both ordinary ones and bosses.
+But for one boss the results agreed closely.
+
 Not yet checked: the story played without that help, audio by ear, speech by ear and macOS. Of physical controllers only one, an 8BitDo on Linux, was
-tried. The Windows build was only tried under Wine, where the opening and a
-battle came out the same as on Linux.
+tried. The Windows build was only tried under Wine, where the opening, a battle
+and 80,000 frames with the challenge modes on came out the same as on Linux.
 
 About 70% of the game's processor work runs as compiled C, not counting the time
 it spends waiting for the next frame. The framework's interpreter runs the rest:
@@ -68,16 +77,17 @@ cannot translate.
 `recomp/generate.toml` runs two of this project's tools around the recompiler:
 
 - `tools/find_routines.py` follows the code in your ROM from its entry points and
-  lists every routine, the register widths it is called and returns with, and the
+  lists every routine, the register widths it is called and returns with and the
   targets of its jump tables. The list goes to `src/gen.cfg/` and is not
   committed.
 - `tools/fix_stack_guard.py` corrects a stack limit in the generated C that would
   leave everything the main loop calls to the interpreter.
 
-`cmake/patch_framework.cmake` builds corrected copies of six framework files and
+`cmake/patch_framework.cmake` builds corrected copies of seven framework files and
 leaves the submodules alone. One keeps a routine compiled after it touches a
-hardware register; the others fix a layer order, two defaults, a menu line and
-the sound on a busy computer.
+hardware register; the others fix a layer order, two defaults, a menu line, the
+second window and the sound on a busy computer. Android needs two more, for the
+launcher.
 
 The game runs three cooperative tasks, each with its own stack. A task yields by
 calling `$00:82AA` or `$00:829F`, which pop their own return address, store it as
@@ -96,10 +106,16 @@ output stays outside this repository.
 
 The options that change the game do so through `mod_hook` and `mod_operand`
 lines in `recomp/bank*.cfg`, answered by `gameplay.c`, `auto_walk.c`,
-`demon_memory.c`, `battle_names.c` and `spell_fixes.c` in `src/patches/`. Generate the code again
+`demon_memory.c`, `battle_names.c`, `spell_fixes.c`, `bug_fixes.c`, `difficulty.c`, `nuzlocke.c`
+and `limits.c` in `src/patches/`. Generate the code again
 after changing those lines. A hook may run twice in a row when the interpreter and
 compiled code hand over to each other at its address, so it has to give the same
 result the second time.
+
+`BugFixes` switches the Japanese 1.0 corrections as a group. Original disarms all of them.
+The battle and fusion previews read the same setting. The last byte of the existing run
+record holds five pending story rewards as bits. Saving, loading or rewinding preserves
+them without changing the save size.
 
 ## The broken spells
 
@@ -117,6 +133,39 @@ Demons do not list Sabbatmaon because the list stops one skill before it, and it
 row in the table of effects only says "failed". The fix moves the end of the list,
 sends the spell to the row of Sabbatma and comes back for the next demon while
 there is room.
+
+## The challenge modes
+
+With all of them off, no hook of theirs is armed and nothing is written: the game's state is the same as without them.
+
+**Difficulty.** `src/game/difficulty.c` holds the numbers, as a function of the enemy's level, so that the damage
+forecast and the game agree. The hook at `$01:D17D` changes the damage of a blow once everything else about it is
+settled. `src/game/enemy_mind.c` weighs what an enemy could do and only reads memory. For each attack and each target it
+works out what damage, ailment or help would come of it, by the same tables as the game. The hooks at `$01:C14A` (what
+an enemy will do) and `$01:CB5E` (the order of its targets) put its choice in place of the game's. Luck comes from the
+game's own random numbers, so a loaded state goes on as before. Two fields of a record that the game only uses for
+people hold what a boss did last and for how long it cannot be held again. Two hooks see to the latter: `$01:CAB0` at
+the start of a turn and `$01:C0DB` before a round, because the game gives no turn at all to whoever is frozen, bound or
+asleep by then.
+
+The numbers were found by simulating many thousands of battles between parties and enemies of the same level.
+
+**A run.** What a playthrough has to remember is in `src/patches/run.c`: 56 bytes at `$0728`, which the game never
+touches and which lie in the part of memory that goes into a save file. They hold the seed of the randomizer
+(the player's own from `Seed` in `pascal.ini`, or one by chance), a second one that tells playthroughs apart, whether
+it is a Nuzlocke run, which of 160 places and districts have given their demon and the last sixteen that fell.
+A game that needs none of this leaves the bytes at zero, so its save files stay as the original makes them.
+
+When a demon falls, `run.c` also strikes it from the save files of the same run and writes them to the disk at once, so
+switching the game off does not bring it back. A run refuses rewinding and loading states: `cmake/patch_framework.cmake`
+puts that question before both. From the title screen a state can be loaded. It also brings the save files back as they
+were, so `run.c` keeps those of a run as they are now, and the game in the state goes on as a standard one. Only a state
+from before the first frame is the run itself, as when the game is restarted to apply a setting.
+
+**The randomizer** changes no code. It rearranges four tables of the ROM in memory: chests (`$07:AAC0`), what demons
+drop (`$07:CBFA`), the lists of the shops (`$03:A1EA`) and who is met where (`$07:BD49`). The numbers it draws depend on
+the number of the run and on the place alone, so it can be switched off and on again. The first use keeps a copy of the
+tables, and switching it off puts them back byte for byte. The ROM file is never written.
 
 ## Names in battle
 
@@ -233,6 +282,37 @@ the script in the ROM. `translations/README.md` explains how to change a line. C
 with `python3 tools/check_translation.py`, which reports missing lines and lines
 that do not fit their box.
 
+### Japanese on the wide screen
+
+The wide screen draws Japanese through the same code as English. `PascalScript_Transcribe`
+writes a message down in the game's own characters: each one becomes a code point from
+U+E000 on, which holds the number of its tile and its voicing mark (`src/ui/cells.h`).
+Such text is ordinary UTF-8 to everything that wraps, cuts or colors it, and `paint.c`
+draws those code points with the tiles from the ROM. The readable font has no kana, so
+text with such characters always uses the tiles.
+
+What the game has a name for goes through `src/remaster/names.c` on its way to the
+screen: `PascalUi_NameOf` and `PascalUi_PersonName` give the name in the language that
+is on, and `PascalUi_WithSides` puts the game's words for Law, Neutral and Chaos into a
+text that is about to be drawn. The voice is always English and takes its names from
+`PascalScript_NameOf`.
+
+### The Classic screens
+
+`src/remaster/classic.c` puts them together from the game's picture in layers
+(`src/gfx/layers.c`) and what `page.c` has read. Nothing of it changes what the game
+does. A `Grid` says where the game's pixels go and how large they are. The scene, the
+panel, the buttons, the table and the windows are each drawn with their own.
+
+- **The table** has columns that hold nothing. The room of a wide window goes there, and
+  the cursor's bar goes on across it.
+- **Pages of their own**, such as status, stay the 4:3 picture in the middle. The game's
+  frame is known by the kind of the page and not by its color, since a fade changes that.
+- **Between two pages** the game clears its screen or the table for a frame or two. The
+  last picture stays meanwhile, for up to six frames.
+
+Settings that need the wide screen ask `PascalConfig_IsWide()`, never the number itself.
+
 ### Signs over doors
 
 STAIRS, BAR and the like are not part of the script. They are a table at `$07:F081`,
@@ -277,16 +357,59 @@ with Pascal's own.
 | `src/ui/` | Overlays, what the settings menu does and text |
 | `src/script/` | Reads the other English scripts from the player's files |
 | `src/game/` | What the game's own tables and scripts say: items, demons and their pictures, fights, fusion, talks, places |
-| `src/remaster/` | The wide screen, and the pages of the settings on both screens |
+| `src/remaster/` | The wide screen, the Classic screens, the second screen and the pages of the settings on both screens |
+| `android/` | The Android app around the game |
 | `src/gfx/` | HD sprite replacement, and the picture in separate layers |
 | `docs/` | The feature guide, this page and their pictures |
 | `translations/` | Pascal's own English, keyed by ROM address, and where the iOS version has its texts |
 | `mods/preloaded/` | The package that lets the launcher ask for the other scripts' files |
 | `src/config/` | The table of options, the presets and the saved settings |
 | `fonts/` | Atkinson Hyperlegible, under its own licence |
-| `cmake/` | Corrections to six framework files |
+| `cmake/` | Corrections to framework files |
 | `scripts/` | Packaging, and the scan for things that must not be public |
 | `tools/`, `tests/` | ROM check, routine finder, other tools and their tests |
+
+## Android
+
+The app runs the whole game in the framework's interpreter. That needs no code made from a ROM, so one APK serves
+everybody, and it asks for the ROM on the device. `tools/interp_tables.py` writes the three small files that take the
+place of the generated code, from `recomp/` alone.
+
+You need the Android SDK (platform 35, build tools, NDK 28), a JDK 17, CMake, Ninja and Python. Gradle is not used:
+
+```sh
+export ANDROID_HOME=~/Android/Sdk JAVA_HOME=/path/to/jdk-17
+python3 tools/build_android.py          # build-android/pascal-<version>-android-test.apk
+```
+
+Without more, the APK is signed with a test key made on your computer. Android only updates an app with the key it was
+installed with, so a release needs one that stays the same. Make it once, keep it and its password safe and out of
+the repository, and name both in `PASCAL_KEYSTORE` and `PASCAL_KEYSTORE_PASSWORD`:
+
+```sh
+keytool -genkeypair -keystore pascal-release.keystore -alias pascal -keyalg RSA -keysize 4096 -validity 10000
+```
+
+- `android/java/pascal/` has the activity, the buttons on the screen and the window on the second display.
+- The second screen is off by default, except where the other display is less than 1.5 times as wide as high. That is
+  a handheld's lower screen; on a television the picture of the game should stay.
+- `src/ui/android.c` stands in for `src/ui/second_window.c`. It draws the lower screen, passes on its taps, turns the
+  buttons into a controller for SDL, and gives player 1 to the controller used last.
+- The app is built with the framework's `release` profile, as all builds are, and optimized as a whole
+  (`android/exports.map` lists what stays visible to Java). With the framework's `quick` profile the same tablet reached
+  41 frames a second instead of 60.
+- Three quarters of the console's time the game only waits for the next frame. `cmake/patch_framework.cmake` lets the
+  framework skip through that loop, with every run ending at the same clock as without skipping.
+- The framework writes the battery save when the program ends. Android ends programs without asking, so the app writes
+  it within half a second of a save in the game, and when it goes to the background.
+
+Checked on a Galaxy Tab A9+ (Android 16, Snapdragon 695, 1920x1200) and in the emulator (Android 14, x86-64), with one
+display and with a second one that Android simulates: choosing a ROM, playing by touch and with a simulated controller,
+fights, saving, ending the app by force and going on, sleeping and waking. The tablet holds 60 frames a second in the
+wide screen with both displays. The exception is the screen full of code at the start of a new game: the game keeps its
+speed there, but only about 20 pictures a second are shown, as its video mode takes the framework's slow renderer.
+The sound was judged by ear and a real controller was used on the tablet too. **Not checked:** a real handheld with two
+screens.
 
 ## Packages
 

@@ -30,7 +30,8 @@ typedef struct PascalJournalEntry {
 
 /* Reads the file, once. The others do it by themselves. False if it is missing or has no entries. */
 bool PascalJournal_Load(void);
-/* The entries that are open or done, in the order of the story. Returns how many, at most max. */
-int PascalJournal_Read(PascalJournalEntry *entries, int max);
+/* The entries that are open or done, in the order of the story. Returns how many, at most max. The names the player
+ * gave are in letters if `english`, otherwise as the game writes them. */
+int PascalJournal_Read(PascalJournalEntry *entries, int max, bool english);
 /* The goal of the moment, or NULL. Valid until the next call. */
 const PascalJournalEntry *PascalJournal_Current(void);

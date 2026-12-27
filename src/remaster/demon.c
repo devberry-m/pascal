@@ -43,7 +43,7 @@ float PascalUi_Takes(PascalPaint *p, const PascalTakes *t, float size, float lab
     int n = 0;
     if (t->brief && (which == kPascalAffinity_Resist || which == kPascalAffinity_Normal)) continue;
     if (which == kPascalAffinity_Normal && !untried) continue; /* it goes without saying */
-    if (which == kUntried && t->brief && untried) n = snprintf(text, sizeof(text), "%d not tried yet", untried);
+    if (which == kUntried && t->brief && untried) n = snprintf(text, sizeof(text), "%d untested", untried);
     else
       for (int kind = 0; kind < kPascalKind_Support && n < (int)sizeof(text); kind++)
         if (takes[kind] == which)
@@ -65,8 +65,8 @@ float PascalUi_DemonSheet(PascalPaint *p, int number, bool boss, bool all, float
   if (!(boss ? PascalBoss_Read(number, &d) : PascalDemon_Read(number, &d))) return 0;
   const float top = y;
   char text[160];
-  const char *name = PascalScript_NameOf(boss ? kPascalThing_Boss : kPascalThing_Demon, number);
-  const char *race = PascalScript_NameOf(kPascalThing_Class, d.race);
+  const char *name = PascalUi_NameOf(boss ? kPascalThing_Boss : kPascalThing_Demon, number);
+  const char *race = PascalUi_NameOf(kPascalThing_Class, d.race);
   const float used = PascalPaint_TextFit(p, kPascalFace_Strong, 44, x, y, w - 200, kPascalAlign_Left,
                                          PascalTheme_Text(), name ? name : "?");
   snprintf(text, sizeof(text), "%s   Lv %d", race ? race : "", d.level);
@@ -96,13 +96,13 @@ float PascalUi_DemonSheet(PascalPaint *p, int number, bool boss, bool all, float
   for (int i = 0; i < 3; i++) {
     PascalSkill skill;
     if (d.skills[i].id < 0 || !PascalSkill_Read(d.skills[i].id, &skill)) continue;
-    const char *words = PascalDescribe_Skill(d.skills[i].id);
-    name = PascalScript_NameOf(kPascalThing_Skill, d.skills[i].id);
+    const char *words = PascalUi_WithSides(PascalDescribe_Skill(d.skills[i].id));
+    name = PascalUi_NameOf(kPascalThing_Skill, d.skills[i].id);
     const float label = PascalPaint_Text(p, kPascalFace_Strong, 27, x, y, kPascalAlign_Left, PascalTheme_Gold(), name
                                          ? name
                                          : "?");
     PascalDescribe_SkillFacts(d.skills[i].id, text, sizeof(text));
-    if (d.skills[i].id >= kAsEnemy) snprintf(text, sizeof(text), "Only as an enemy");
+    if (d.skills[i].id >= kAsEnemy) snprintf(text, sizeof(text), "Enemy only");
     /* Beside the name, or below it if the sheet is too narrow for that. */
     const bool beside = label + 16 + PascalPaint_TextWidth(p, kPascalFace_Text, 21, text) <= w;
     if (!beside) y += 29;

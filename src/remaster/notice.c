@@ -6,6 +6,7 @@
 #include "config/runtime_config.h"
 #include "game/alignment.h"
 #include "remaster/ui.h"
+#include "snes_osd.h"
 
 /* Short notices at the top of the picture, and what an answer will do to the alignment. */
 
@@ -14,6 +15,7 @@ enum { kNoticeFrames = 240, kFade = 20 };
 static struct { char text[96]; uint32_t color; int start; bool on; } s_notice;
 
 void PascalUi_Notify(const char *text, uint32_t color) {
+  if (!PascalConfig_IsWide()) snes_osd_push(text, kNoticeFrames * 1000 / 60); /* the framework's own line */
   snprintf(s_notice.text, sizeof(s_notice.text), "%s", text);
   s_notice.color = color, s_notice.start = snes_frame_counter, s_notice.on = true;
 }
@@ -32,7 +34,7 @@ uint32_t PascalUi_ChangeColor(int tenths) { return tenths < 0 ? PascalTheme_Law(
 
 void PascalUi_ChangeText(int tenths, bool certain, char *out, size_t size) {
   const int points = tenths < 0 ? -tenths : tenths;
-  const char *side = tenths < 0 ? "Law" : "Chaos", *maybe = certain ? "" : "?";
+  const char *side = PascalUi_SideName(tenths < 0 ? kPascalLeaning_Law : kPascalLeaning_Chaos), *maybe = certain ? "" : "?";
   if (!tenths) snprintf(out, size, "%s", certain ? "No change" : "Depends");
   else if (g_pascal_config.alignment_hints < 3) snprintf(out, size, "Toward %s%s", side, maybe);
   else if (points % 10) snprintf(out, size, "%s +%d.%d%s", side, points / 10, points % 10, maybe);
@@ -64,11 +66,10 @@ static void WatchAlignment(const PascalFrame *f) {
   const PascalLeaning before = PascalAlignment_Leaning(s_known / 10), after = PascalAlignment_Leaning(now / 10);
   s_known = now;
   if (change > kLargest || change < -kLargest || !g_pascal_config.alignment_hints) return;
-  static const char *const kSides[] = {"Law", "Neutral", "Chaos"};
   char text[96], amount[32];
   PascalUi_ChangeText(change, true, amount, sizeof(amount));
-  if (before != after) snprintf(text, sizeof(text), "%s  \xC2\xB7  you now stand on the side of %s", amount,
-                                kSides[after]);
+  if (before != after) snprintf(text, sizeof(text), "%s  \xC2\xB7  your alignment is now %s", amount,
+                                PascalUi_SideName(after));
   else snprintf(text, sizeof(text), "%s", amount);
   PascalUi_Notify(text, PascalUi_ChangeColor(change));
 }

@@ -11,10 +11,18 @@
 #include "game_rtl.h"
 #include "config/runtime_config.h"
 #include "patches/gameplay.h"
+#ifdef __ANDROID__
+#include "ui/android.h"
+#endif
 #include "ui/capture.h"
 #include "ui/menu_pad.h"
 #include "ui/overlay.h"
+#include "ui/second_window.h"
 #include "ui/settings_menu.h"
+#include "ui/window_icon.h"
+#ifdef RECOMP_LAUNCHER
+#include "recomp_launcher.h"
+#endif
 #include "snesrecomp_rom_identity.h"  /* generated from rom_identity.txt */
 
 #ifndef __ANDROID__
@@ -48,6 +56,20 @@ static int SoundIsShort(void)
     return waiting < kSoundReserve;
 }
 
+static void Attach(struct SDL_Window *window)
+{
+    PascalWindowIcon_Set(window);
+    PascalMenuPad_Attach(window);
+    PascalSecond_Attach(window);
+}
+
+#ifdef RECOMP_LAUNCHER
+static void ConfigureLauncher(struct RecompLauncherCGameInfo *info)
+{
+    if (info) info->window_icon_path = PascalWindowIcon_LauncherPath();
+}
+#endif
+
 static const SnesDesktopHostGame kGameHost = {
     .display_name        = "Pascal",
     .window_title        = "Pascal",
@@ -70,7 +92,11 @@ static const SnesDesktopHostGame kGameHost = {
     .compute_viewport    = &PascalOverlay_ComputeViewport,
     .handle_event        = &PascalOverlay_HandleEvent,
     .poll_pause          = &PascalMenu_PollPause,
-    .attach_window       = &PascalMenuPad_Attach,
+    .attach_window       = &Attach,
+#ifdef RECOMP_LAUNCHER
+    .configure_launcher  = &ConfigureLauncher,
+#endif
+    .secondary_view      = &PascalSecond_View,
     .on_shutdown         = &PascalCapture_Quit,
 };
 
@@ -79,5 +105,8 @@ static const SnesDesktopHostGame kGameHost = {
 #endif
 int main(int argc, char **argv)
 {
+#ifdef __ANDROID__
+    PascalAndroid_Start();
+#endif
     return snesrecomp_desktop_main(&kGameHost, argc, argv);
 }

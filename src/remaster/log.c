@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "ui/cells.h"
+
 enum { kLines = 240, kLength = 256 };
 
 static char s_lines[kLines][kLength];
@@ -15,7 +17,11 @@ const char *PascalLog_Line(int index) {
 }
 
 static void Add(const char *text, size_t length) {
+  enum { kPointer = 0x97 }; /* the same sign as one of the game's characters */
   while (length && (*text == ' ' || *text == '>')) text++, length--;
+  while (length && PascalCell_At(text) && (PascalCell_Tile(PascalCell_At(text)) == kPointer ||
+                                           PascalCell_Tile(PascalCell_At(text)) == kPascalBlank))
+    text += kPascalCell_Bytes, length -= kPascalCell_Bytes;
   if (!length) return;
   snprintf(s_lines[s_next], kLength, "%.*s", (int)(length < kLength ? length : kLength - 1), text);
   s_next = (s_next + 1) % kLines;

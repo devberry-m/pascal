@@ -97,7 +97,7 @@ static void Party(PascalPaint *p, int x, int y) {
   for (int row = 0; row < 6; row++) Rect(p, x - row / 2, y + row, x + row / 2, y + row, kLine);
 }
 
-static void Wide(PascalPaint *p, bool goals) {
+static void Wide(PascalPaint *p, bool experimental) {
   static const int kWay[][2] = {{156, 34}, {156, 24}, {166, 24}, {166, 12}, {182, 12}, {182, 28}, {174, 28}};
   enum { kTurns = sizeof(kWay) / sizeof(*kWay) };
   static const int kNames[] = {15, 12, 18, 10}, kMagic[] = {27, 20, 27, 24};
@@ -109,7 +109,7 @@ static void Wide(PascalPaint *p, bool goals) {
   WORDS(19, 8, kGold, 14, 9);
   WORDS(19, 13, kLine, 7, 11);
   Box(p, 148, 4, 191, 41, kPanel, kPanelEdge);
-  for (int pass = 0; pass < 1 + goals; pass++)
+  for (int pass = 0; pass < 1 + experimental; pass++)
     for (int i = 0; i + 1 < kTurns; i++) {
       const int *a = kWay[i], *b = kWay[i + 1];
       const int dx = (b[0] > a[0]) - (b[0] < a[0]), dy = (b[1] > a[1]) - (b[1] < a[1]);
@@ -119,20 +119,20 @@ static void Wide(PascalPaint *p, bool goals) {
         Rect(p, x - wide, y - wide, x + wide, y + wide, pass ? kGold : 0xFF3E68AA);
       }
     }
-  if (goals) {
+  if (experimental) {
     Rect(p, 171, 25, 177, 31, kPanel);
     Quest(p, 174, 28);
     Box(p, 4, 24, 60, 33, kPanel, kPanelEdge);
     Quest(p, 8, 28);
     WORDS(13, 28, kLine, 10, 14, 16);
-  }
-  Box(p, 4, 38, 48, 68, kPanel, kPanelEdge);
-  WORDS(8, 42, kLine, 20);
-  Rect(p, 8, 46, 43, 47, 0xFFD24637);
-  for (int i = 0; i < 3; i++) {
-    static const uint32_t kTakes[] = {0xFFFF5A42, 0xFF7BE75A, 0xFF5AADFF};
-    WORDS(8, 51 + 5 * i, kTakes[i], 8);
-    WORDS(19, 51 + 5 * i, kLine, 17 - 4 * i);
+    Box(p, 4, 38, 48, 68, kPanel, kPanelEdge);
+    WORDS(8, 42, kLine, 20);
+    Rect(p, 8, 46, 43, 47, 0xFFD24637);
+    for (int i = 0; i < 3; i++) {
+      static const uint32_t kTakes[] = {0xFFFF5A42, 0xFF7BE75A, 0xFF5AADFF};
+      WORDS(8, 51 + 5 * i, kTakes[i], 8);
+      WORDS(19, 51 + 5 * i, kLine, 17 - 4 * i);
+    }
   }
   Party(p, 156, 32);
   for (int i = 0; i < 6; i++) {
