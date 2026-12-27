@@ -59,7 +59,8 @@ int PascalRun_Take(void) {
   h = (h ^ h >> 15) * 0x85EBCA6Bu;
   h ^= h >> 13;
   const int number = g_pascal_config.shuffle ? g_pascal_config.shuffle : (int)(h & 0xFFFF) | 1;
-  *Now() = (Run){.mark = {kMark[0], kMark[1]}, .number = {(uint8_t)number, (uint8_t)(number >> 8)}};
+  *Now() = (Run){.mark = {kMark[0], kMark[1]}, .number = {(uint8_t)number, (uint8_t)(number >> 8)},
+                 .items_used = Now()->items_used};
   return PascalRun_Number();
 }
 
@@ -176,10 +177,10 @@ void PascalRun_UseArea(int area) {
   if (Is(Now()) && area >= 0 && area < kAreas) Now()->areas[area / 8] |= (uint8_t)(1 << area % 8);
 }
 
-int PascalRun_ItemsUsed(void) { return Is(Now()) ? Now()->items_used : 0; }
+/* Counting items must not assign a shuffle before the player asks for one. */
+int PascalRun_ItemsUsed(void) { return Now()->items_used; }
 
 void PascalRun_SetItemsUsed(int count) {
-  PascalRun_Take();
   Now()->items_used = (uint8_t)(count < 255 ? count : 255);
 }
 
@@ -220,13 +221,14 @@ int PascalRun_LostDemons(uint8_t *demons, int max) {
 /* ---- A new game ---- */
 
 bool PascalRun_AtStart(void) {
-  enum { kProgress = 0x07C0, kProgressSize = 0x20, kExperience = 0x100C, kMagnetite = 0x0409, kFewFlags = 2 };
-  if (!PascalRun_IsOn() || g_ram[kExperience] | g_ram[kExperience + 1]) return false;
-  int set = 0;
-  for (int i = 0; i < kProgressSize; i++) set += g_ram[kProgress + i] != 0;
-  /* Battles can be set to give no experience, but the first one brings the first Magnetite. */
-  for (int i = 0; i < 4; i++) set += g_ram[kMagnetite + i] ? kFewFlags + 1 : 0;
-  return set <= kFewFlags;
+  enum { kMode = 0x0400, kInBattle = 0x40, kProgress = 0x07C0, kParkBattleWon = 1 << 6,
+         kExperience = 0x100C, kMagnetite = 0x0409 };
+  /* The arcade and dreams already set several bytes of flags. The first
+   * mandatory battle sets flag 06 even when experience is disabled. */
+  if (!PascalRun_IsOn() || (g_ram[kMode] & kInBattle) || (g_ram[kProgress] & kParkBattleWon)) return false;
+  if (g_ram[kExperience] || g_ram[kExperience + 1]) return false;
+  for (int i = 0; i < 4; i++) if (g_ram[kMagnetite + i]) return false;
+  return true;
 }
 
 void PascalRun_BeginNuzlocke(void) {
@@ -275,7 +277,9 @@ static void KeepFiles(void) {
   const bool known = s_started || Kept(0) || Kept(1);
   for (int i = 0; s_kept && i < kFiles; i++) {
     uint8_t *file = AnyFile(i);
-    if (Kept(i) && Kept(i)->flags & kFlag_Nuzlocke) memcpy(g_sram + i * kFileSize, s_files[i], kFileSize);
+    const Run *saved = Kept(i);
+    if (saved && (saved->flags & (kFlag_Nuzlocke | kFlag_Fell | kFlag_Left)))
+      memcpy(g_sram + i * kFileSize, s_files[i], kFileSize);
     else if (known && file && ((Run *)(file + kFileRun))->flags & kFlag_Nuzlocke) EndCopy((Run *)(file + kFileRun));
   }
 }

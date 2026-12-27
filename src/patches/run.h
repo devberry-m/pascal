@@ -5,7 +5,7 @@
 
 /* What the challenge modes have to remember about a playthrough. It lies in a part of the game's memory that the game
  * saves and loads but never uses, so it belongs to a save file, a save state or a rewound moment as the party does.
- * Nothing is written there before one of the modes needs it. */
+ * The item count lasts only for the battle, even when the limit is off. */
 
 /* When a save file has been read, see demon_memory.c. */
 void PascalRun_Loaded(void);

@@ -79,6 +79,9 @@ static void ReadItems(void) {
     PascalItem p;
     memset(&s_items[i], 0, sizeof(s_items[i]));
     if (!PascalItem_Read(i, &p)) continue;
+    /* LevelOf's price curve uses yen. Rebuilding the same shuffle after the
+     * currency changes must give the same gear as before. */
+    if (PascalItem_MaccaNow()) p.buy *= 10;
     s_items[i].level = LevelOf(i, &p);
     s_items[i].type = p.type;
     s_items[i].buy = p.buy;
@@ -178,6 +181,11 @@ static uint8_t *Shop(int shop, int *count) {
   return list + 1;
 }
 
+static bool SimilarPrice(int a, int b) {
+  const int x = s_items[a].buy, y = s_items[b].buy;
+  return x <= 2 * y && y <= 2 * x;
+}
+
 /* Everything that is sold trades places with something of its sort and about its price. So all of it is still sold, and
  * nothing twice in one shop. */
 static void Shops(int number) {
@@ -200,6 +208,9 @@ static void Shops(int number) {
     for (int i = 0; i < length; i++) {
       const int most = i + kNear < length ? i + kNear : length - 1, other = i + Below(most - i + 1);
       const uint8_t item = instead[row[i]];
+      /* A previous swap may have moved either item. Check both against the
+       * original price at their destination so repeated swaps cannot drift. */
+      if (!SimilarPrice(row[i], instead[row[other]]) || !SimilarPrice(row[other], item)) continue;
       instead[row[i]] = instead[row[other]], instead[row[other]] = item;
     }
   }

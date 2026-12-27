@@ -62,7 +62,7 @@ The rules that Pokémon players invented for themselves, fitted to a game where 
 Every playthrough gets its own shuffle when it first needs one, and keeps it. You can switch both options off and on again as often as you like and will find the same shuffle each time.
 
 - **Random items › Finds:** Chests hold other items than usual, and demons drop and give other ones: incense, things to use, and gear that suits the level of the demons around. So an early chest will not hold the best sword of the game.
-- **Random items › Finds and shops:** Shops trade their goods among each other as well, each for something of its kind and about its price. Everything that was sold is still sold somewhere, and the most common cures stay where they are.
+- **Random items › Finds and shops:** Shops trade their goods among each other as well. A replacement is the same kind of item and costs between half and twice the original price. Everything that was sold is still sold somewhere, and the most common cures stay where they are.
 - **Random demons:** The demons you meet by chance trade places with others of about their level: at most two levels away among the weakest, and up to six later on. All of them can still be met somewhere. Bosses and demons of the story stay where they are.
 
 **The same shuffle for friends:** While one of these options is on, its help text shows the number of your shuffle. Whoever writes that number into `pascal.ini` (`Shuffle = 12345`, from `1` to `65535`) before a new game gets the same finds, shops and demons. `Shuffle = 0` means a new one for each playthrough. A playthrough that already has its shuffle keeps it.
@@ -81,7 +81,7 @@ Whoever has reached the limit learns nothing more from battles until the story g
 
 ## Items in Battle (`BattleItems`)
 
-**No limit**, **5**, **3**, **1** or **None**: how many items your whole party can use in one battle. Once they are used up, the game says that you have nothing to use. What demons ask for or give you in talks does not count, and outside of battle there is no limit.
+Choose **No limit**, **5**, **3**, **1** or **None** for your whole party. If you change the limit during a battle, items already used in that battle still count. Once you reach the limit, the game says that you have nothing to use. What demons ask for or give you in talks does not count, and outside of battle there is no limit.
 
 ## Demons With You (`PartyDemons`)
 
