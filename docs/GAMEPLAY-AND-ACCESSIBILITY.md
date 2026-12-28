@@ -71,7 +71,7 @@ Found under **`Esc` › Comfort**:
   - *A confirms* (default): Bottom face button (**A / Cross**) confirms, right face button (**B / Circle**) cancels and top face button (**Y / Triangle**) opens the camp menu while walking.
   - *Super Famicom*: Classic Japanese layout where right (**B / Circle**) confirms and bottom (**A / Cross**) cancels.
 - **After saving (`TitleAfterSave`: `Original` · `Title screen`):** When a terminal asks *"Continue the game?"* after saving and you answer **No**, the 1992 cartridge prints *"Please turn off the power"* and halts forever. **Title screen** returns cleanly to the title screen instead.
-- **Key hints (`KeyHints`, wide screen):** Shows subtle shortcut prompts along the bottom-left while exploring dungeons, automatically switching between keyboard keys and controller icons when a gamepad is active.
+- **Key hints (`KeyHints`, wide screen):** Shows subtle shortcut prompts along the bottom-left while exploring dungeons, automatically switching between keyboard keys and controller icons when a gamepad is active. On the naming screen it shows which button leads to A to Z.
 
 ---
 

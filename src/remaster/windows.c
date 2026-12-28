@@ -14,6 +14,7 @@
 #include "remaster/ui.h"
 #include "snes/ppu.h"
 #include "ui/cells.h"
+#include "ui/name_hint.h"
 #include "ui/panels.h"
 
 /* The game's windows: what somebody says, and lists to choose from. */
@@ -850,7 +851,7 @@ static bool LetterRing(int *column, int *y) {
 
 /* The letters for a name, in place of the party. */
 void PascalUi_Sheet(PascalFrame *f) {
-  enum { kFirst = 2, kLast = 30 };
+  enum { kFirst = 2, kLast = 30, kNameRows = 6 };
   int ring = -1, ring_y = 0;
   const bool ringed = LetterRing(&ring, &ring_y);
   PascalPaint *p = &f->paint;
@@ -884,6 +885,16 @@ void PascalUi_Sheet(PascalFrame *f) {
                    top + (row - 40) / 2, kPascalAlign_Center);
     }
   }
+  /* Beside the letters, where no page has any. */
+  PascalNameHint hint;
+  if (!g_pascal_config.key_hints || page->sheet_lines < kNameRows || !PascalNameHint_Read(&hint)) return;
+  enum { kHintColumn = 26, kHintRow = 2 };
+  const float middle = x + kPad + (kHintColumn + 0.5f - kFirst) * column, line = y + 10 + kHintRow * row + (row - 40) / 2;
+  char press[32];
+  snprintf(press, sizeof(press), "Press %s", hint.button);
+  PascalPaint_Text(p, kPascalFace_Text, 28, middle, line, kPascalAlign_Center, PascalTheme_Gold(), press);
+  PascalPaint_Text(p, kPascalFace_Text, 28, middle, line + 36, kPascalAlign_Center, PascalTheme_Gold(),
+                   hint.to_letters ? "for A to Z" : g_pascal_config.english ? "for KA, KI, KU" : "for kana");
 }
 
 static bool IsList(const PascalFrame *f, const Content *c) {

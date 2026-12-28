@@ -115,6 +115,7 @@ set(PASCAL_SOURCES
     src/ui/music.c
     src/ui/menufont.c
     src/ui/menu_pad.c
+    src/ui/name_hint.c
     src/ui/narrate.c
     src/ui/overlay.c
     src/ui/sandbox.c

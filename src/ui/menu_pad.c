@@ -81,7 +81,7 @@ static bool IsMenuButton(const SDL_Event *event, int button) {
   return !pad || !SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_BACK);
 }
 
-enum { kGameA = kKeys_Controls + 6, kGameB = kKeys_Controls + 7 };
+enum { kGameA = kKeys_Controls + 6, kGameB = kKeys_Controls + 7, kGameX = kKeys_Controls + 8 };
 
 static int ButtonWith(int command) {
   for (int button = SDL_CONTROLLER_BUTTON_A; button <= SDL_CONTROLLER_BUTTON_Y; button++)
@@ -91,6 +91,7 @@ static int ButtonWith(int command) {
 
 int PascalMenuPad_Accept(void) { return ButtonWith(kGameA); }
 int PascalMenuPad_Back(void) { return ButtonWith(kGameB); }
+int PascalMenuPad_Upper(void) { return ButtonWith(kGameX); }
 bool PascalMenuPad_LeftStickFree(void) { return !FindCmdForGamepadButton(kGamepadBtn_L3, 0); }
 bool PascalMenuPad_TriggerFree(bool right) { return !FindCmdForGamepadButton(right ? kGamepadBtn_R2
         : kGamepadBtn_L2, 0); }

@@ -22,6 +22,7 @@
 #include "ui/cells.h"
 #include "ui/menu_pad.h"
 #include "ui/script.h"
+#include "ui/second_window.h"
 #include "ui/settings_menu.h"
 #include "ui/speech.h"
 
@@ -254,17 +255,25 @@ static bool Held(SDL_GameController *pad, int button) {
 }
 
 /* What is written on the button that accepts, or goes back. */
-static const char *s_accept = "A", *s_back = "B";
+static const char *s_accept = "A", *s_back = "B", *s_upper = "X";
 const char *PascalBook_PadName(bool accept) { return accept ? s_accept : s_back; }
+
+/* The letter on the keyboard that does this, or NULL. */
+static const char *KeyFor(int command) {
+  static const char kKeys[26][2] = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
+                                    "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"};
+  for (int i = 0; i < 26; i++) if (FindCmdForSdlKey('a' + i, 0) == command) return kKeys[i];
+  return NULL;
+}
 const char *PascalBook_TurnName(bool next) {
-  static char key[2][2];
   if (s_pad) return next ? "R1" : "L1";
-  for (int c = 'a'; c <= 'z'; c++)
-    if (FindCmdForSdlKey(c, 0) == kKeys_Controls + 10 + next) {
-      key[next][0] = (char)(c - 'a' + 'A');
-      return key[next];
-    }
-  return next ? "R" : "L";
+  const char *key = KeyFor(kKeys_Controls + 10 + next);
+  return key ? key : next ? "R" : "L";
+}
+const char *PascalBook_UpperName(void) {
+  if (PascalSecond_ShowsButtons()) return "X"; /* as the button on the touch screen is called */
+  const char *key = s_pad ? s_upper : KeyFor(kKeys_Controls + 8);
+  return key ? key : "X";
 }
 static const char *NameOf(SDL_GameController *pad, int button, const char *otherwise) {
 #if SNESRECOMP_SDL3
@@ -307,7 +316,8 @@ void PascalBook_Poll(void) {
   const int count = Pads(pads, kMaxPads);
   s_pad = count > 0;
   if (count) s_accept = NameOf(pads[0], PascalMenuPad_Accept(), "A"),
-      s_back = NameOf(pads[0], PascalMenuPad_Back(), "B");
+      s_back = NameOf(pads[0], PascalMenuPad_Back(), "B"),
+      s_upper = NameOf(pads[0], PascalMenuPad_Upper(), "X");
   for (int i = 0; i < count; i++) {
     SDL_GameController *pad = pads[i];
     for (int b = 0; b < (int)(sizeof(kButtons) / sizeof(kButtons[0])); b++)

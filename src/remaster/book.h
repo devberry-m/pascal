@@ -22,6 +22,8 @@ bool PascalBook_PadThere(void);
 const char *PascalBook_PadName(bool accept);
 /* What to press for the game's L, or its R: on the gamepad if there is one. */
 const char *PascalBook_TurnName(bool next);
+/* The same for the game's X. */
+const char *PascalBook_UpperName(void);
 /* Whether any key is held, or a button that has a use here. */
 bool PascalBook_KeysHeld(void);
 void PascalBook_Draw(PascalFrame *f);

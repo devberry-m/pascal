@@ -1,11 +1,13 @@
 #include "ui/text.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "common_cpu_infra.h"
 #include "common_rtl.h"
 #include "snes/ppu.h"
+#include "ui/name_hint.h"
 #include "ui/script.h"
 #include "ui/text_layer.h"
 
@@ -369,6 +371,40 @@ static void DrawPictures(PascalCanvas *c, int scale) {
   }
 }
 
+/* The light blue of the game's cursors, as dark as the ink is while the picture fades. */
+static uint32_t HintInk(uint32_t ink) {
+  enum { kRed = 0x70, kGreen = 0xD0, kBlue = 0xF8 };
+  return 0xFF000000u | (ink >> 16 & 255) * kRed / 255 << 16 | (ink >> 8 & 255) * kGreen / 255 << 8 | (ink & 255) * kBlue / 255;
+}
+
+/* Beside the letters for a name, where none of their pages has any. */
+static void DrawNameHint(PascalCanvas *c, int scale, const PascalTextLayer *l) {
+  enum { kLeft = 195, kRoom = 51, kLines = 2, kBelow = 2 }; /* pixels, and rows */
+  PascalNameHint hint;
+  uint32_t ink = 0;
+  for (int i = 0; i < l->labels && !ink; i++) ink = l->ink[i];
+  if (!ink || l->count <= kBelow + 1 || !PascalNameHint_Read(&hint)) return;
+  char press[32];
+  snprintf(press, sizeof(press), "Press %s", hint.button);
+  PascalLetters letters = kPascalLetters_Usual;
+  int size = kTextSize * scale;
+  const int room = kRoom * scale;
+  /* "Triangle" leaves no room for more. */
+  const bool brief = IsTooWide(size, press, room, kPascalLetters_Narrow);
+  const char *const line[kLines] = {brief ? hint.button : press, hint.to_letters ? "for A-Z" : "for KA KI"};
+  while (letters < kPascalLetters_Narrow && (IsTooWide(size, line[0], room, letters) ||
+                                             IsTooWide(size, line[1], room, letters))) letters++;
+  while (!PascalFont_IsMenus() && size > 6 * scale && (IsTooWide(size, line[0], room, letters) ||
+                                                      IsTooWide(size, line[1], room, letters))) size--;
+  PascalFont_Tighten(letters);
+  for (int i = 0; i < kLines; i++) {
+    const int top = PascalTextLayer_RowTop(l, l->rows[kBelow + i].map_row, c->height / scale);
+    if (top >= 0) PascalCanvas_Text(c, kLeft * scale, top * scale - (size - 8 * scale) / 2, size, HintInk(ink),
+                                    line[i]);
+  }
+  PascalFont_Tighten(kPascalLetters_Usual);
+}
+
 /* Whether there is English at all. */
 static bool Loaded(void) {
   static int loaded = -1;
@@ -381,6 +417,7 @@ void PascalText_DrawParty(PascalCanvas *c, int scale) {
   if (!Loaded() || PPU_forcedBlank(g_ppu) || PPU_mode(g_ppu)) return;
   PascalTextLayer_Read(&party, kPartyLayer, c->height / scale, false, true, true);
   DrawLayer(c, scale, &party, NULL);
+  DrawNameHint(c, scale, &party);
 }
 
 void PascalText_Draw(PascalCanvas *c, int scale) {
@@ -396,6 +433,7 @@ void PascalText_Draw(PascalCanvas *c, int scale) {
   if (!PPU_mode(g_ppu)) {
     PascalTextLayer_Read(&party, kPartyLayer, height, false, true, true);
     DrawLayer(c, scale, &party, &box);
+    DrawNameHint(c, scale, &party);
   } else { /* the item list of the status screen */
     PascalTextLayer_Read(&list, kListLayer, height, false, false, true);
     DrawLayer(c, scale, &list, NULL);

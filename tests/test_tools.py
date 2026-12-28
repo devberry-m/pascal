@@ -14,6 +14,7 @@ import find_routines  # noqa: E402
 import fix_stack_guard  # noqa: E402
 import parse_dasm_hints as hints  # noqa: E402
 import verify_rom  # noqa: E402
+import windows_rebuild  # noqa: E402
 
 
 class VerifyRom(unittest.TestCase):
@@ -180,6 +181,86 @@ class AndroidVersionCode(unittest.TestCase):
         codes = [build_android.version_code(v) for v in order]
         self.assertEqual(codes, sorted(set(codes)))
         self.assertGreater(codes[0], 200051)  # the test versions called 0.2.0-beta.1 and 0.2.0-rc.1
+
+
+class WindowsRebuild(unittest.TestCase):
+    """The second half of the setup on Windows, with a stand-in for CMake."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name) / "Pascal"
+        self.build = self.root / "build"
+        self.build.mkdir(parents=True)
+        self.calls = []
+        self.fails = None  # the step that does
+
+    def configured_for(self, root, build):
+        (self.build / "CMakeCache.txt").write_text(
+            f"# This is the CMakeCache file.\n# For build in directory: {build}\n"
+            f"CMAKE_HOME_DIRECTORY:INTERNAL={root}\n", encoding="utf-8")
+        for name in ("build.ninja", "cmake_install.cmake"):
+            (self.build / name).touch()
+
+    def run_step(self, command):
+        step = "build" if "--build" in command else "configure"
+        self.calls.append(step)
+        if step == self.fails:
+            return False
+        if step == "configure":
+            self.configured_for(self.root, self.build)
+        return True
+
+    def rebuild(self):
+        out = windows_rebuild.Output(io.StringIO())
+        out.run = self.run_step
+        with unittest.mock.patch("builtins.print"):
+            return windows_rebuild.rebuild(self.root, self.build, "cmake", "pascal", out)
+
+    def test_configures_once(self):
+        self.assertTrue(self.rebuild())
+        self.assertTrue(self.rebuild())
+        self.assertEqual(self.calls, ["configure", "build", "build"])
+
+    def test_configures_again_after_a_move(self):
+        self.configured_for("C:/Old/Pascal", "c:/Old/Pascal/build")
+        self.assertTrue(self.rebuild())
+        self.assertEqual(self.calls, ["configure", "build"])
+
+    def test_configures_again_after_a_half_finished_one(self):
+        self.configured_for(self.root, self.build)
+        (self.build / "build.ninja").unlink()
+        self.assertTrue(self.rebuild())
+        self.assertEqual(self.calls, ["configure", "build"])
+
+    def test_a_failed_step_is_the_last(self):
+        self.fails = "configure"
+        self.assertFalse(self.rebuild())
+        self.assertEqual(self.calls, ["configure"])
+        self.fails = "build"
+        self.assertFalse(self.rebuild())
+        self.assertEqual(self.calls, ["configure", "configure", "build"])
+
+    def test_reports_what_a_program_said_before_it_failed(self):
+        log = io.StringIO()
+        out = windows_rebuild.Output(log)
+        says = "print('-- Test - Failed'); print('a.c:1: error: no'); raise SystemExit(-7)"
+        with unittest.mock.patch("builtins.print"):
+            self.assertFalse(out.run([sys.executable, "-c", says]))
+            self.assertFalse(out.run([str(self.root / "missing")]))
+        self.assertEqual(out.errors[0], "a.c:1: error: no")
+        self.assertIn("missing", out.errors[1])
+        self.assertIn("-- Test - Failed", log.getvalue())
+
+    def test_files_from_the_future_are_pulled_back(self):
+        early, late, built = self.root / "a.c", self.root / "b.c", self.build / "c.o"
+        for path, stamp in ((early, 1000), (late, 4e9), (built, 4e9)):
+            path.touch()
+            windows_rebuild.os.utime(path, (stamp, stamp))
+        windows_rebuild.pull_back_future_files(self.root, self.build)
+        self.assertEqual(early.stat().st_mtime, 1000)
+        self.assertLess(late.stat().st_mtime, 4e9)
+        self.assertEqual(built.stat().st_mtime, 4e9)
 
 
 class CheckTranslationFont(unittest.TestCase):

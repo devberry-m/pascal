@@ -307,6 +307,16 @@ endfunction()
 # - A failed configure or a moved folder leaves a stale CMakeCache.txt behind.
 #   Require cmake_install.cmake and a matching build-directory header in
 #   CMakeCache.txt, and clear stale cache files before reconfiguring.
+# - On Windows a script of cmd.exe did the second half of the setup. It took a
+#   failed build for a finished one, because it looked at the result of the
+#   program that wrote the log, and closed its window. tools/windows_rebuild.py
+#   now does the work, also after a failed attempt or in a moved folder.
+# - cmd.exe takes the quotes off a path with a space and brackets, such as that
+#   of a second download, and never found the script. /S with quotes around the
+#   quotes keeps them.
+# - In a path with letters beyond ASCII, cmd.exe misreads the script, and
+#   cmake_path() of CMake 3.31 can end CMake, because it takes UTF-8 for the
+#   code page of the system. Say so before the player waits for the generator.
 function(pascal_correct_setup target)
     pascal_correct_source(${target} ${SNESRECOMP_ROOT}/host/snesrecomp_codegen_host.c
 [=[static int resolve_tools(char* why, size_t why_cap) {
@@ -339,9 +349,46 @@ function(pascal_correct_setup target)
     return 0;
 }
 
+#if defined(_WIN32)
+static int is_plain_path(const char* path) {
+    for (; *path; ++path)
+        if ((unsigned char)*path >= 0x80) return 0;
+    return 1;
+}
+
+/* This process has UTF-8 from its manifest, the build tools what the system uses. */
+static int system_code_page_is_utf8(void) {
+    char page[16] = "";
+    DWORD size = sizeof(page);
+    return RegGetValueA(HKEY_LOCAL_MACHINE, "SYSTEM\\CurrentControlSet\\Control\\Nls\\CodePage", "ACP",
+                        RRF_RT_REG_SZ, NULL, page, &size) == ERROR_SUCCESS && strcmp(page, "65001") == 0;
+}
+#endif
+
+static int unreadable_path(char* why, size_t why_cap) {
+#if defined(_WIN32)
+    if ((is_plain_path(g_project_root) && is_plain_path(g_toolchain_root)) || system_code_page_is_utf8())
+        return 0;
+    if (why && why_cap)
+        snprintf(why, why_cap,
+                 "The build tools cannot read some letters in the path of this folder. "
+                 "Move the folder to a path with only plain English letters, "
+                 "such as C:\\Pascal, and start pascal.exe there.");
+    return 1;
+#else
+    (void)why; (void)why_cap;
+    return 0;
+#endif
+}
+
+/* What downloading the tools again would not help. */
+static int unusable_place(char* why, size_t why_cap) {
+    return broken_pack_links(g_toolchain_root, why, why_cap) || unreadable_path(why, why_cap);
+}
+
 static int resolve_tools(char* why, size_t why_cap) {
     activate_toolchain();
-    if (broken_pack_links(g_toolchain_root, why, why_cap))
+    if (unusable_place(why, why_cap))
         return 0;]=]
 [=[static int host_toolchain_is_ready(void) {
     char why[256];
@@ -359,7 +406,7 @@ static int host_ensure_toolchain_with_progress(
 [=[static int host_toolchain_is_ready(void) {
     char why[256];
     if (resolve_tools(why, sizeof(why))) return 1;
-    return broken_pack_links(g_toolchain_root, NULL, 0);
+    return unusable_place(NULL, 0);
 }
 
 /* download: 0 = cache or zip_path only, 1 = download if missing, 2 = update. */
@@ -370,7 +417,7 @@ static int host_ensure_toolchain_with_progress(
     const int force = (download == 2);
     if (!force && resolve_tools(why, sizeof(why)))
         return 1;
-    if (!force && broken_pack_links(g_toolchain_root, err_msg, err_cap))
+    if (!force && unusable_place(err_msg, err_cap))
         return 0;]=]
 [=[    static char script[] =
         "if [ -n \"$0\" ] && [ -f \"$0/env.sh\" ]; then . \"$0/env.sh\"; fi; exec \"$@\"";
@@ -440,6 +487,48 @@ static int host_ensure_toolchain_with_progress(
             rmtree_path(stale);
     }
     fix_future_mtimes_posix();]=]
+[=[    bat_write_set(f, "CMAKE", g_cmake);]=]
+[=[    bat_write_set(f, "CMAKE", g_cmake);
+    bat_write_set(f, "PYTHON", g_python);]=]
+[=[            /* A setup zip ships no build tree: configure on first rebuild. */
+            "if not exist \"%%BUILD_DIR%%\\CMakeCache.txt\" (\r\n"
+            /* Zip time is zone-less; files unpacked west of the packer sit
+             * in the future and ninja regenerates forever. Pull them back. */
+            "  powershell -NoProfile -Command \"Get-ChildItem -Recurse -File "
+            "-Exclude build | Where-Object { $_.LastWriteTime -gt (Get-Date) } | "
+            "ForEach-Object { $_.LastWriteTime = Get-Date }\"\r\n"
+            "  echo Configuring...\r\n"
+            "  \"%%CMAKE%%\" -S \"%%ROOT%%\" -B \"%%BUILD_DIR%%\" -G Ninja "
+            "-DCMAKE_BUILD_TYPE=Release\r\n"
+            "  if errorlevel 1 (\r\n"
+            "    echo.\r\n"
+            "    echo Configure failed. Fix the errors above, then retry.\r\n"
+            "    pause\r\n"
+            "    exit /b 1\r\n"
+            "  )\r\n"
+            ")\r\n"
+            "echo Building...\r\n"
+            /* The console shows the build live; the log keeps it for a
+             * failure report after the window has gone. */
+            "\"%%CMAKE%%\" --build \"%%BUILD_DIR%%\" --parallel "
+            "--target \"%%TARGET%%\" 2>&1 | "
+            "powershell -NoProfile -Command \"$input | Tee-Object -FilePath "
+            "'%%BUILD_DIR%%\\snesrecomp_rebuild.log' -Append\"\r\n"
+            "if errorlevel 1 (\r\n"
+            "  echo.\r\n"
+            "  echo Build failed. Fix the errors above, then rebuild manually.\r\n"
+            "  pause\r\n"
+            "  exit /b 1\r\n"
+            ")\r\n"]=]
+[=[            "\"%%PYTHON%%\" -I -B \"%%ROOT%%\\tools\\windows_rebuild.py\" --build \"%%BUILD_DIR%%\" "
+            "--cmake \"%%CMAKE%%\" --target \"%%TARGET%%\"\r\n"
+            "if not \"%%ERRORLEVEL%%\"==\"0\" (\r\n"
+            "  echo.\r\n"
+            "  pause\r\n"
+            "  exit /b 1\r\n"
+            ")\r\n"]=]
+[=[            snprintf(cmd, sizeof(cmd), "cmd.exe /C \"%s\"", exe);]=]
+[=[            snprintf(cmd, sizeof(cmd), "cmd.exe /D /S /C \"\"%s\"\"", exe);]=]
 "prepare_section_title = \"2. Generate"
 "prepare_section_title = \"Generate")
 endfunction()
