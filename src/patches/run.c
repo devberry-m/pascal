@@ -1,6 +1,8 @@
 #include "patches/run.h"
 
+#include <errno.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "common_rtl.h"
@@ -10,6 +12,7 @@
 #include "game/places.h"
 #include "mod_hook.h"
 #include "patches/game_state.h"
+#include "recomp_persistence/atomic_file.h"
 #include "remaster/ui.h"
 
 /* 56 bytes from $0728 on. The game clears them at its start and saves them as part of $0700-$07FF; nothing of it reads
@@ -128,15 +131,58 @@ static void WriteThrough(void) {
   }
 }
 
-/* The framework writes the save files when the program ends, and a program can end without that. With Autosave, the
- * next start would then load the state of the time before, which knows nothing of what has just happened. */
+/* The framework writes the save files and the autosave when the program ends, and a program can end without that. The
+ * next start would then know nothing of what has just happened. So both are written at once, or as soon as they can. */
+static struct {
+  bool files, autosave, told;
+  int pause;
+  Run run;                      /* whose autosave it is */
+  char path[RTL_SAVE_PATH_MAX]; /* where it was. The Demo Sandbox has saves of its own */
+} s_store;
+
 static void StoreFiles(void) {
   if (RtlSpeculativeFrame()) return;
-  if (File(0) || File(1)) RtlTryWriteSram();
-  if (!g_config.autosave) return;
+  if (File(0) || File(1)) s_store.files = true;
+  s_store.autosave = g_config.autosave;
+  s_store.pause = 0;
+  s_store.run = *Now();
+  RtlSaveSlotPath(0, s_store.path, sizeof(s_store.path));
+}
+
+/* A state of this moment in place of the one there, which stays if the new one cannot be written. Before the first save
+ * at a Terminal it is all there is of the playthrough. */
+static bool ReplaceState(const char *path) {
+  FILE *old = path[0] ? fopen(path, "rb") : NULL;
+  if (!old) return path[0] && errno == ENOENT;
+  fclose(old);
+  size_t size = RtlSaveSnapshotToMemory(NULL, 0);
+  void *state = size ? malloc(size) : NULL;
+  size = state ? RtlSaveSnapshotToMemory(state, size) : 0;
+  const bool written = size && recomp_atomic_file_store(path, state, size);
+  free(state);
+  return written;
+}
+
+void PascalRun_Store(void) {
+  enum { kAgain = 300 };
+  if ((!s_store.files && !s_store.autosave) || RtlSpeculativeFrame() || (s_store.pause && s_store.pause--)) return;
   char path[RTL_SAVE_PATH_MAX];
   RtlSaveSlotPath(0, path, sizeof(path));
-  if (path[0]) remove(path);
+  if (strcmp(path, s_store.path)) {
+    s_store.files = s_store.autosave = s_store.told = false;
+    return;
+  }
+  if (s_store.files && RtlTryWriteSram()) s_store.files = false;
+  if (!s_store.files && s_store.autosave && (!g_config.autosave || !IsNow(&s_store.run) || ReplaceState(path)))
+    s_store.autosave = false;
+  if (!s_store.files && !s_store.autosave) {
+    s_store.told = false;
+    return;
+  }
+  if (!s_store.told)
+    PascalUi_Notify(s_store.files ? "Your save file could not be written. Trying again."
+                                  : "Autosave failed. Trying again.", PascalTheme_Bad());
+  s_store.told = true, s_store.pause = kAgain;
 }
 
 static void End(Run *run) { run->flags = (uint8_t)((run->flags & ~kFlag_Nuzlocke) | kFlag_Left); }
@@ -248,10 +294,7 @@ void PascalRun_BeginNuzlocke(void) {
   PascalUi_Notify("Nuzlocke run started", PascalTheme_Gold());
 }
 
-static bool s_started;
-
 void PascalRun_Update(void) {
-  s_started = true;
   if (g_pascal_config.nuzlocke) PascalRun_BeginNuzlocke();
 }
 
@@ -260,6 +303,10 @@ void PascalRun_Update(void) {
 void PascalRun_Loaded(void) {
   if (PascalRun_IsNuzlocke()) PascalUi_Notify("Nuzlocke run", PascalTheme_Gold());
 }
+
+static bool s_resuming;
+
+void PascalRun_Resuming(bool on) { s_resuming = on; }
 
 /* A state also holds the save files, as they were when it was made. */
 static uint8_t s_files[kFiles][kFileSize];
@@ -278,7 +325,7 @@ static const Run *Kept(int file) {
 /* The files of a run stay as they are, or a state would bring back whom it has lost. Runs that only the state knows go
  * on as standard games, unless there is nothing yet that they could go back behind. */
 static void KeepFiles(void) {
-  const bool known = s_started || Kept(0) || Kept(1);
+  const bool known = !s_resuming || Kept(0) || Kept(1);
   for (int i = 0; s_kept && i < kFiles; i++) {
     uint8_t *file = AnyFile(i);
     const Run *saved = Kept(i);
@@ -301,8 +348,7 @@ void PascalRun_StateLoaded(void) {
   KeepFiles();
   const bool behind = IsBehindFiles();
   s_kept = false;
-  /* Before the first frame, the program goes on where it was left. */
-  if (!PascalRun_IsNuzlocke() || (!s_started && !behind)) return;
+  if (!PascalRun_IsNuzlocke() || (s_resuming && !behind)) return;
   EndCopy(Now());
   PascalUi_Notify("Loaded from a save state: now a standard game", PascalTheme_Dim());
 }

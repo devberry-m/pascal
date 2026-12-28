@@ -1,6 +1,8 @@
 #include "ui/sandbox.h"
 
+#include <errno.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "common_cpu_infra.h"
@@ -12,6 +14,8 @@
 #include "patches/game_state.h"
 #include "patches/gameplay.h"
 
+/* The save files of the player's own game, for the way back: the file they came from may be out of reach by then. */
+static uint8_t *s_main;
 static bool s_on;
 
 bool PascalSandbox_IsOn(void) { return s_on; }
@@ -66,11 +70,28 @@ static void GoOnFromFirstFile(void) {
   snesrecomp_desktop_request_clock_reset();
 }
 
-static void Load(const char *root) {
-  RtlSetSaveRoot(root);
+/* False if there is a file but it cannot be read: it would be replaced later. */
+static bool ReadSandbox(void) {
+  char path[RTL_SAVE_PATH_MAX];
+  RtlSetSaveRoot("saves/sandbox");
   RtlEnsureSaveDir();
-  memset(g_sram, 0, (size_t)g_sram_size);
-  RtlReadSram();
+  RtlSramFilePath(path, sizeof(path));
+  if (!path[0]) return false;
+  FILE *file = fopen(path, "rb");
+  if (!file) {
+    if (errno != ENOENT) return false;
+    memset(g_sram, 0, (size_t)g_sram_size);
+    return true;
+  }
+  const size_t size = fread(g_sram, 1, (size_t)g_sram_size, file);
+  return fclose(file) == 0 && size == (size_t)g_sram_size;
+}
+
+static void RestoreMain(void) {
+  RtlSetSaveRoot("saves");
+  memcpy(g_sram, s_main, (size_t)g_sram_size);
+  free(s_main);
+  s_main = NULL;
 }
 
 static bool Fits(void) { return g_sram && g_sram_size >= kPascalSandboxSaveSize; }
@@ -81,9 +102,16 @@ bool PascalSandbox_Enter(void) {
     fprintf(stderr, "[pascal] the game's save could not be written, so the Demo Sandbox stays closed\n");
     return false;
   }
+  s_main = malloc((size_t)g_sram_size);
+  if (!s_main) return false;
+  memcpy(s_main, g_sram, (size_t)g_sram_size);
+  if (!ReadSandbox()) {
+    fprintf(stderr, "[pascal] the Demo Sandbox's save could not be read, so it stays closed\n");
+    RestoreMain();
+    return false;
+  }
   s_on = true;
   PascalConfig_Hold(true);
-  Load("saves/sandbox");
   if (FirstFileIsEmpty()) memcpy(g_sram, kPascalSandboxSave, kPascalSandboxSaveSize);
   Reset();
   GoOnFromFirstFile();
@@ -99,9 +127,9 @@ void PascalSandbox_StartOver(void) {
 
 void PascalSandbox_Leave(void) {
   if (!s_on) return;
-  RtlTryWriteSram();
+  if (!RtlTryWriteSram()) fprintf(stderr, "[pascal] the Demo Sandbox's save could not be written\n");
   s_on = false;
-  Load("saves");
+  RestoreMain();
   PascalConfig_Hold(false);
   Reset();
 }

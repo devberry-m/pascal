@@ -10,10 +10,13 @@
 /* When a save file has been read, see demon_memory.c. */
 void PascalRun_Loaded(void);
 /* When a save state is about to be loaded, and when it was. A Nuzlocke run cannot go back, so one that is in there goes
- * on as a standard game. Only a state from before the first frame is the run itself: the program was closed or
- * restarted in between. */
+ * on as a standard game. Only a state with which the program goes on where it was closed or restarted is the run
+ * itself. The framework says so, see cmake/patch_framework.cmake. */
+void PascalRun_Resuming(bool on);
 void PascalRun_StateComes(void);
 void PascalRun_StateLoaded(void);
+/* Once a frame: writes to the disk what a loss has changed. */
+void PascalRun_Store(void);
 /* Once a frame. A new game that begins while the setting for it is on becomes a Nuzlocke run here. */
 void PascalRun_Update(void);
 

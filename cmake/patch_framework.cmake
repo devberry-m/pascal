@@ -167,9 +167,17 @@ function(pascal_correct_host target)
     # The next two pass the sound on to videos (src/ui/capture.c) and leave it on
     # while the game is held for the book or the map (src/ui/music.c).
     #
-    # The last one is about Autosave in config.ini. The state it loads at the
+    # The next one is about Autosave in config.ini. The state it loads at the
     # start is from the last time the program was closed, and it holds the save
     # files of that time. After a crash they are older than those on the disk.
+    # Only this state and the one for a restart go on with a Nuzlocke run.
+    #
+    # Then a save in the game that the player has just said "Yes" to is finished
+    # before the program ends.
+    #
+    # The last ones are about the keyboard. It did nothing while the controller
+    # chosen for player 1 was not connected. Some keyboards report a "joystick"
+    # for their volume keys, which does not count as one.
     pascal_correct_source(${target} ${SNESRECOMP_ROOT}/runner/src/desktop/host_main.c
 "per scan line\\n\"
   \"NoSpriteLimits = 1"
@@ -207,10 +215,38 @@ function(pascal_correct_host target)
     const bool pause_audio = (g_paused && !PascalMusic_Plays()) || lua_bridge_paused();"
 "  if (g_config.autosave && !g_netplay_session)
     HandleCommand(kKeys_Load + 0, true);"
-"  if (g_config.autosave && !g_netplay_session) {
+"  extern void PascalRun_Resuming(bool on);
+  if (g_config.autosave && !g_netplay_session) {
+    PascalRun_Resuming(true);
     HandleCommand(kKeys_Load + 0, true);
+    PascalRun_Resuming(false);
     if (!game->sram_read_allowed || game->sram_read_allowed()) RtlReadSram();
-  }")
+  }"
+"    bool resumed = RtlLoadSnapshot(args.resume_state);"
+"    PascalRun_Resuming(true);
+    bool resumed = RtlLoadSnapshot(args.resume_state);
+    PascalRun_Resuming(false);"
+"  if (g_config.autosave && !g_netplay_session)
+    HandleCommand(kKeys_Save + 0, true);"
+"  extern void GameFinishSaving(void);
+  GameFinishSaving();
+  if (g_config.autosave && !g_netplay_session)
+    HandleCommand(kKeys_Save + 0, true);"
+"static bool KeyIsPadControl(int key) {"
+"static bool KeyboardPlaysFirst(void) {
+  if (g_config.player_src[0] != 2) return g_config.player_src[0] == 1;
+  for (int seat = 1; seat < kSnesHostPadSeats; ++seat)
+    if (g_config.player_src[seat] == 1) return false;
+  return g_gamepad[0].joystick_id == -1 || g_gamepad[0].raw_joystick;
+}
+
+static bool KeyIsPadControl(int key) {"
+"  if (g_config.player_src[0] != 1 || sc <= SDL_SCANCODE_UNKNOWN"
+"  if (!KeyboardPlaysFirst() || sc <= SDL_SCANCODE_UNKNOWN"
+"  uint32 p1 = g_config.player_src[0] == 1
+"
+"  uint32 p1 = KeyboardPlaysFirst()
+")
     # Six frames of sound wait for the speakers instead of four (100 ms, not
     # 67), so that a short delay passes unheard. A guest snapshot is now 1.25 MB,
     # above the 1 MB ceiling that run-ahead sized its rollback buffer from.
@@ -317,6 +353,12 @@ endfunction()
 # - In a path with letters beyond ASCII, cmd.exe misreads the script, and
 #   cmake_path() of CMake 3.31 can end CMake, because it takes UTF-8 for the
 #   code page of the system. Say so before the player waits for the generator.
+# - An update unpacked over the folder was told by dates. Those in the packages
+#   are set back two days, so a game built shortly before the update came out
+#   seemed newer: it was started as it was, and a rebuild would have left out
+#   what had changed. SOURCE_REVISIONS tells the versions apart: CMakeLists.txt
+#   copies it beside the finished game. Everything is compiled anew if the
+#   objects are of another version, which Ninja does when its log is gone.
 function(pascal_correct_setup target)
     pascal_correct_source(${target} ${SNESRECOMP_ROOT}/host/snesrecomp_codegen_host.c
 [=[static int resolve_tools(char* why, size_t why_cap) {
@@ -529,6 +571,68 @@ static int host_ensure_toolchain_with_progress(
             ")\r\n"]=]
 [=[            snprintf(cmd, sizeof(cmd), "cmd.exe /C \"%s\"", exe);]=]
 [=[            snprintf(cmd, sizeof(cmd), "cmd.exe /D /S /C \"\"%s\"\"", exe);]=]
+[=[static int host_rebuild_game(const char* rom_path, char* out_exe_path,]=]
+[=[/* Whether build/NAME holds the same as SOURCE_REVISIONS in the project folder: 1 or 0, and -1 if there is none, as in
+ * a folder that did not come from a package. */
+static int has_these_revisions(const char* name) {
+    char path[1400], here[4096], there[4096];
+    if (!join_path(path, sizeof(path), g_project_root, "SOURCE_REVISIONS")) return -1;
+    FILE* f = fopen(path, "rb");
+    if (!f) return -1;
+    const size_t n = fread(here, 1, sizeof(here), f);
+    fclose(f);
+    if (!join_path(path, sizeof(path), g_build_dir, name) || !(f = fopen(path, "rb"))) return 0;
+    const size_t m = fread(there, 1, sizeof(there), f);
+    fclose(f);
+    return n == m && !memcmp(here, there, n);
+}
+
+static void forget_objects_of_another_version(void) {
+    static const char* const kStale[] = {"CMakeCache.txt", ".ninja_log", ".ninja_deps"};
+    char path[1400], text[4096];
+    if (has_these_revisions("compiled_revisions.txt")) return;
+    for (size_t i = 0; i < sizeof(kStale) / sizeof(kStale[0]); ++i)
+        if (join_path(path, sizeof(path), g_build_dir, kStale[i])) remove(path);
+    mkdir_p(g_build_dir);
+    if (!join_path(path, sizeof(path), g_project_root, "SOURCE_REVISIONS")) return;
+    FILE* f = fopen(path, "rb");
+    if (!f) return;
+    const size_t n = fread(text, 1, sizeof(text), f);
+    fclose(f);
+    if (!join_path(path, sizeof(path), g_build_dir, "compiled_revisions.txt") || !(f = fopen(path, "wb"))) return;
+    fwrite(text, 1, n, f);
+    fclose(f);
+}
+
+static int host_rebuild_game(const char* rom_path, char* out_exe_path,]=]
+[=[        snprintf(err_msg, err_cap, "CMake build environment is not available.");
+        return 0;
+    }
+
+#if defined(_WIN32)
+    if (on_progress)]=]
+[=[        snprintf(err_msg, err_cap, "CMake build environment is not available.");
+        return 0;
+    }
+    forget_objects_of_another_version();
+
+#if defined(_WIN32)
+    if (on_progress)]=]
+[=[    if (have_self && file_is_newer(self, g_exe_path)) {
+        fprintf(stderr,
+                "snesrecomp-codegen: %s is newer than the rebuilt game in "
+                "build/ — rebuild before playing, or the update does nothing\n",
+                self);
+        return;
+    }]=]
+[=[    const int same = has_these_revisions("SOURCE_REVISIONS");
+    if (same == 0 || (same < 0 && have_self && file_is_newer(self, g_exe_path))) {
+        fprintf(stderr,
+                "snesrecomp-codegen: the game in build/ is of another version "
+                "than %s: rebuild it\n",
+                g_project_root);
+        return;
+    }]=]
 "prepare_section_title = \"2. Generate"
 "prepare_section_title = \"Generate")
 endfunction()

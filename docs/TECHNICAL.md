@@ -159,13 +159,25 @@ A game that needs none of this leaves the bytes at zero, so its save files stay 
 When a demon falls, `run.c` also strikes it from the save files of the same run and writes them to the disk at once, so
 switching the game off does not bring it back. A run refuses rewinding and loading states: `cmake/patch_framework.cmake`
 puts that question before both. From the title screen a state can be loaded. It also brings the save files back as they
-were, so `run.c` keeps those of a run as they are now, and the game in the state goes on as a standard one. Only a state
-from before the first frame is the run itself, as when the game is restarted to apply a setting.
+were, so `run.c` keeps those of a run as they are now, and the game in the state goes on as a standard one. Only two
+states are the run itself: the one of Autosave and the one with which the game restarts to apply a setting.
 
 **The randomizer** changes no code. It rearranges four tables of the ROM in memory: chests (`$07:AAC0`), what demons
 drop (`$07:CBFA`), the lists of the shops (`$03:A1EA`) and who is met where (`$07:BD49`). The numbers it draws depend on
-the number of the run and on the place alone, so it can be switched off and on again. The first use keeps a copy of the
+the number of the run and on the place alone, so it can be switched off and on again. Only demons from lists that some
+place in the game uses are shuffled (`PascalDemon_MarkMet`): one from an unused list would take the place of a demon that
+nobody could meet any more. The first use keeps a copy of the
 tables, and switching it off puts them back byte for byte. The ROM file is never written.
+
+## Saving at a Terminal
+
+The game copies a save over two or three frames (`$02:D3F7`) and marks it as good at the end. The mark is always the
+same eight bytes and says nothing about the rest, so half a new save over an old one would load as well.
+`src/game_rtl.c` shows everybody outside the game the save files as they were until the last byte is written, also with
+run-ahead. If the player closes Pascal after "Yes", the game goes on until the save is complete. A state cannot be made
+between "Yes" and the end of the copy, and one from an earlier version that was is refused: it would write the file as
+soon as it is loaded. A script closed the program on each of the 25 frames after "Yes", over an empty file and over an
+older save, with and without run-ahead: the file always held the whole new save.
 
 ## Names in battle
 
@@ -423,6 +435,10 @@ cmake --build build-setup -j4
 SNESRECOMP_ROM=~/.cache/pascal/stock-j10.sfc \
     bash scripts/package_release.sh build-setup
 ```
+
+A build leaves a copy of `SOURCE_REVISIONS`, which names the commits a package was made from, beside the game. If the
+player copies a newer package over the folder, the two differ and the setup asks for a rebuild. Dates would not do: those
+in a zip are older than the game that was built before it was unpacked.
 
 The zip lands in `dist/`. `scripts/scan_release.py` checks it for game data,
 generated code and personal details, and a zip that fails is renamed. Run the

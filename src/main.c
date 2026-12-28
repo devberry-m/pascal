@@ -63,6 +63,14 @@ static void Attach(struct SDL_Window *window)
     PascalSecond_Attach(window);
 }
 
+static void Shutdown(void)
+{
+#ifdef __ANDROID__
+    PascalAndroid_Stop();
+#endif
+    PascalCapture_Quit();
+}
+
 #ifdef RECOMP_LAUNCHER
 static void ConfigureLauncher(struct RecompLauncherCGameInfo *info)
 {
@@ -97,7 +105,7 @@ static const SnesDesktopHostGame kGameHost = {
     .configure_launcher  = &ConfigureLauncher,
 #endif
     .secondary_view      = &PascalSecond_View,
-    .on_shutdown         = &PascalCapture_Quit,
+    .on_shutdown         = &Shutdown,
 };
 
 #ifndef __ANDROID__

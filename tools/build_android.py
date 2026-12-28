@@ -41,8 +41,15 @@ def version_code(version):
 
 
 def tracked(folder, repo=ROOT):
-    names = subprocess.check_output(['git', '-C', str(repo), 'ls-files', '-z', '--', folder], text=True)
-    return [repo / name for name in names.split('\0') if name]
+    """The files of a folder that git knows, or all of them where the folder came without git."""
+    if (repo / '.git').exists():
+        names = subprocess.check_output(['git', '-C', str(repo), 'ls-files', '-z', '--', folder], text=True)
+        files = [repo / name for name in names.split('\0') if name]
+    else:
+        files = sorted(p for p in (repo / folder).rglob('*') if p.is_file())
+    if not files:
+        sys.exit(f'build_android.py: no files in {repo / folder}')
+    return files
 
 
 def content(target, sdl):

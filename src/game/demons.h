@@ -85,3 +85,5 @@ typedef struct PascalMeeting {
 int PascalDemon_MetAt(bool city, int x, int y, PascalMeeting *out, int max);
 /* The same for the square the party stands on. */
 int PascalDemon_MetHere(PascalMeeting *out, int max);
+/* Which of them can be met by chance anywhere, at any time of the story. The game also has groups that wait nowhere. */
+void PascalDemon_MarkMet(bool met[256]);

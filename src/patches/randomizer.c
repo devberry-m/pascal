@@ -6,6 +6,7 @@
 
 #include "common_rtl.h"
 #include "config/runtime_config.h"
+#include "game/demons.h"
 #include "game/items.h"
 #include "game/places.h"
 #include "patches/run.h"
@@ -231,8 +232,8 @@ static void Demons(int number) {
   enum { kNear = 8 };
   uint8_t instead[kDemonCount], *met = RomPtr(kMeetings);
   int row[kDemonCount], level[kDemonCount], length = 0;
-  bool there[kDemonCount] = {false};
-  for (int i = 0; i < kMeetingCount; i++) there[met[i]] = true;
+  bool there[kDemonCount];
+  PascalDemon_MarkMet(there);
   for (int i = 0; i < kDemonCount; i++) {
     instead[i] = (uint8_t)i;
     level[i] = RomPtr(kDemons + (uint32_t)i * kDemonSize)[kDemonLevel];

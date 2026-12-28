@@ -1,5 +1,6 @@
 """Tests for the ROM and disassembly tools. All input is synthetic."""
 import io
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -181,6 +182,29 @@ class AndroidVersionCode(unittest.TestCase):
         codes = [build_android.version_code(v) for v in order]
         self.assertEqual(codes, sorted(set(codes)))
         self.assertGreater(codes[0], 200051)  # the test versions called 0.2.0-beta.1 and 0.2.0-rc.1
+
+
+class AndroidFiles(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        (self.root / "fonts").mkdir()
+        (self.root / "fonts/a.ttf").write_bytes(b"a")
+
+    def test_takes_everything_where_there_is_no_git(self):
+        self.assertEqual(build_android.tracked("fonts", self.root), [self.root / "fonts/a.ttf"])
+
+    def test_takes_what_git_knows(self):
+        (self.root / "fonts/own.ttf").write_bytes(b"b")
+        git = ["git", "-C", str(self.root)]
+        subprocess.run([*git, "init", "-q"], check=True)
+        subprocess.run([*git, "add", "fonts/a.ttf"], check=True)
+        self.assertEqual(build_android.tracked("fonts", self.root), [self.root / "fonts/a.ttf"])
+
+    def test_stops_if_a_folder_is_missing(self):
+        with self.assertRaises(SystemExit):
+            build_android.tracked("translations", self.root)
 
 
 class WindowsRebuild(unittest.TestCase):

@@ -50,6 +50,11 @@ static void End(PascalWalkEnd end) {
   if (s_walk.end == kPascalWalkEnd_Arrived) s_walk.has_goal = false;
 }
 
+/* Without the map nobody could choose a goal or see one. */
+static bool IsOffered(void) {
+  return g_pascal_config.auto_walk && PascalConfig_IsWide() && g_pascal_config.area_map != kPascalAreaMap_Off;
+}
+
 bool PascalWalk_Active(void) { return s_walk.on; }
 
 void PascalWalk_Forget(void) { s_walk.on = s_walk.has_goal = false, s_walk.end = kPascalWalkEnd_None; }
@@ -66,7 +71,7 @@ PascalWalkEnd PascalWalk_TakeEnd(void) {
 
 bool PascalWalk_Resume(void) {
   int x, y;
-  if (!s_walk.has_goal || Outdoors() != s_walk.city || !Position(&x, &y) || Next(x, y) < 0) return false;
+  if (!IsOffered() || !s_walk.has_goal || Outdoors() != s_walk.city || !Position(&x, &y) || Next(x, y) < 0) return false;
   s_walk.on = true, s_walk.end = kPascalWalkEnd_None;
   s_walk.x = x, s_walk.y = y, s_walk.direction = -1, s_walk.held = s_walk.away = 0;
   return true;
@@ -108,7 +113,7 @@ static int Buttons(void) {
 }
 
 uint16_t PascalWalk_Buttons(uint16_t pressed) {
-  if (!g_pascal_config.auto_walk) s_walk.on = false; /* just switched off */
+  if (!IsOffered()) s_walk.on = false; /* just switched off */
   if (!s_walk.on) return pressed;
   if (!pressed) return (uint16_t)Buttons();
   End(kPascalWalkEnd_Player);

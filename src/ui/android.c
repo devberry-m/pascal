@@ -141,6 +141,43 @@ static void Tell(SDL_EventType type, SDL_JoystickID pad) {
 
 bool PascalSecond_ShowsButtons(void) { return s_touch != NULL; }
 
+/* One that nobody has open says nothing, so each that is there is kept open once, whether it has the seat or not. */
+static SDL_Gamepad **s_pads;
+static int s_pad_count;
+
+static bool IsAmong(SDL_JoystickID id, const SDL_JoystickID *ids, int count) {
+  for (int i = 0; i < count; i++) if (ids[i] == id) return true;
+  return false;
+}
+
+static void KeepPadsOpen(const SDL_JoystickID *ids, int count) {
+  for (int i = s_pad_count - 1; i >= 0; i--) {
+    if (IsAmong(SDL_GetGamepadID(s_pads[i]), ids, count)) continue;
+    SDL_CloseGamepad(s_pads[i]);
+    s_pads[i] = s_pads[--s_pad_count];
+  }
+  if (count <= s_pad_count) return;
+  SDL_Gamepad **pads = SDL_realloc(s_pads, (size_t)count * sizeof(*pads));
+  if (!pads) return;
+  s_pads = pads;
+  for (int i = 0; i < count; i++) {
+    int k = 0;
+    while (k < s_pad_count && SDL_GetGamepadID(s_pads[k]) != ids[i]) k++;
+    SDL_Gamepad *pad = k < s_pad_count ? NULL : SDL_OpenGamepad(ids[i]);
+    if (pad) s_pads[s_pad_count++] = pad;
+  }
+}
+
+void PascalAndroid_Stop(void) {
+  SDL_RemoveEventWatch(Watch, NULL);
+  SDL_LockJoysticks();
+  if (s_touch) DetachTouch();
+  while (s_pad_count) SDL_CloseGamepad(s_pads[--s_pad_count]);
+  SDL_free(s_pads);
+  s_pads = NULL;
+  SDL_UnlockJoysticks();
+}
+
 /* The host makes the first controller player 1 and the next one player 2, whom this game does not have. Some devices
  * also have a controller that is none. So only the one used last has a seat, be it the buttons on the screen. */
 static void ChoosePad(void) {
@@ -152,7 +189,7 @@ static void ChoosePad(void) {
     if (!SDL_IsJoystickVirtual(pads[i])) there |= pads[i] == next, pads[real++] = pads[i];
   if (atomic_exchange(&s_pads_changed, false)) {
     static int before;
-    for (int i = 0; i < real; i++) SDL_OpenGamepad(pads[i]); /* one that nobody has open says nothing */
+    KeepPadsOpen(pads, real);
     if (!there || real > before) next = real ? pads[real - 1] : 0;
     before = real;
   }

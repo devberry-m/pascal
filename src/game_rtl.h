@@ -12,6 +12,8 @@
 void GameRunOneFrame(void);
 void GameDrawPpuFrame(void);
 void GameSessionReset(void);
+/* Before the program ends: a save that the player has said "Yes" to is brought to its end. */
+void GameFinishSaving(void);
 
 typedef struct PascalRollback {
     uint8_t *out;

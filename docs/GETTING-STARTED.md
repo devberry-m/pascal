@@ -20,6 +20,14 @@
    - **If the build fails on Windows**, the window stays open and shows the error. The whole log is in `build\snesrecomp_rebuild.log`. Please attach it when you report the problem.
 4. **Future launches** start immediately: either run `build/pascal` (`build\pascal.exe` on Windows) directly, or launch the top-level `pascal` again and it will hand off to `build/` automatically.
 
+### Updating to a New Version
+
+1. Close Pascal and unpack the new zip.
+2. Copy everything inside the new folder into your old Pascal folder and replace the files there.
+3. Start `pascal` (`pascal.exe` on Windows) at the top of the folder, not the one in `build/`, and click **Generate & rebuild** once more.
+
+Your saves and settings are in `build/` and stay as they are. If you prefer a fresh folder, set up the new version there and copy `saves`, `pascal.ini`, `config.ini` and `keybinds.ini` from the old `build/` to the new one. If you imported another translation, copy `mods` as well.
+
 ---
 
 ## On Android

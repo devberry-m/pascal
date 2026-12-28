@@ -152,6 +152,16 @@ bool PascalDemon_Fusable(int demon) {
 
 /* ---- Where they live ---- */
 
+/* The number of the group in a part of the map, or -1 where it is safe. */
+static int DungeonGroup(int x, int y, bool after_war) {
+  if (!PascalPlaces_Used(x, y)) return -1;
+  const uint32_t block = (uint32_t)((y >> 2) * 64 + (x >> 2) * 2);
+  const int place = *RomPtr(kBlockPlaces + block);
+  if (!*RomPtr(kRates + (uint32_t)(place & kRateMask))) return -1;
+  const bool others = after_war && (place == 0x0A || place == 0x1F);
+  return RomPtr(kBlockGroups + block)[1] + (others ? 9 : 0);
+}
+
 /* The group of sixteen that waits on a square, or NULL. */
 static const uint8_t *GroupAt(bool city, int x, int y) {
   int group;
@@ -162,14 +172,28 @@ static const uint8_t *GroupAt(bool city, int x, int y) {
     if (block < 0 || block >= (old ? 96 : 256) || (!old && g_ram[kEra] != 3 && block >= 224)) return NULL;
     group = *RomPtr((old ? kCityOld : g_ram[kEra] == 3 ? kCityFlood : kCityRuins) + (uint32_t)(block * 2));
   } else {
-    if (!PascalPlaces_Used(x, y)) return NULL;
-    const uint32_t block = (uint32_t)((y >> 2) * 64 + (x >> 2) * 2);
-    const int place = *RomPtr(kBlockPlaces + block);
-    if (!*RomPtr(kRates + (uint32_t)(place & kRateMask))) return NULL;
-    group = RomPtr(kBlockGroups + block)[1];
-    if ((place == 0x0A || place == 0x1F) && Flag(kWarFlag)) group += 9; /* others live there after the war */
+    group = DungeonGroup(x, y, Flag(kWarFlag));
   }
-  return group < kMeetingGroups ? RomPtr(kMeetings + (uint32_t)(group * kMeetingSize)) : NULL;
+  return group >= 0 && group < kMeetingGroups ? RomPtr(kMeetings + (uint32_t)(group * kMeetingSize)) : NULL;
+}
+
+static void MarkGroup(int group, bool met[256]) {
+  for (int i = 0; group >= 0 && group < kMeetingGroups && i < kMeetingSize; i++)
+    met[*RomPtr(kMeetings + (uint32_t)(group * kMeetingSize + i))] = true;
+}
+
+void PascalDemon_MarkMet(bool met[256]) {
+  /* A group and how often it comes, for each block of the city in its three times. */
+  static const struct { uint32_t blocks; int count; } kCities[] = {{kCityOld, 96}, {kCityRuins, 224}, {kCityFlood, 256}};
+  memset(met, 0, 256 * sizeof(*met));
+  for (int y = 0; y < kPascalMapHeight; y++)
+    for (int x = 0; x < kPascalMapWidth; x++)
+      MarkGroup(DungeonGroup(x, y, false), met), MarkGroup(DungeonGroup(x, y, true), met);
+  for (size_t city = 0; city < sizeof(kCities) / sizeof(*kCities); city++)
+    for (int i = 0; i < kCities[city].count; i++) {
+      const uint8_t *block = RomPtr(kCities[city].blocks + (uint32_t)(2 * i));
+      if (block[1]) MarkGroup(block[0], met);
+    }
 }
 
 static int Share(const uint8_t *group, int demon) {

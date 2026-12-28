@@ -7,6 +7,8 @@
 
 #include "game_rtl.h"
 
+#include <string.h>
+
 #include "beam_frame_driver.h"
 #include "common_rtl.h"
 #include "gfx/layers.h"
@@ -26,9 +28,69 @@
 #include "ui/narrate.h"
 #include "ui/script.h"
 
+/* The Terminal copies a save file over several frames and marks it last. The mark is always the same, so what an
+ * interrupted copy leaves of two saves would count as one. Between frames everybody gets to see the files as they were
+ * before; the unfinished ones wait here for the next frame. */
+enum { kFilesSize = 2 * 0x1000 };
+static uint8_t s_unfinished[kFilesSize];
+
+/* $02:D4BC copies for saving and for loading. A bank of the save memory as its target ($E2) tells which. */
+static bool WritesFile(uint32_t pc, const uint8_t *ram)
+{
+    enum { kTargetBank = 0xE2, kSaveMemory = 0x70 };
+    pc &= 0x7FFFFF;
+    if (pc >= 0x02D4BC && pc <= 0x02D4CE) return ram[kTargetBank] == kSaveMemory;
+    return (pc >= 0x02D3F7 && pc <= 0x02D457) || (pc >= 0x02D4CF && pc <= 0x02D4E9);
+}
+
+static bool IsWritingFile(void)
+{
+    uint32_t pc;
+    bool wai;
+    snes_beam_frame_driver_get_position(&pc, &wai);
+    return WritesFile(pc, g_ram);
+}
+
+/* The question closes after "Yes", for some frames, and the game then saves without asking again. All that time the
+ * task's last wait is one of these two. */
+static bool IsAboutToSave(const uint8_t *ram)
+{
+    enum { kBank = 0x1900, kAddress = 0x190C, kTasks = 3, kNo = 0x0A58, kSaves = 0x0E0E /* or loads */,
+           kBoxCloses = 0x0F8AC2, kBoxClosed = 0x0F8AF2 };
+    if (ram[kNo] || !ram[kSaves]) return false;
+    for (int task = 0; task < kTasks; task++) {
+        const uint8_t *at = ram + kAddress + 2 * task;
+        const int wait = (ram[kBank + task] & 0x7F) << 16 | at[1] << 8 | at[0];
+        if (wait == kBoxCloses || wait == kBoxClosed) return true;
+    }
+    return false;
+}
+
+/* A state of such a moment would write a file as soon as it is loaded, also one that is newer by then. */
+static bool StateIsAllowed(void)
+{
+    return RtlIsRollbackSave() || RtlIsRollbackLoad() || (!IsWritingFile() && !IsAboutToSave(g_ram));
+}
+
+void GameFinishSaving(void)
+{
+    enum { kMost = 120 };
+    for (int i = 0; i < kMost && !StateIsAllowed(); i++) RtlRunFrame(0);
+}
+
 void GameRunOneFrame(void)
 {
+    static uint8_t before[kFilesSize];
+    const bool files = g_sram && g_sram_size >= kFilesSize;
+    if (files) {
+        memcpy(before, g_sram, kFilesSize);
+        if (IsWritingFile()) memcpy(g_sram, s_unfinished, kFilesSize);
+    }
     snes_beam_frame_driver_run_frame();
+    if (files && IsWritingFile()) {
+        memcpy(s_unfinished, g_sram, kFilesSize);
+        memcpy(g_sram, before, kFilesSize);
+    }
 }
 
 void GameDrawPpuFrame(void)
@@ -77,11 +139,35 @@ static void LoadState(struct SaveLoadInfo *sli, uint32_t version)
     PascalMemory_LoadState(sli);
 }
 
+/* States from before 0.1.3 can be of a moment in which a file is written. The framework's part begins with a mark, its
+ * size and the address at which the game goes on. */
+static bool StateWritesFile(const uint8_t *data, size_t size)
+{
+    uint32_t pc;
+    size_t ram;
+    const size_t at = RtlSnapshotGuestLayout(NULL, &ram);
+    if (!at || at > size || size - at < 3 * sizeof(pc) || ram > at || at - ram < sizeof(g_ram)) return true;
+    memcpy(&pc, data + at + 2 * sizeof(pc), sizeof(pc));
+    return WritesFile(pc, data + ram) || IsAboutToSave(data + ram);
+}
+
 /* Asked right before a state is loaded. The framework expects nothing after its part. */
 static bool StateIsSound(const void *data, size_t size)
 {
-    if (!RtlIsRollbackLoad()) PascalRun_StateComes();
-    return snes_beam_frame_driver_state_preflight(data, data ? size - PascalMemory_StateSize(data, size) : size);
+    if (!snes_beam_frame_driver_state_preflight(data, data ? size - PascalMemory_StateSize(data, size) : size))
+        return false;
+    if (RtlIsRollbackLoad()) return true;
+    if (StateWritesFile((const uint8_t *)data, size)) return false;
+    PascalRun_StateComes();
+    return true;
+}
+
+static void RollbackUnfinished(PascalRollback *r)
+{
+    uint8_t writing = IsWritingFile();
+    PascalRollback_Move(r, &writing, sizeof(writing));
+    const bool most = !r->in && !r->out; /* asked for the size */
+    if (writing || most) PascalRollback_Move(r, s_unfinished, sizeof(s_unfinished));
 }
 
 /* Host-side hook and task state across a run-ahead rollback. */
@@ -98,6 +184,7 @@ static void RunRollback(PascalRollback *r)
     PascalRoster_Rollback(r);
     PascalGameState_Rollback(r);
     PascalScript_Rollback(r);
+    RollbackUnfinished(r);
 }
 
 static size_t ExecStateBound(void)
@@ -146,4 +233,5 @@ const RtlGameInfo kGameInfo = {
     .exec_state_load = &ExecStateLoad,
     .snapshot_guard_identity = &snes_beam_frame_driver_state_identity,
     .snapshot_preflight = &StateIsSound,
+    .snapshot_allowed = &StateIsAllowed,
 };

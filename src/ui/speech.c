@@ -47,6 +47,7 @@ static void SystemStop(void) { ISpVoice_Speak(s_voice, NULL, SPF_ASYNC | SPF_PUR
 #include <dlfcn.h>
 #include <pthread.h>
 #include <signal.h>
+#include <time.h>
 
 /* From libspeechd's stable C interface; loaded at run time so that the game
  * does not depend on it. Its calls wait for the service to answer, so they are
@@ -62,18 +63,32 @@ static bool s_pending;
 
 static void *SpeechThread(void *unused) {
   (void)unused;
-  void *connection = s_open("Pascal", "main", NULL, kThreaded);
-  if (!connection) {
-    fprintf(stderr, "[pascal] the speech service did not answer\n");
-    return NULL;
-  }
+  enum { kRetry = 2 /* seconds */ };
+  void *connection = NULL;
+  bool told = false;
   for (;;) {
     char text[sizeof(s_next)];
     pthread_mutex_lock(&s_lock);
     while (!s_pending) pthread_cond_wait(&s_changed, &s_lock);
+    if (!connection && *s_next) {
+      /* This can take a while. What is said or stopped by then counts. */
+      pthread_mutex_unlock(&s_lock);
+      connection = s_open("Pascal", "main", NULL, kThreaded);
+      if (!connection && !told) fprintf(stderr, "[pascal] the speech service did not answer, trying again\n"), told = true;
+      pthread_mutex_lock(&s_lock);
+      if (!connection && *s_next) {
+        struct timespec until;
+        clock_gettime(CLOCK_REALTIME, &until);
+        until.tv_sec += kRetry;
+        while (*s_next && !pthread_cond_timedwait(&s_changed, &s_lock, &until)) {}
+        pthread_mutex_unlock(&s_lock);
+        continue;
+      }
+    }
     s_pending = false;
     memcpy(text, s_next, sizeof(text));
     pthread_mutex_unlock(&s_lock);
+    if (!connection) continue;
     s_cancel(connection);
     if (*text) s_say(connection, kPriorityText, text);
   }

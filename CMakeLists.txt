@@ -241,6 +241,11 @@ target_include_directories(pascal PRIVATE
     ${RECOMP_UI_ROOT}/src
     ${RECOMP_UI_ROOT}/src/third_party)
 pascal_correct_setup(pascal)
+# Tells the setup program of an update that the finished game is still the old one: see pascal_correct_setup.
+if(EXISTS "${CMAKE_SOURCE_DIR}/SOURCE_REVISIONS")
+    add_custom_command(TARGET pascal POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy
+        "${CMAKE_SOURCE_DIR}/SOURCE_REVISIONS" "$<TARGET_FILE_DIR:pascal>/SOURCE_REVISIONS")
+endif()
 
 # Netplay is not built into this target.
 # No multitap: two seats, one controller per port.

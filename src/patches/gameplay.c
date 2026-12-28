@@ -302,6 +302,7 @@ void PascalGameplay_BeforeFrame(void) {
   if (c->sort_items && PascalGameState_Idle()) SortItems();
   PascalMemory_Update();
   PascalBattleNames_Update(c->remaster);
+  PascalRun_Store();
 }
 
 void PascalGameplay_Forget(void) {
