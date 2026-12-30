@@ -243,6 +243,19 @@ class AndroidFiles(unittest.TestCase):
             build_android.tracked("translations", self.root)
 
 
+class AndroidNotices(unittest.TestCase):
+    def test_holds_the_notices_of_the_linked_code(self):
+        files = build_android.notices()
+        for name in ("snesrecomp/THIRD_PARTY_ATTRIBUTION.md", "recomp-ui/src/third_party/imgui/LICENSE.txt",
+                     "snesrecomp/external/shared-cores/recomp-audio-core/LICENSE",
+                     "snesrecomp/external/shared-cores/recomp-persistence-core/LICENSES/RETRO-RUNTIME-MIT.txt"):
+            self.assertIn(f"licenses/{name}", files)
+
+    def test_stops_if_a_notice_is_missing(self):
+        with tempfile.TemporaryDirectory() as folder, self.assertRaises(SystemExit):
+            build_android.notices(Path(folder))
+
+
 class WindowsRebuild(unittest.TestCase):
     """The second half of the setup on Windows, with a stand-in for CMake."""
 

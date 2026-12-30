@@ -18,6 +18,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MIN_SDK, TARGET_SDK = 28, 35
 LAUNCHER = ('common/fonts', 'common/img', 'consoles/snes/img')
+CORES = 'snesrecomp/external/shared-cores/*'
+NOTICES = ('snesrecomp/THIRD_PARTY_ATTRIBUTION.md', 'snesrecomp/LICENSE', 'snesrecomp/PERMISSIONS.md',
+           f'{CORES}/LICENSE', f'{CORES}/LICENSE-*', f'{CORES}/LICENSES/*', f'{CORES}/licenses/*',
+           'snesrecomp/third_party/psxrecomp_color_lut/*', 'snesrecomp/tools/release/licenses/static/*.txt',
+           'recomp-ui/src/third_party/imgui/LICENSE.txt')
 
 
 def newest(folder):
@@ -52,6 +57,17 @@ def tracked(folder, repo=ROOT):
     return files
 
 
+def notices(root=ROOT):
+    """The notices of the code linked into the app. They keep their folders, because the texts point to each other."""
+    files = {}
+    for pattern in NOTICES:
+        found = [p for p in root.glob(pattern) if p.is_file()]
+        if not found:
+            sys.exit(f'build_android.py: no notice in {root / pattern}')
+        files |= {f'licenses/{p.relative_to(root).as_posix()}': p for p in found}
+    return files
+
+
 def content(target, sdl):
     """The files the game reads, in the places where a build for the desktop puts them."""
     files = {p.relative_to(ROOT).as_posix(): p for folder in ('fonts', 'translations', 'mods') for p in tracked(folder)}
@@ -62,8 +78,9 @@ def content(target, sdl):
     if brand.is_file():
         files['assets/img/brand_game.tga'] = brand
     files |= {'licenses/Pascal.txt': ROOT / 'LICENSE', 'licenses/recomp-ui.txt': ui / 'LICENSE',
-              'licenses/snesrecomp.txt': ROOT / 'snesrecomp/LICENSE', 'licenses/SDL3.txt': sdl / 'LICENSE.txt'}
+              'licenses/SDL3.txt': sdl / 'LICENSE.txt'}
     files |= {f'licenses/recomp-ui-{p.parent.name}.md': p for p in tracked('assets/common', ui) if p.name == 'NOTICE.md'}
+    files |= notices()
     with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as out:
         for name, path in sorted(files.items()):
             out.write(path, name)
