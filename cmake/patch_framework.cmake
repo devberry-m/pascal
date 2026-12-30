@@ -212,6 +212,10 @@ function(pascal_correct_host target)
     # The last ones are about the keyboard. It did nothing while the controller
     # chosen for player 1 was not connected. Some keyboards report a "joystick"
     # for their volume keys, which does not count as one.
+    #
+    # On Android the controller in use is always player 1, and so are the buttons
+    # on the screen. With no controller, the keyboard or a certain controller
+    # chosen on the start page they became player 2, whom the game does not have.
     pascal_correct_source(${target} ${SNESRECOMP_ROOT}/runner/src/desktop/host_main.c
 "per scan line\\n\"
   \"NoSpriteLimits = 1"
@@ -337,7 +341,12 @@ static bool KeyIsPadControl(int key) {"
                 (g_config.player_src[0] == 1 ? 1u : 0u) |"
 "static uint32 GetActiveControllers(void) {
   uint32 ctrl = g_script_controllers |
-                (KeyboardPlaysFirst() ? 1u : 0u) |")
+                (KeyboardPlaysFirst() ? 1u : 0u) |"
+"  printf(\"Found controller '%s' assigning to player %d\\n\", SDL_GameControllerName(controller), found_idx + 1);"
+"#ifdef __ANDROID__
+  if (g_gamepad[0].joystick_id == -1) found_idx = 0;
+#endif
+  printf(\"Found controller '%s' assigning to player %d\\n\", SDL_GameControllerName(controller), found_idx + 1);")
     # Six frames of sound wait for the speakers instead of four (100 ms, not
     # 67), so that a short delay passes unheard. A guest snapshot is now 1.25 MB,
     # above the 1 MB ceiling that run-ahead sized its rollback buffer from.
