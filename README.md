@@ -1,9 +1,6 @@
 <p align="center">
-  <img src="docs/images/banner.png" alt="Pascal: a native PC port of Shin Megami Tensei (1992), showing the same battle in the original 4:3 Japanese Super Famicom presentation and the new 16:9 wide-screen English layout">
+  <img src="docs/images/banner.png" alt="Pascal: a native PC port of Shin Megami Tensei (1992), showing the same battle in the original 4:3 Japanese Super Famicom presentation and the new 16:9 wide-screen English layout"><i>"To fight demons, use the power of demons. This program will make it possible.<br>I pray that someone with courage will receive this..."</i>
 </p>
-
-> *"To fight demons, use the power of demons. This program will make it possible.*
-> *I pray that someone with courage will receive this..."*
 
 **Pascal** turns the original 1992 Super Famicom release of ***Shin Megami Tensei*** into a native application for **Windows, Linux, macOS and Android**. Powered by static recompilation ([snesrecomp](https://github.com/RetroPortingToolKit/snesrecomp)), it translates the cartridge's 65C816 machine code into C on your own computer and pairs the authentic 1992 simulation with everything a modern player could ask for: **five switchable script options, a 16:9 wide-screen layout, self-drawing dungeon and Tokyo maps, a Demonic Compendium, discoverable enemy affinities, fusion previews, harder difficulties, Nuzlocke runs, a randomizer, fixes for 1992's broken spells and screen-reader speech**.
 
@@ -20,12 +17,12 @@
   <a href="#quick-start-release-setup-packs"><b>Quick Start</b></a> ·
   <a href="#choose-your-preset"><b>Presets</b></a> ·
   <a href="#what-pascal-adds"><b>Features</b></a> ·
-  <a href="#five-ways-to-read-it"><b>Scripts &amp; Translations</b></a> ·
+  <a href="#five-ways-to-read-it"><b>Scripts & Translations</b></a> ·
   <a href="#player-guide"><b>Player Guide</b></a> ·
   <a href="#controls-at-a-glance"><b>Controls</b></a> ·
-  <a href="#project-status"><b>Status &amp; AI Disclosure</b></a> ·
+  <a href="#project-status"><b>Status & AI Disclosure</b></a> ·
   <a href="#build-from-source"><b>Build from Source</b></a> ·
-  <a href="#credits-acknowledgments--license"><b>Credits &amp; License</b></a> ·
+  <a href="#credits-acknowledgments--license"><b>Credits & License</b></a> ·
   <a href="docs/TECHNICAL.md"><b>Technical Notes</b></a>
 </p>
 
@@ -54,7 +51,7 @@ You do **not** need Git, Rust or a manual developer setup to play a release down
    | System | Package | Requirements |
    |---|---|---|
    | **Windows (64-bit)** | `pascal-<version>-windows-x64.zip` | Portable build tools included |
-   | **Linux (x86_64)** | `pascal-<version>-linux-x64.zip` | `glibc 2.35+` (Ubuntu 22.04+, SteamOS 3.x) and X11/Wayland, OpenGL &amp; ALSA/PulseAudio runtime libraries |
+   | **Linux (x86_64)** | `pascal-<version>-linux-x64.zip` | `glibc 2.35+` (Ubuntu 22.04+, SteamOS 3.x) and X11/Wayland, OpenGL & ALSA/PulseAudio runtime libraries |
    | **macOS (Apple Silicon)** | `pascal-<version>-macos-arm64.zip` | Xcode Command Line Tools (`xcode-select --install`) |
    | **macOS (Intel)** | `pascal-<version>-macos-x64.zip` | Xcode Command Line Tools (`xcode-select --install`) |
    | **Android** | `pascal-<version>-android.apk` | Android 9+ on `arm64`. Nothing to generate: install it, choose your ROM and play. See **[On Android](docs/GETTING-STARTED.md#on-android)** |
@@ -81,8 +78,8 @@ On first start, Pascal asks how you want to experience *Shin Megami Tensei*. A p
 | Preset | Experience |
 |---|---|
 | **Original** | **Pure 1992 Super Famicom.** Classic 4:3 picture, original menus, original pacing and 1992's spell behavior, with every extra turned off. |
-| **Enhanced** | **Quality of life and UI tweaks.** 16:9 wide screen, faster messages, self-drawing dungeon &amp; Tokyo maps, the Demonic Compendium, fusion result previews, item/spell descriptions, sorted inventory, out-of-battle Quick Healing, returning to the title after saving and fixes for broken spells and other 1992 gameplay bugs. |
-| **Experimental** | **Enhanced, plus modern navigation &amp; route visibility.** Adds enemy weaknesses remembered as you test them, the Quest log, point-and-go Auto-walk, faster dungeon steps and Law/Chaos alignment tags on choices. |
+| **Enhanced** | **Quality of life and UI tweaks.** 16:9 wide screen, faster messages, self-drawing dungeon & Tokyo maps, the Demonic Compendium, fusion result previews, item/spell descriptions, sorted inventory, out-of-battle Quick Healing, returning to the title after saving and fixes for broken spells and other 1992 gameplay bugs. |
+| **Experimental** | **Enhanced, plus modern navigation & route visibility.** Adds enemy weaknesses remembered as you test them, the Quest log, point-and-go Auto-walk, faster dungeon steps and Law/Chaos alignment tags on choices. |
 | **Custom** | **Tailor your own setup.** Opens the **`Esc`** settings menu right away (starting from *Enhanced* for a new player, or from whatever you have on now) so you can mix and match individual options. |
 
 > [!NOTE]
@@ -100,11 +97,11 @@ Pascal reconstructs the entire interface natively at your window's resolution: y
   <tr>
     <td width="50%">
       <img src="docs/images/shop.png" alt="Buying armor in a Shinjuku shop with item stats, inventory count and green defense upgrades shown for eligible party members"><br>
-      <b>Informative Shops &amp; Gear:</b> See attack power, hit counts, defense, evasion, elemental resistances, how many you carry and who in your party gains before spending Yen or Macca.
+      <b>Informative Shops & Gear:</b> See attack power, hit counts, defense, evasion, elemental resistances, how many you carry and who in your party gains before spending Yen or Macca.
     </td>
     <td width="50%">
       <img src="docs/images/status.png" alt="Wide-screen character status sheet showing full-color ROM character portrait, stats, combat figures, resistances and equipped gear"><br>
-      <b>Portrait Status &amp; Equipment Sheets:</b> Inspect full character and demon portraits read from your ROM, compare gear side-by-side and flip between Party, Reserves and allies with <code>C</code> / <code>V</code> (<code>L</code> / <code>R</code>).
+      <b>Portrait Status & Equipment Sheets:</b> Inspect full character and demon portraits read from your ROM, compare gear side-by-side and flip between Party, Reserves and allies with <code>C</code> / <code>V</code> (<code>L</code> / <code>R</code>).
     </td>
   </tr>
   <tr>
@@ -114,7 +111,7 @@ Pascal reconstructs the entire interface natively at your window's resolution: y
     </td>
     <td width="50%">
       <img src="docs/images/demons.png" alt="The Demonic Compendium showing an animated ROM battle sprite, stats, skills, discovered affinities, habitats and fusion recipes"><br>
-      <b>5-Page Database &amp; Demonic Compendium:</b> Press <code>B</code> anytime to browse <b>Map · Quests · Log · Compendium · Fusions</b> while the soundtrack plays on, sorting known demons by <b>Race</b>, <b>Name</b> or <b>Level</b>.
+      <b>5-Page Database & Demonic Compendium:</b> Press <code>B</code> anytime to browse <b>Map · Quests · Log · Compendium · Fusions</b> while the soundtrack plays on, sorting known demons by <b>Race</b>, <b>Name</b> or <b>Level</b>.
     </td>
   </tr>
 </table>
@@ -135,7 +132,7 @@ With **Enemy info** set to **Known** (*Experimental* default), Pascal remembers 
   <tr>
     <td width="50%">
       <img src="docs/images/fuse.png" alt="Choosing a second demon in the Cathedral of Shadows with resulting demon previews, full stat cards and alignment shift"><br>
-      <b>Cathedral &amp; Stock Fusion Previews:</b> Preview 2-demon, 3-demon and sword fusions inside the Cathedral of Shadows, browse every fusion your current COMP stock can make from the Database and see warnings for combinations that can freeze the game when Bug fixes is off.
+      <b>Cathedral & Stock Fusion Previews:</b> Preview 2-demon, 3-demon and sword fusions inside the Cathedral of Shadows, browse every fusion your current COMP stock can make from the Database and see warnings for combinations that can freeze the game when Bug fixes is off.
     </td>
     <td width="50%">
       <img src="docs/images/talk.png" alt="Negotiating with Yakshini on the wide screen, showing reaction hints and join percentage beside each reply"><br>
@@ -145,7 +142,7 @@ With **Enemy info** set to **Known** (*Experimental* default), Pascal remembers 
   <tr>
     <td width="50%">
       <img src="docs/images/question.png" alt="A story Yes/No prompt showing Law +5 and Chaos +5 alignment shifts beside each answer"><br>
-      <b>Alignment Gauge &amp; Choice Tags:</b> Track your Law–Neutral–Chaos balance and optionally mark story answers or deeds that shift your route, by direction or exact points.
+      <b>Alignment Gauge & Choice Tags:</b> Track your Law–Neutral–Chaos balance and optionally mark story answers or deeds that shift your route, by direction or exact points.
     </td>
     <td width="50%">
       <img src="docs/images/spell.png" alt="Selecting Zionga in battle with a live Damage Forecast showing weakness, expected damage, shock chance and hit rate"><br>
@@ -200,10 +197,10 @@ For an in-depth walkthrough of every feature from a player's perspective, dive i
 
 | Category | Highlights |
 |---|---|
-| **1992 Broken Spells Fixed** | **`Sukukaja`**, **`Sukunda`** and **`Fog Breath`** actually modify accuracy &amp; evasion (instead of moving an unread RAM counter); **`Tarunda`** / **`Rakunda`** and **`Tarukaja`** / **`Rakukaja`** properly counter each other across signed steps; and **`Sabbatmaon`** becomes castable to fill empty party slots from your COMP |
+| **1992 Broken Spells Fixed** | **`Sukukaja`**, **`Sukunda`** and **`Fog Breath`** actually modify accuracy & evasion (instead of moving an unread RAM counter); **`Tarunda`** / **`Rakunda`** and **`Tarukaja`** / **`Rakukaja`** properly counter each other across signed steps; and **`Sabbatmaon`** becomes castable to fill empty party slots from your COMP |
 | **Optional bug fixes** | **Rules › Bug fixes** corrects turn order, status effects, wards, revivals, currency limits, alignment and fusion errors. If a story reward cannot fit in your bag, it waits until you make room. |
-| **Comfort &amp; Capture** | **1.5x, 2x and 3x speed** to hold or toggle, with music at its normal tempo · **Every key and button** can be changed in the settings · the game's own **menu sounds** in the settings, database and map · **Fast / Fastest** messages &amp; 2× dungeon step speed · Out-of-battle **Quick Healing (`D` / `L3`)** · Auto-sorted items · **`A confirms` / `Super Famicom`** pad order · **Return to title** after saving · **Blue / red battle names** &amp; pinned active attack line · **1-key PNG screenshots (`I`) &amp; 60 fps MP4 video (`O`, via `ffmpeg`)** |
-| **[Challenge Mode](docs/CHALLENGE-MODE.md)** | **Easy**, **Hard** &amp; **Merciless** with enemies that choose their moves and a new attack for every boss · **Nuzlocke** runs · **Randomizer** for items and demons, with a seed to share · level cap, battle item limit and summon limit · sliders for **experience**, **money**, **encounters** and **Magnetite** (`0%`–`200%`) |
+| **Comfort & Capture** | **1.5x, 2x and 3x speed** to hold or toggle, with music at its normal tempo · **Every key and button** can be changed in the settings · the game's own **menu sounds** in the settings, database and map · **Fast / Fastest** messages & 2× dungeon step speed · Out-of-battle **Quick Healing (`D` / `L3`)** · Auto-sorted items · **`A confirms` / `Super Famicom`** pad order · **Return to title** after saving · **Blue / red battle names** & pinned active attack line · **1-key PNG screenshots (`I`) & 60 fps MP4 video (`O`, via `ffmpeg`)** |
+| **[Challenge Mode](docs/CHALLENGE-MODE.md)** | **Easy**, **Hard** & **Merciless** with enemies that choose their moves and a new attack for every boss · **Nuzlocke** runs · **Randomizer** for items and demons, with a seed to share · level cap, battle item limit and summon limit · sliders for **experience**, **money**, **encounters** and **Magnetite** (`0%`–`200%`) |
 | **[Classic UI](docs/WIDESCREEN-AND-MAPS.md#classic-ui-on-a-wide-window)** | The look of 1992 in 4:3, or on a wide window without stretching as **Classic frame** or **Classic scene** (`Display › Screen layout`) · Optional one-line **Status bar (`H`)**, **corner or full-page automap (`M` / `N`)**, **equipment stat previews** and user-supplied **4× HD sprite packs** (`hd/sprites/`, none bundled) |
 | **Accessibility** | **Atkinson Hyperlegible** readable font · **High contrast** solid black panels · **Less flashing** · **Screen-reader speech** (`speech-dispatcher` on Linux, `SAPI` on Windows) covering exploration, menus, dialogue, settings and Database navigation |
 | **From the Framework** | Save states (`Shift+F1`–`F10` / `F1`–`F10`), visual save-state browser (`F11`), 6-second **rewind** (`F12`), fast-forward (`Tab`), fullscreen (`Alt+Enter`), CRT/upscaling shaders and high-res Mode 7 |
@@ -219,7 +216,7 @@ These are the defaults. You can change every key and button in the game under **
 | **Move / Navigate** | Arrow keys | D-Pad / Left Stick |
 | **Confirm / Cancel** | `X` / `Z` by default *(`Enter` / `Esc` in Pascal pages)* | **A** (Cross) / **B** (Circle) *(`Super Famicom` layout swaps them)* |
 | **Open Camp Menu** *(while walking)* | Confirm key (`X`) | **Y** (Triangle) or confirm button |
-| **Status: Party ↔ Reserves &amp; Prev ↔ Next** | **`C`** / **`V`** *(wide screen)* | **L** / **R** shoulder buttons *(wide screen)* |
+| **Status: Party ↔ Reserves & Prev ↔ Next** | **`C`** / **`V`** *(wide screen)* | **L** / **R** shoulder buttons *(wide screen)* |
 | **Pascal Settings** | **`Esc`** | **Guide** or **Right Stick Click (R3)** |
 | **Database** *(Map · Quests · Log · Compendium · Fusions)* | **`B`** *(`Q` / `E` tabs; `Enter` sorts Compendium)* | **Right Trigger (R2 / ZR)** *(`L` / `R` tabs)* |
 | **Large Area Map / Corner Minimap** | **`N`** / **`M`** | **Left Trigger (L2 / ZL)** *(wide screen)* |
@@ -345,4 +342,4 @@ Pascal stands on decades of creative work, reverse engineering, fan preservation
 
 ### License & Non-Affiliation
 - **Pascal source code:** Copyright 2026 **devberry-m**, licensed under the **[PolyForm Noncommercial License 1.0.0](LICENSE)**. Submodules and third-party libraries retain their own licenses.
-- **Trademarks &amp; game rights:** None of these licenses covers *Shin Megami Tensei* (1992). All rights to the original game software, characters, story, music and artwork visible in screenshots belong to **Atlus** and their respective rightsholders. Pascal is an independent, strictly non-commercial fan project and is not affiliated with or endorsed by Atlus or SEGA.
+- **Trademarks & game rights:** None of these licenses covers *Shin Megami Tensei* (1992). All rights to the original game software, characters, story, music and artwork visible in screenshots belong to **Atlus** and their respective rightsholders. Pascal is an independent, strictly non-commercial fan project and is not affiliated with or endorsed by Atlus or SEGA.
