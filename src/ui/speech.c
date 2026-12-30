@@ -37,8 +37,8 @@ static bool SystemStart(void) {
   return SUCCEEDED(CoCreateInstance(&CLSID_SpVoice, NULL, CLSCTX_ALL, &IID_ISpVoice, (void **)&s_voice));
 }
 static void SystemSay(const char *utf8) {
-  WCHAR text[1024];
-  if (!MultiByteToWideChar(CP_UTF8, 0, utf8, -1, text, 1024)) return;
+  WCHAR text[1280];
+  if (!MultiByteToWideChar(CP_UTF8, 0, utf8, -1, text, 1280)) return;
   ISpVoice_Speak(s_voice, text, SPF_ASYNC | SPF_PURGEBEFORESPEAK | SPF_IS_NOT_XML, NULL);
 }
 static void SystemStop(void) { ISpVoice_Speak(s_voice, NULL, SPF_ASYNC | SPF_PURGEBEFORESPEAK, NULL); }
@@ -52,14 +52,16 @@ static void SystemStop(void) { ISpVoice_Speak(s_voice, NULL, SPF_ASYNC | SPF_PUR
 /* From libspeechd's stable C interface; loaded at run time so that the game
  * does not depend on it. Its calls wait for the service to answer, so they are
  * made on a thread of their own, which only ever says the newest text. */
-enum { kThreaded = 1, kPriorityText = 3 };
+enum { kThreaded = 1, kPriorityText = 3, kMaxTries = 3 };
 static void *(*s_open)(const char *client, const char *connection, const char *user, int mode);
+static void (*s_close)(void *connection);
 static int (*s_say)(void *connection, int priority, const char *text);
 static int (*s_cancel)(void *connection);
 static pthread_mutex_t s_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t s_changed = PTHREAD_COND_INITIALIZER;
 static char s_next[1280]; /* "" only stops what is being said */
 static bool s_pending;
+static int s_tries;
 
 static void *SpeechThread(void *unused) {
   (void)unused;
@@ -70,17 +72,22 @@ static void *SpeechThread(void *unused) {
     char text[sizeof(s_next)];
     pthread_mutex_lock(&s_lock);
     while (!s_pending) pthread_cond_wait(&s_changed, &s_lock);
-    if (!connection && *s_next) {
-      /* This can take a while. What is said or stopped by then counts. */
+    if (!g_pascal_config.speech) *s_next = 0, s_tries = 0;
+    if (!connection && *s_next && s_tries > 0) {
+      s_tries--;
       pthread_mutex_unlock(&s_lock);
       connection = s_open("Pascal", "main", NULL, kThreaded);
       if (!connection && !told) fprintf(stderr, "[pascal] the speech service did not answer, trying again\n"), told = true;
       pthread_mutex_lock(&s_lock);
-      if (!connection && *s_next) {
-        struct timespec until;
-        clock_gettime(CLOCK_REALTIME, &until);
-        until.tv_sec += kRetry;
-        while (*s_next && !pthread_cond_timedwait(&s_changed, &s_lock, &until)) {}
+      if (!connection) {
+        if (*s_next && g_pascal_config.speech && s_tries > 0) {
+          struct timespec until;
+          clock_gettime(CLOCK_REALTIME, &until);
+          until.tv_sec += kRetry;
+          (void)pthread_cond_timedwait(&s_changed, &s_lock, &until);
+        } else {
+          s_pending = false;
+        }
         pthread_mutex_unlock(&s_lock);
         continue;
       }
@@ -90,14 +97,25 @@ static void *SpeechThread(void *unused) {
     pthread_mutex_unlock(&s_lock);
     if (!connection) continue;
     s_cancel(connection);
-    if (*text) s_say(connection, kPriorityText, text);
+    if (*text && s_say(connection, kPriorityText, text) < 0) {
+      if (s_close) s_close(connection);
+      connection = NULL;
+      pthread_mutex_lock(&s_lock);
+      if (!s_pending && *s_next && g_pascal_config.speech) {
+        s_tries = 2;
+        s_pending = true;
+      }
+      pthread_mutex_unlock(&s_lock);
+    }
   }
+  return NULL;
 }
 static bool SystemStart(void) {
   signal(SIGPIPE, SIG_IGN);
   void *library = dlopen("libspeechd.so.2", RTLD_NOW);
   if (!library) return false;
   *(void **)&s_open = dlsym(library, "spd_open");
+  *(void **)&s_close = dlsym(library, "spd_close");
   *(void **)&s_say = dlsym(library, "spd_say");
   *(void **)&s_cancel = dlsym(library, "spd_cancel");
   pthread_t thread;
@@ -108,6 +126,7 @@ static bool SystemStart(void) {
 static void SystemSay(const char *utf8) {
   pthread_mutex_lock(&s_lock);
   CopyUtf8(s_next, sizeof(s_next), utf8);
+  s_tries = *s_next ? kMaxTries : 0;
   s_pending = true;
   pthread_cond_signal(&s_changed);
   pthread_mutex_unlock(&s_lock);

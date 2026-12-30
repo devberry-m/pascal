@@ -76,8 +76,7 @@ uint32 PascalHook_DemonsHere(CpuState *cpu, uint32 pc24) {
 }
 
 void PascalLimits_Apply(void) {
-  ARM(PascalLimits_Items() != kPascalNoLimit, 0x01A000);
-  ARM(true, 0x01CB16); /* A limit enabled mid-battle includes earlier uses. */
+  ARM(PascalLimits_Items() != kPascalNoLimit, 0x01A000, 0x01CB16);
   ARM(!PascalLimits_Demons(), 0x019246);
   ARM(PascalLimits_Demons() != kPascalNoLimit, 0x0198C5, 0x0198FC);
 }

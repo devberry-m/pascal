@@ -6,7 +6,9 @@
 #include <string.h>
 #include <time.h>
 #ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
 #include <direct.h>
+#include <windows.h>
 #else
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -47,8 +49,8 @@
 #endif
 #define FOLDER "captures"
 
-enum { kSlots = 8, kRate = 60, kLeastHeight = 720, kMostHeight = 1080, kChannels = 2, kSoundSeconds = 4,
-       kNameSize = 64, kPathSize = 96 };
+enum { kSlots = 8, kRate = 60, kLeastHeight = 720, kMostHeight = 1080, kMostWidth = 3840, kMostShotWidth = 7680,
+       kChannels = 2, kSoundSeconds = 4, kNameSize = 64, kPathSize = 96 };
 
 typedef struct Picture {
   uint32_t *pixels;
@@ -117,9 +119,10 @@ static void NewName(char *name) {
 #else
   mkdir(FOLDER, 0777);
 #endif
-  char stamp[32];
+  char stamp[32] = "capture";
   const time_t now = time(NULL);
-  strftime(stamp, sizeof(stamp), "%Y-%m-%d_%H-%M-%S", localtime(&now));
+  const struct tm *tm_now = localtime(&now);
+  if (tm_now) strftime(stamp, sizeof(stamp), "%Y-%m-%d_%H-%M-%S", tm_now);
   if (strcmp(stamp, last_stamp) != 0) {
     snprintf(last_stamp, sizeof(last_stamp), "%s", stamp);
     next_index = 1;
@@ -132,6 +135,7 @@ static void NewName(char *name) {
       return;
     }
   }
+  snprintf(name, kNameSize, FOLDER "/%s_%u", stamp, (unsigned)SDL_GetTicks());
 }
 
 /* For testers: the machine's state and the settings beside each capture, to go to the very same moment again. */
@@ -150,7 +154,8 @@ static void KeepState(const char *name) {
 /* ---- Pictures ---- */
 
 static bool Room(Picture *p, int width, int height) {
-  const size_t size = (size_t)width * height;
+  if (width <= 0 || height <= 0 || width > kMostShotWidth || height > kMostShotWidth) return false;
+  const size_t size = (size_t)width * (size_t)height;
   if (size > p->room) {
     free(p->pixels);
     p->pixels = malloc(size * sizeof(*p->pixels));
@@ -161,7 +166,8 @@ static bool Room(Picture *p, int width, int height) {
 }
 
 static bool Copy(Picture *to, const SnesDesktopPresentSurface *from) {
-  if (!Room(to, from->width, from->height)) return false;
+  if (!from || !from->pixels || from->width <= 0 || from->height <= 0 || !Room(to, from->width, from->height))
+    return false;
   for (int y = 0; y < from->height; y++)
     memcpy(to->pixels + (size_t)y * from->width, (const uint8_t *)from->pixels + (size_t)y * from->pitch,
            (size_t)from->width * sizeof(uint32_t));
@@ -171,6 +177,7 @@ static bool Copy(Picture *to, const SnesDesktopPresentSurface *from) {
 /* How much wider than high the game's own picture is shown. */
 static float Shape(const SnesDesktopPresentSurface *picture) {
   int across, down;
+  if (!picture || picture->width <= 0 || picture->height <= 0) return 4.0f / 3.0f;
   SnesDisplayAspect_GetPixelAspect(SnesDisplayAspect_Clamp(g_config.display_aspect), &across, &down);
   return (float)picture->width * (float)across / ((float)picture->height * (float)down);
 }
@@ -178,11 +185,12 @@ static float Shape(const SnesDesktopPresentSurface *picture) {
 /* The game's own picture in the middle of one with square pixels. */
 static bool Square(Picture *to, const SnesDesktopPresentSurface *from, int width, int height) {
   PascalPaint paint;
-  if (!Room(to, width, height)) return false;
+  if (!from || !from->pixels || from->width <= 0 || from->height <= 0 || !Room(to, width, height)) return false;
   PascalPaint_On(&paint, to->pixels, width, height);
   PascalPaint_Fill(&paint, 0, 0, paint.width, paint.height, 0xFF000000);
-  float w = paint.width, h = w / Shape(from);
-  if (h > paint.height) h = paint.height, w = h * Shape(from);
+  const float shape = Shape(from);
+  float w = paint.width, h = w / shape;
+  if (h > paint.height) h = paint.height, w = h * shape;
   PascalPaint_Picture(&paint, (const uint32_t *)from->pixels, (int)(from->pitch / sizeof(uint32_t)), 0, 0, from->width,
                       from->height, (paint.width - w) / 2, (paint.height - h) / 2, w, h);
   return true;
@@ -215,9 +223,9 @@ static bool WritePngFile(const char *path, int width, int height, const uint8_t 
 static int SDLCALL SaveShot(void *data) {
   Shot *shot = data;
   char path[kPathSize];
-  const int pixels = shot->picture.width * shot->picture.height;
+  const size_t pixels = (size_t)shot->picture.width * (size_t)shot->picture.height;
   uint8_t *bytes = (uint8_t *)shot->picture.pixels; /* the same place: three bytes for every four */
-  for (int i = 0; i < pixels; i++) {
+  for (size_t i = 0; i < pixels; i++) {
     const uint32_t c = shot->picture.pixels[i];
     bytes[3 * i] = (uint8_t)(c >> 16), bytes[3 * i + 1] = (uint8_t)(c >> 8), bytes[3 * i + 2] = (uint8_t)c;
   }
@@ -233,9 +241,13 @@ static void TakeShot(const SnesDesktopPresentSurface *picture, bool whole) {
   enum { kOwnHeight = 1080 };
   if (s_shot_thread) SDL_WaitThread(s_shot_thread, NULL);
   s_shot_thread = NULL;
-  Shot *shot = calloc(1, sizeof(*shot));
+  Shot *shot = picture && picture->pixels && picture->width > 0 && picture->height > 0
+      ? calloc(1, sizeof(*shot)) : NULL;
+  int target_w = (int)lroundf(kOwnHeight * Shape(picture));
+  if (target_w < 1) target_w = 1;
+  if (target_w > kMostShotWidth) target_w = kMostShotWidth;
   if (shot && (whole ? Copy(&shot->picture, picture)
-                     : Square(&shot->picture, picture, (int)lroundf(kOwnHeight * Shape(picture)), kOwnHeight))) {
+                     : Square(&shot->picture, picture, target_w, kOwnHeight))) {
     NewName(shot->name);
     KeepState(shot->name);
     s_shot_thread = SDL_CreateThread(SaveShot, "screenshot", shot);
@@ -257,22 +269,23 @@ static void Put(uint8_t *to, uint32_t value, int bytes) {
   for (int i = 0; i < bytes; i++) to[i] = (uint8_t)(value >> 8 * i);
 }
 
-static void WriteSoundHeader(FILE *f, uint32_t bytes) {
+static bool WriteSoundHeader(FILE *f, uint64_t bytes) {
   uint8_t h[44] = "RIFF....WAVEfmt ";
-  Put(h + 4, 36 + bytes, 4), Put(h + 16, 16, 4), Put(h + 20, 1, 2), Put(h + 22, kChannels, 2);
+  const uint32_t data_len = bytes >= 0xFFFFFFFFull - 36u ? 0xFFFFFFFFu : (uint32_t)bytes;
+  const uint32_t riff_len = bytes >= 0xFFFFFFFFull - 36u ? 0xFFFFFFFFu : 36u + (uint32_t)bytes;
+  Put(h + 4, riff_len, 4), Put(h + 16, 16, 4), Put(h + 20, 1, 2), Put(h + 22, kChannels, 2);
   Put(h + 24, (uint32_t)s_video.sound_rate, 4), Put(h + 28, (uint32_t)s_video.sound_rate * kChannels * 2, 4);
   Put(h + 32, kChannels * 2, 2), Put(h + 34, 16, 2);
   memcpy(h + 36, "data", 4);
-  Put(h + 40, bytes, 4);
-  fseek(f, 0, SEEK_SET);
-  fwrite(h, 1, sizeof(h), f);
+  Put(h + 40, data_len, 4);
+  return fseek(f, 0, SEEK_SET) == 0 && fwrite(h, 1, sizeof(h), f) == sizeof(h);
 }
 
 /* Moves the sound that has come in to its file. */
-static uint32_t WriteSound(FILE *f) {
+static uint64_t WriteSound(FILE *f, bool *good) {
   enum { kPiece = 2048 };
   int16_t piece[kPiece * kChannels];
-  uint32_t bytes = 0;
+  uint64_t bytes = 0;
   for (;;) {
     SDL_LockMutex(s_video.lock);
     int n = s_video.sound_count < kPiece ? s_video.sound_count : kPiece;
@@ -283,7 +296,12 @@ static uint32_t WriteSound(FILE *f) {
     s_video.sound_count -= n;
     SDL_UnlockMutex(s_video.lock);
     if (!n) return bytes;
-    bytes += (uint32_t)(fwrite(piece, kChannels * sizeof(*piece), (size_t)n, f) * kChannels * sizeof(*piece));
+    const size_t wrote = fwrite(piece, kChannels * sizeof(*piece), (size_t)n, f);
+    bytes += (uint64_t)wrote * kChannels * sizeof(*piece);
+    if (wrote != (size_t)n) {
+      *good = false;
+      return bytes;
+    }
   }
 }
 
@@ -304,13 +322,35 @@ static const uint32_t *Fit(const Picture *from, Picture *to, Picture *part) {
   return to->pixels;
 }
 
+static char s_ffmpeg[1024];
+
+static const char *EncoderCmd(void) {
+  if (s_ffmpeg[0]) return s_ffmpeg;
+#ifdef _WIN32
+  const char *path_env = getenv("PATH");
+  char resolved[960];
+  DWORD n = path_env && path_env[0] ? SearchPathA(path_env, "ffmpeg", ".exe", sizeof(resolved), resolved, NULL) : 0;
+  if (!n || n >= sizeof(resolved) || strchr(resolved, '"')) return NULL;
+  snprintf(s_ffmpeg, sizeof(s_ffmpeg), "\"%s\"", resolved);
+#else
+  snprintf(s_ffmpeg, sizeof(s_ffmpeg), "unset BASH_ENV ENV CDPATH; ffmpeg");
+#endif
+  return s_ffmpeg;
+}
+
 static FILE *StartEncoder(void) {
-  char command[400];
-  snprintf(command, sizeof(command), "ffmpeg -hide_banner -loglevel error -y -f rawvideo -pixel_format bgr0 "
+  const char *ffmpeg = EncoderCmd();
+  if (!ffmpeg) return NULL;
+  char command[1400];
+  snprintf(command, sizeof(command), "%s -hide_banner -loglevel error -y -f rawvideo -pixel_format bgr0 "
            "-video_size %dx%d -framerate %d -i - -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p %s.part.mkv",
-           s_video.width, s_video.height, kRate, s_video.name);
+           ffmpeg, s_video.width, s_video.height, kRate, s_video.name);
+#ifdef _WIN32
+  char wrapped[1420];
+  snprintf(wrapped, sizeof(wrapped), "\"%s\"", command);
+  FILE *pipe = popen(wrapped, OPEN_PIPE);
+#else
   FILE *pipe = popen(command, OPEN_PIPE);
-#ifndef _WIN32
   /* Another program started meanwhile must not keep the pipe open. */
   if (pipe) fcntl(fileno(pipe), F_SETFD, FD_CLOEXEC);
 #endif
@@ -318,10 +358,19 @@ static FILE *StartEncoder(void) {
 }
 
 static bool Join(void) {
-  char command[400], path[kPathSize];
-  snprintf(command, sizeof(command), "ffmpeg -hide_banner -loglevel error -y -i %s.part.mkv -i %s.part.wav -c:v copy "
-           "-c:a aac -b:a 192k -movflags +faststart %s.mp4 < " NOWHERE, s_video.name, s_video.name, s_video.name);
+  const char *ffmpeg = EncoderCmd();
+  if (!ffmpeg) return false;
+  char command[1400], path[kPathSize];
+  snprintf(command, sizeof(command), "%s -hide_banner -loglevel error -y -i %s.part.mkv -ignore_length true -i %s.part.wav "
+           "-c:v copy -c:a aac -b:a 192k -movflags +faststart %s.mp4 < " NOWHERE,
+           ffmpeg, s_video.name, s_video.name, s_video.name);
+#ifdef _WIN32
+  char wrapped[1420];
+  snprintf(wrapped, sizeof(wrapped), "\"%s\"", command);
+  if (system(wrapped)) return false; /* the two parts stay */
+#else
   if (system(command)) return false; /* the two parts stay */
+#endif
   snprintf(path, sizeof(path), "%s.part.mkv", s_video.name), remove(path);
   snprintf(path, sizeof(path), "%s.part.wav", s_video.name), remove(path);
   return true;
@@ -334,14 +383,15 @@ static int SDLCALL WriteVideo(void *data) {
   snprintf(path, sizeof(path), "%s.part.wav", s_video.name);
   FILE *sound = fopen(path, "wb"), *encoder = sound ? StartEncoder() : NULL;
   bool good = sound && encoder;
-  uint32_t bytes = 0;
-  if (sound) WriteSoundHeader(sound, 0);
+  uint64_t bytes = 0;
+  if (sound && !WriteSoundHeader(sound, 0)) good = false;
   while (good) {
     SDL_LockMutex(s_video.lock);
     const bool any = s_video.count > 0, ending = s_video.ending;
     const Picture *next = &s_video.slot[s_video.first];
     SDL_UnlockMutex(s_video.lock);
-    bytes += WriteSound(sound);
+    bytes += WriteSound(sound, &good);
+    if (!good) break;
     if (!any) {
       if (ending) break;
       SDL_Delay(2);
@@ -355,7 +405,11 @@ static int SDLCALL WriteVideo(void *data) {
     s_video.first = (s_video.first + 1) % kSlots, s_video.count--;
     SDL_UnlockMutex(s_video.lock);
   }
-  if (sound) bytes += WriteSound(sound), WriteSoundHeader(sound, bytes), fclose(sound);
+  if (sound) {
+    bytes += WriteSound(sound, &good);
+    if (!WriteSoundHeader(sound, bytes) || fflush(sound) != 0 || ferror(sound)) good = false;
+    if (fclose(sound) != 0) good = false;
+  }
   if (encoder && pclose(encoder)) good = false;
   free(fitted.pixels), free(part.pixels);
   SDL_LockMutex(s_video.lock);
@@ -414,9 +468,22 @@ void PascalCapture_Sound(const int16_t *samples, int count) {
 }
 
 static bool HasEncoder(void) {
-  static bool found;
-  if (!found) found = !system("ffmpeg -version > " NOWHERE " 2>&1 < " NOWHERE);
-  return found;
+  static int state;
+  if (!state) {
+    const char *ffmpeg = EncoderCmd();
+    char command[1100];
+    if (ffmpeg) {
+#ifdef _WIN32
+      snprintf(command, sizeof(command), "\"%s -version > " NOWHERE " 2>&1 < " NOWHERE "\"", ffmpeg);
+#else
+      snprintf(command, sizeof(command), "%s -version > " NOWHERE " 2>&1 < " NOWHERE, ffmpeg);
+#endif
+      state = system(command) == 0 ? 1 : -1;
+    } else {
+      state = -1;
+    }
+  }
+  return state > 0;
 }
 
 static void Start(int window_width, int window_height) {
@@ -437,7 +504,10 @@ static void Start(int window_width, int window_height) {
   int height = window_height < kLeastHeight ? kLeastHeight : window_height > kMostHeight ? kMostHeight : window_height;
   height &= ~1;
   s_video.height = height;
-  s_video.width = (int)lroundf((float)window_width * (float)height / (float)window_height / 2) * 2;
+  int width = (int)lroundf((float)window_width * (float)height / (float)window_height / 2) * 2;
+  if (width < 2) width = 2;
+  if (width > kMostWidth) width = kMostWidth;
+  s_video.width = width;
   RtlApuLock();
   const double rate = RtlAudioOutputRate(), waiting = RtlAudioQueuedNatives() / 32040.0;
   RtlApuUnlock();
@@ -555,27 +625,8 @@ void PascalCapture_Picture(SnesDesktopPresentSurface *picture, bool whole, int w
   picture->pitch = (size_t)shown.width * sizeof(uint32_t);
 }
 
-bool PascalCapture_HandleEvent(const union SDL_Event *event) {
-  if (event->type != SDL_KEYDOWN || event->key.repeat) return false;
-  const int key = SNESRECOMP_SDL_EVENT_KEY(*event), held = SNESRECOMP_SDL_EVENT_MOD(*event);
-  const int command = FindCmdForSdlKey(key, held);
-  if (command == kKeys_Screenshot) return s_shot_wanted = true; /* the host's own works with one display only */
-  if (command || held & (KMOD_CTRL | KMOD_ALT | KMOD_GUI)) return false;
-  if (key == SDLK_i) return s_shot_wanted = true;
-  if (key == SDLK_o) return s_video_wanted = true;
-  return false;
-}
-
-bool PascalCapture_HandleButton(int button, bool back_held) {
-  const uint32_t back = 1u << kGamepadBtn_Back;
-  if (button == SDL_CONTROLLER_BUTTON_MISC1) return s_shot_wanted = true;
-  if (!back_held) return false;
-  if (button == SDL_CONTROLLER_BUTTON_LEFTSHOULDER && FindCmdForGamepadButton(kGamepadBtn_L1, 0) ==
-      FindCmdForGamepadButton(kGamepadBtn_L1, back)) return s_shot_wanted = true;
-  if (button == SDL_CONTROLLER_BUTTON_LEFTSTICK && !FindCmdForGamepadButton(kGamepadBtn_L3, back))
-    return s_video_wanted = true;
-  return false;
-}
+void PascalCapture_Shot(void) { s_shot_wanted = true; }
+void PascalCapture_Video(void) { s_video_wanted = true; }
 
 void PascalCapture_Quit(void) {
   Stop();

@@ -39,6 +39,7 @@ typedef struct PascalRuntimeConfig {
   int less_flashing;  /* limits how fast the whole picture changes brightness */
   int readable_font;  /* overlay text in larger letters that are hard to mistake for each other */
   int speech;         /* menus, places and messages read aloud */
+  int menu_sounds;    /* those of the game in our menus */
   int area_map;       /* kPascalAreaMap_*: the squares already visited */
   int preset;        /* the PascalPreset the values came from, never Custom */
   int own_rules;      /* the player chose Custom */
@@ -72,7 +73,7 @@ void PascalConfig_Load(void);
 /* Whether there was no file to load: the program runs for the first time. */
 bool PascalConfig_IsNew(void);
 void PascalConfig_Save(void);
-/* From true to false nothing is saved, and then the settings are again as they were at first. */
+/* From true to false only the controls are saved, and then the other settings are again as they were at first. */
 void PascalConfig_Hold(bool on);
 /* The setting stored under this name in pascal.ini, or NULL. */
 int *PascalConfig_Find(const char *key);

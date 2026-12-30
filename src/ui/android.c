@@ -6,27 +6,33 @@
 #include <jni.h>
 #include <pthread.h>
 #include <stdatomic.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 
 #include "common_rtl.h"
 #include "config/runtime_config.h"
+#include "game_rtl.h"
 #include "launcher_files.h"
+#include "patches/run.h"
 #include "remaster/lower.h"
 #include "sdl_compat.h"
 #include "ui/second_window.h"
 #include "ui/settings_menu.h"
 
 static SDL_Window *s_window;
+static _Atomic bool s_save_wanted;
 
 /* ---- The lower screen ---- */
 
+enum { kTapQueue = 8 };
 static pthread_mutex_t s_lock = PTHREAD_MUTEX_INITIALIZER; /* for what the app's own thread hands over */
 static ANativeWindow *s_lower;
 static _Atomic bool s_lower_there;
 static bool s_lower_new;
-static struct { float x, y; bool there; } s_tap;
+static struct { float x, y; } s_taps[kTapQueue];
+static int s_tap_count;
 
 JNIEXPORT void JNICALL Java_pascal_GameActivity_lowerSurface(JNIEnv *env, jclass self, jobject surface) {
   (void)self;
@@ -40,7 +46,11 @@ JNIEXPORT void JNICALL Java_pascal_GameActivity_lowerSurface(JNIEnv *env, jclass
 JNIEXPORT void JNICALL Java_pascal_GameActivity_lowerTap(JNIEnv *env, jclass self, jfloat x, jfloat y) {
   (void)env, (void)self;
   pthread_mutex_lock(&s_lock);
-  s_tap.x = x, s_tap.y = y, s_tap.there = true;
+  if (s_tap_count < kTapQueue) {
+    s_taps[s_tap_count].x = x;
+    s_taps[s_tap_count].y = y;
+    s_tap_count++;
+  }
   pthread_mutex_unlock(&s_lock);
 }
 
@@ -48,25 +58,41 @@ bool PascalSecond_IsThere(void) { return s_lower_there; }
 
 static void DrawLower(void) {
   static unsigned drawn;
+  static int geom_w, geom_h;
+  struct { float x, y; } taps[kTapQueue];
+  int tap_n = 0;
+  pthread_mutex_lock(&s_lock);
+  tap_n = s_tap_count;
+  if (tap_n > 0) memcpy(taps, s_taps, (size_t)tap_n * sizeof(taps[0]));
+  s_tap_count = 0;
+  ANativeWindow *win_check = s_lower;
+  const int width = win_check ? ANativeWindow_getWidth(win_check) : 0;
+  const int height = win_check ? ANativeWindow_getHeight(win_check) : 0;
+  pthread_mutex_unlock(&s_lock);
+
+  for (int i = 0; i < tap_n; i++) PascalLower_Tap(taps[i].x, taps[i].y);
+  const uint32_t *from = width > 0 && height > 0 ? PascalLower_Picture(width, height) : NULL;
+  if (!from) return;
+  const unsigned now_drawn = PascalLower_Drawn();
+
   ANativeWindow_Buffer to;
   pthread_mutex_lock(&s_lock);
-  if (s_tap.there) PascalLower_Tap(s_tap.x, s_tap.y);
-  s_tap.there = false;
-  const int width = s_lower ? ANativeWindow_getWidth(s_lower) : 0;
-  const int height = s_lower ? ANativeWindow_getHeight(s_lower) : 0;
-  const uint32_t *from = width > 0 && height > 0 ? PascalLower_Picture(width, height) : NULL;
-  if (from && (s_lower_new || drawn != PascalLower_Drawn()) &&
-      !ANativeWindow_setBuffersGeometry(s_lower, width, height, WINDOW_FORMAT_RGBX_8888) &&
-      !ANativeWindow_lock(s_lower, &to, NULL)) {
-    for (int y = 0; y < height && y < to.height; y++) {
-      uint32_t *row = (uint32_t *)to.bits + (size_t)y * (size_t)to.stride;
-      for (int x = 0; x < width && x < to.width; x++) {
-        const uint32_t c = from[(size_t)y * (size_t)width + (size_t)x];
-        row[x] = 0xFF000000u | (c & 0xFF00u) | (c >> 16 & 0xFFu) | (c & 0xFFu) << 16;
+  if (s_lower && ANativeWindow_getWidth(s_lower) == width && ANativeWindow_getHeight(s_lower) == height &&
+      (s_lower_new || drawn != now_drawn)) {
+    const bool need_geom = s_lower_new || geom_w != width || geom_h != height;
+    if ((!need_geom || !ANativeWindow_setBuffersGeometry(s_lower, width, height, WINDOW_FORMAT_RGBX_8888)) &&
+        !ANativeWindow_lock(s_lower, &to, NULL)) {
+      geom_w = width, geom_h = height;
+      for (int y = 0; y < height && y < to.height; y++) {
+        uint32_t *row = (uint32_t *)to.bits + (size_t)y * (size_t)to.stride;
+        for (int x = 0; x < width && x < to.width; x++) {
+          const uint32_t c = from[(size_t)y * (size_t)width + (size_t)x];
+          row[x] = 0xFF000000u | (c & 0xFF00u) | (c >> 16 & 0xFFu) | (c & 0xFFu) << 16;
+        }
       }
+      ANativeWindow_unlockAndPost(s_lower);
+      drawn = now_drawn, s_lower_new = false;
     }
-    ANativeWindow_unlockAndPost(s_lower);
-    drawn = PascalLower_Drawn(), s_lower_new = false;
   }
   pthread_mutex_unlock(&s_lock);
 }
@@ -77,7 +103,7 @@ enum { kTriggerLeft = 1 << 24, kTriggerRight = 1 << 25 };
 static SDL_Joystick *s_touch;
 static _Atomic SDL_JoystickID s_seated, s_used; /* the controller that plays, and another one that wants to */
 static _Atomic bool s_touched, s_pads_changed = true;
-static bool s_telling; /* the host about a seat: not news to this file */
+static _Thread_local bool s_telling; /* the host about a seat: not news to this thread */
 
 JNIEXPORT void JNICALL Java_pascal_GameActivity_touched(JNIEnv *env, jclass self) {
   (void)env, (void)self;
@@ -107,7 +133,10 @@ static bool SDLCALL Watch(void *context, SDL_Event *event) {
     case SDL_EVENT_GAMEPAD_ADDED: case SDL_EVENT_GAMEPAD_REMOVED:
       if (!s_telling) s_pads_changed = true;
       break;
-    case SDL_EVENT_WILL_ENTER_BACKGROUND: RtlWriteSram(); break;
+    case SDL_EVENT_WILL_ENTER_BACKGROUND:
+    case SDL_EVENT_DID_ENTER_BACKGROUND:
+      s_save_wanted = true;
+      break;
     default: break;
   }
   return true;
@@ -170,6 +199,13 @@ static void KeepPadsOpen(const SDL_JoystickID *ids, int count) {
 
 void PascalAndroid_Stop(void) {
   SDL_RemoveEventWatch(Watch, NULL);
+  pthread_mutex_lock(&s_lock);
+  if (s_lower) {
+    ANativeWindow_release(s_lower);
+    s_lower = NULL;
+  }
+  s_lower_there = false;
+  pthread_mutex_unlock(&s_lock);
   SDL_LockJoysticks();
   if (s_touch) DetachTouch();
   while (s_pad_count) SDL_CloseGamepad(s_pads[--s_pad_count]);
@@ -206,12 +242,26 @@ static void ChoosePad(void) {
     if (next) Tell(SDL_EVENT_GAMEPAD_ADDED, s_seated = next);
     else AttachTouch();
     SDL_UnlockJoysticks();
-    s_pads_changed = false; /* that was this */
   }
   SDL_free(pads);
 }
 
 /* ---- With the app ---- */
+
+static void SetChoosing(bool on) {
+  JNIEnv *env = SDL_GetAndroidJNIEnv();
+  jobject activity = SDL_GetAndroidActivity();
+  if (!env || !activity) return;
+  jclass type = (*env)->GetObjectClass(env, activity);
+  jmethodID method = (*env)->GetMethodID(env, type, "setChoosing", "(Z)V");
+  if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+  else if (method) {
+    (*env)->CallVoidMethod(env, activity, method, (jboolean)on);
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+  }
+  (*env)->DeleteLocalRef(env, type);
+  (*env)->DeleteLocalRef(env, activity);
+}
 
 /* Tells the app what to show beside the picture. */
 static void Show(int buttons, bool lower) {
@@ -223,22 +273,38 @@ static void Show(int buttons, bool lower) {
   if (!env || !activity) return;
   jclass type = (*env)->GetObjectClass(env, activity);
   jmethodID show = (*env)->GetMethodID(env, type, "show", "(IZ)V");
-  if (show) (*env)->CallVoidMethod(env, activity, show, buttons, (jboolean)lower);
+  if ((*env)->ExceptionCheck(env)) {
+    (*env)->ExceptionClear(env);
+    show = NULL;
+  }
+  if (show) {
+    (*env)->CallVoidMethod(env, activity, show, buttons, (jboolean)lower);
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+    else shown = now;
+  }
   (*env)->DeleteLocalRef(env, type);
   (*env)->DeleteLocalRef(env, activity);
-  shown = now;
 }
 
 /* The host writes the saves at the end of the program, but the system may end an app without a word. */
-static void KeepSaves(void) {
+static void KeepSaves(bool urgent) {
   enum { kOften = 30 };
   static uint8_t *kept;
   static int age;
-  if (!g_sram || g_sram_size <= 0 || ++age < kOften) return;
+  const bool wanted = urgent || atomic_exchange(&s_save_wanted, false);
+  if (wanted) {
+    GameFinishSaving();
+    PascalRun_FlushStore();
+  }
+  if (!g_sram || g_sram_size <= 0 || (!wanted && ++age < kOften)) return;
   age = 0;
   const size_t size = (size_t)g_sram_size;
-  if (!kept && (kept = malloc(size))) memcpy(kept, g_sram, size);
-  if (!kept || !memcmp(kept, g_sram, size)) return;
+  if (!kept && (kept = malloc(size))) {
+    memcpy(kept, g_sram, size);
+    if (wanted) RtlWriteSram();
+    return;
+  }
+  if (!kept || (!wanted && !memcmp(kept, g_sram, size))) return;
   memcpy(kept, g_sram, size);
   RtlWriteSram();
 }
@@ -261,12 +327,15 @@ int PascalSecond_View(const uint8_t *field, int width, int height, unsigned inde
       : PascalMenu_IsOpen() ? kOnlyMenu : kAll;
   Show(buttons, PascalConfig_IsWide() && g_pascal_config.second_screen);
   DrawLower();
-  KeepSaves();
+  KeepSaves(false);
   return 0;
 }
 
 bool PascalSecond_HandleEvent(const union SDL_Event *event) {
-  (void)event;
+  if (event && (event->type == SDL_EVENT_WILL_ENTER_BACKGROUND || event->type == SDL_EVENT_DID_ENTER_BACKGROUND))
+    KeepSaves(true);
+  else if (atomic_load(&s_save_wanted))
+    KeepSaves(false);
   return false;
 }
 
@@ -281,41 +350,113 @@ static void SDLCALL Chosen(void *context, const char *const *files, int filter) 
   choice->state = !files ? -1 : files[0] != NULL;
 }
 
+static bool ValidExt(const char *end) {
+  return end && end[0] == '.' && end[1] != '\0' && !strchr(end, '*') && !strchr(end, '?') && !strchr(end, '/');
+}
+
 /* The end of a file's name. An address from the system may not have one, and then the first that is asked for has to
  * do: the launcher looks into the file anyway. */
 static const char *Ending(const char *uri, const char *const *patterns, int count) {
   const size_t length = strlen(uri);
   for (int i = 0; i < count; i++) {
     const char *end = strrchr(patterns[i], '.');
-    if (end && length > strlen(end) && !SDL_strcasecmp(uri + length - strlen(end), end)) return end;
+    if (ValidExt(end) && length > strlen(end) && !SDL_strcasecmp(uri + length - strlen(end), end)) return end;
   }
-  const char *end = count > 0 ? strrchr(patterns[0], '.') : NULL;
-  return end ? end : "";
+  for (int i = 0; i < count; i++) {
+    const char *end = strrchr(patterns[i], '.');
+    if (ValidExt(end)) return end;
+  }
+  return "";
 }
 
-/* The launcher waits for the answer. The file is copied, because the permission to read it ends with the app. */
+static void *ReadBoundedStream(SDL_IOStream *from, size_t max_bytes, size_t *out_len) {
+  *out_len = 0;
+  if (!from) return NULL;
+  const Sint64 known = SDL_GetIOSize(from);
+  if (known > (Sint64)max_bytes) return NULL;
+  size_t cap = known > 0 ? (size_t)known : 65536;
+  if (cap > max_bytes) cap = max_bytes;
+  uint8_t *buf = SDL_malloc(cap ? cap : 1);
+  if (!buf) return NULL;
+  size_t used = 0;
+  uint8_t chunk[65536];
+  for (;;) {
+    const size_t got = SDL_ReadIO(from, chunk, sizeof(chunk));
+    if (got == 0) {
+      const SDL_IOStatus st = SDL_GetIOStatus(from);
+      if (st == SDL_IO_STATUS_EOF) break;
+      SDL_free(buf);
+      return NULL;
+    }
+    if (used + got > max_bytes) {
+      SDL_free(buf);
+      return NULL;
+    }
+    if (used + got > cap) {
+      size_t next = cap < max_bytes / 2 ? cap * 2 : max_bytes;
+      if (next < used + got) next = used + got;
+      uint8_t *grown = SDL_realloc(buf, next);
+      if (!grown) {
+        SDL_free(buf);
+        return NULL;
+      }
+      buf = grown;
+      cap = next;
+    }
+    memcpy(buf + used, chunk, got);
+    used += got;
+  }
+  *out_len = used;
+  return buf;
+}
+
+static uint64_t HashBytes(const uint8_t *bytes, size_t length) {
+  uint64_t h = 14695981039346656037ull;
+  for (size_t i = 0; i < length; i++) h = (h ^ bytes[i]) * 1099511628211ull;
+  return h;
+}
+
+/* The launcher waits for the answer. The file is copied into private app storage under a content-derived name so
+ * separate patches and ROM picks never overwrite each other. */
 static int ChooseFile(const char *title, const char *const *patterns, int count, char *path, size_t size) {
-  enum { kMostBytes = 64 << 20 };
+  enum { kMostBytes = 128 << 20 };
   static Choice choice;
   (void)title;
+  choice.uri[0] = '\0';
   choice.state = 2;
+  SetChoosing(true);
   SDL_ShowOpenFileDialog(Chosen, &choice, NULL, NULL, 0, NULL, false);
   while (choice.state == 2) {
     SDL_PumpEvents();
     SDL_Delay(10);
   }
+  SetChoosing(false);
   if (choice.state != 1) return choice.state;
   size_t length = 0;
   SDL_IOStream *from = SDL_IOFromFile(choice.uri, "rb");
-  void *bytes = from && SDL_GetIOSize(from) <= kMostBytes ? SDL_LoadFile_IO(from, &length, false) : NULL;
+  uint8_t *bytes = ReadBoundedStream(from, kMostBytes, &length);
   if (from) SDL_CloseIO(from);
-  const char *folder = getenv("SNESRECOMP_DATA_DIR");
-  SDL_snprintf(path, size, "%s/chosen", folder ? folder : ".");
-  mkdir(path, 0770);
-  SDL_snprintf(path, size, "%s/chosen/file%s", folder ? folder : ".", Ending(choice.uri, patterns, count));
-  const bool copied = bytes && SDL_SaveFile(path, bytes, length);
+  if (!bytes) return -1;
+  const char *folder = getenv("SNESRECOMP_PRIVATE_DIR");
+  if (!folder || !folder[0]) folder = getenv("SNESRECOMP_DATA_DIR");
+  if (!folder || !folder[0]) folder = ".";
+  char dir[1024], temp[1024];
+  if (SDL_snprintf(dir, sizeof(dir), "%s/chosen", folder) >= (int)sizeof(dir)) {
+    SDL_free(bytes);
+    return -1;
+  }
+  mkdir(dir, 0700);
+  const char *ext = Ending(choice.uri, patterns, count);
+  const unsigned long long hash = (unsigned long long)HashBytes(bytes, length);
+  if (SDL_snprintf(temp, sizeof(temp), "%s/.tmp-%016llx%s", dir, hash, ext) >= (int)sizeof(temp) ||
+      SDL_snprintf(path, size, "%s/%016llx%s", dir, hash, ext) >= (int)size) {
+    SDL_free(bytes);
+    return -1;
+  }
+  const bool saved = SDL_SaveFile(temp, bytes, length) && rename(temp, path) == 0;
+  if (!saved) remove(temp);
   SDL_free(bytes);
-  return copied;
+  return saved ? 1 : -1;
 }
 
 void PascalAndroid_Start(void) {

@@ -58,12 +58,14 @@ static int Pixels(const PascalPaint *p, float units) { return (int)lroundf(units
 static int Clamp(int v, int low, int high) { return v < low ? low : v > high ? high : v; }
 
 bool PascalPaint_Begin(PascalPaint *p, int pixel_width, int pixel_height) {
+  enum { kMaxSide = 8192 };
   static uint32_t *pixels;
   static size_t room;
-  const size_t size = (size_t)pixel_width * pixel_height;
+  if (pixel_width <= 0 || pixel_height <= 0 || pixel_width > kMaxSide || pixel_height > kMaxSide) return false;
+  const size_t size = (size_t)pixel_width * (size_t)pixel_height;
   if (size > room) {
     free(pixels);
-    pixels = malloc(size * sizeof(*pixels));
+    pixels = calloc(size, sizeof(*pixels));
     room = pixels ? size : 0;
   }
   if (!pixels) return false;
@@ -73,6 +75,8 @@ bool PascalPaint_Begin(PascalPaint *p, int pixel_width, int pixel_height) {
 
 void PascalPaint_On(PascalPaint *p, uint32_t *pixels, int pixel_width, int pixel_height) {
   enum { kUnits = 1080 };
+  if (pixel_width <= 0) pixel_width = 1;
+  if (pixel_height <= 0) pixel_height = 1;
   p->pixels = pixels;
   p->pixel_width = pixel_width, p->pixel_height = pixel_height;
   p->scale = (float)pixel_height / kUnits;
@@ -543,25 +547,60 @@ float PascalPaint_TextFit(PascalPaint *p, PascalFace face, float size, float x, 
 
 float PascalPaint_Paragraph(PascalPaint *p, PascalFace face, float size, float x, float y, float w, uint32_t argb,
                             const char *text, int shown, bool draw) {
-  const float pitch = size * 1.22f;
+  enum { kCellBlank = 0xCF };
+  const float pitch = size * 1.22f, limit = w * p->scale;
   Hand hand = TakeUp(p, face, size, text);
   const char *line = text, *last = shown < 0 ? NULL : text + shown;
   float height = 0;
   while (*line) {
-    const char *end = line, *space = NULL;
-    for (;; end++) {
-      if (*end && *end != ' ' && *end != '\n') continue;
-      if (space && Layout(NULL, &hand, 0, 0, 0, line, end) > w * p->scale) {
-        end = space;
+    const char *end = line, *break_at = NULL, *resume_at = NULL;
+    for (;;) {
+      const char *at = end;
+      if (!*at || *at == '\n') {
+        if (break_at && Layout(NULL, &hand, 0, 0, 0, line, at) > limit) {
+          end = break_at;
+        } else {
+          end = at;
+          resume_at = *at == '\n' ? at + 1 : at;
+        }
         break;
       }
-      if (*end != ' ') break;
-      space = end;
+      const char *after = at;
+      const int cp = NextCodepoint(&after);
+      const bool space = *at == ' ' || (PascalCell_Is(cp) && PascalCell_Tile(cp) == kCellBlank);
+      if (space) {
+        if (break_at && Layout(NULL, &hand, 0, 0, 0, line, at) > limit) {
+          end = break_at;
+          break;
+        }
+        break_at = at;
+        resume_at = after;
+        end = after;
+        continue;
+      }
+      if (PascalCell_Is(cp) && at > line) {
+        if (Layout(NULL, &hand, 0, 0, 0, line, after) > limit) {
+          if (break_at && break_at > line) {
+            end = break_at;
+          } else {
+            end = at;
+            resume_at = at;
+          }
+          break;
+        }
+        break_at = after;
+        resume_at = after;
+      } else if (!break_at && at > line && limit > 0 && Layout(NULL, &hand, 0, 0, 0, line, after) > limit) {
+        end = at;
+        resume_at = at;
+        break;
+      }
+      end = after;
     }
     if (draw && (!last || line < last))
       Layout(p, &hand, roundf(x * p->scale), (y + height) * p->scale, argb, line, last && last < end ? last : end);
     height += pitch;
-    line = *end ? end + 1 : end;
+    line = resume_at ? resume_at : (*end ? end + 1 : end);
   }
   return height;
 }

@@ -15,5 +15,7 @@ const uint8_t *PascalPatch_Stock(void);
 
 /* A byte of a copy, by the address the console sees. */
 static inline uint8_t PascalPatch_Byte(const uint8_t *image, uint32_t address) {
-  return image[(address >> 16 & 0x3F) * 0x8000 + (address & 0x7FFF)];
+  const uint32_t bank = (address >> 16) & 0x3F;
+  if (!image || (image == PascalPatch_Stock() && bank >= 0x30)) return 0;
+  return image[bank * 0x8000u + (address & 0x7FFFu)];
 }

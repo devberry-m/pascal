@@ -82,7 +82,7 @@ static int Percent(int foe, bool gives) {
   const int level = Field(foe, kLevel);
   bool boss = Field(foe, kId) >= kFirstBoss;
   if (boss && Field(foe, kMaxHp) >= kEndless) { /* the last ones have ten thousand, which is hard enough */
-    if (!gives) return 100;
+    if (!gives && g_pascal_config.difficulty >= kPascalDifficulty_Normal) return 100;
     boss = false;
   }
   if (!gives) return PascalDifficulty_DealtPercent(level, boss);

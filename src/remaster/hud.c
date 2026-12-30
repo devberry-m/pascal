@@ -14,10 +14,12 @@
 #include "remaster/lower.h"
 #include "remaster/ui.h"
 #include "ui/second_window.h"
+#include "ui/controls.h"
 
 void PascalUi_MoonText(int phase, char *text, size_t size) {
-  const int eighths = phase <= 8 ? phase : 16 - phase;
-  static const char *const kNamed[] = {[0] = "New moon", [4] = "Half moon", [8] = "Full moon"};
+  const int wrapped = ((phase % 16) + 16) % 16;
+  const int eighths = wrapped <= 8 ? wrapped : 16 - wrapped;
+  static const char *const kNamed[9] = {[0] = "New moon", [4] = "Half moon", [8] = "Full moon"};
   if (kNamed[eighths]) snprintf(text, size, "%s", kNamed[eighths]);
   else snprintf(text, size, "Moon %d/8", eighths);
 }
@@ -43,7 +45,7 @@ static const char *Where(const PascalFrame *f, char *text, size_t size) {
     PascalCity_Here(&px, &py);
     area = PascalCity_District(px, py);
   }
-  snprintf(text, size, "%s%s%s", floor_text, *floor_text ? "  " : "", kFacing[f->state.facing]);
+  snprintf(text, size, "%s%s%s", floor_text, *floor_text ? "  " : "", kFacing[f->state.facing & 3]);
   return PascalUi_WithSides(area);
 }
 
@@ -72,7 +74,7 @@ float PascalUi_Place(PascalFrame *f, float x, float y, float w) {
   if (gauge) PascalUi_AlignmentGauge(p, x + 24, y + 111, w - 48, 8, f->state.alignment_value);
   const PascalJournalEntry *goal = Goal(f);
   if (!goal) return h;
-  const char *aim = PascalUi_WithSides(goal->title);
+  const char *aim = PascalUi_WithSides(goal->goal);
   const float inner = w - 62, tall = PascalPaint_Paragraph(p, kPascalFace_Text, 24, 0, 0, inner, 0, aim, -1,
                                                            false);
   PascalUi_Box(p, kPascalBox_Glass, x, y + h + 10, w, tall + 22, PascalTheme_Edge());
@@ -103,7 +105,7 @@ float PascalUi_PlaceBand(PascalFrame *f, float x, float y, float w) {
   if (goal) {
     PascalIcon_Draw(p, kPascalIcon_Quest, x + 40, y + 90, 22, PascalTheme_Gold());
     PascalPaint_TextFit(p, kPascalFace_Text, 25, x + kInset, y + 74, w - kInset - kRight, kPascalAlign_Left,
-                        PascalTheme_Text(), PascalUi_WithSides(goal->title));
+                        PascalTheme_Text(), PascalUi_WithSides(goal->goal));
   }
   if (gauge) PascalUi_AlignmentGauge(p, x + 24, y + h - 20, w - 48, 8, f->state.alignment_value);
   return h;
@@ -120,16 +122,16 @@ static int Upkeep(void) {
   return sum * g_pascal_config.magnetite_use / 100;
 }
 
-/* The keys of this mode, or the buttons of a pad if one is there. */
+/* The keys of this mode, or the buttons of a controller if one is there. */
 static void KeyHints(PascalFrame *f, float x, float y, float right) {
-  static const char *const kKeys[][2] = {{"B", "R2"}, {"N", "L2"}, {"D", "L3"}, {"Esc", "R3"}};
   static const char *const kWhat[] = {"Database", "Map", "Heal", "Settings"};
+  static const PascalAction kActions[] = {kPascalAction_Database, kPascalAction_Map, kPascalAction_Heal,
+                                         kPascalAction_Settings};
   const bool offered[] = {true, g_pascal_config.area_map != 0, g_pascal_config.quick_heal != 0, true};
   PascalPaint *p = &f->paint;
-  const int pad = PascalBook_PadThere() ? 1 : 0;
   if (PascalSecond_ShowsButtons()) return;
   for (int i = 0; i < 4; i++) {
-    const char *key = kKeys[i][pad];
+    const char *key = PascalControls_Name(kActions[i]);
     if (!offered[i] || !key) continue;
     const float w = PascalPaint_TextWidth(p, kPascalFace_Strong, 22, key) + 8
         + PascalPaint_TextWidth(p, kPascalFace_Text, 22, kWhat[i]);

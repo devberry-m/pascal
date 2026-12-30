@@ -5,8 +5,10 @@
 #include "common_rtl.h"
 #include "config/runtime_config.h"
 #include "game/alignment.h"
+#include "gfx/layers.h"
 #include "remaster/ui.h"
 #include "snes_osd.h"
+#include "ui/speed.h"
 
 /* Short notices at the top of the picture, and what an answer will do to the alignment. */
 
@@ -15,12 +17,14 @@ enum { kNoticeFrames = 240, kFade = 20 };
 static struct { char text[96]; uint32_t color; int start; bool on; } s_notice;
 
 void PascalUi_Notify(const char *text, uint32_t color) {
+  if (RtlSpeculativeFrame() || PascalLayers_IsSpeculativePresent()) return;
   if (!PascalConfig_IsWide()) snes_osd_push(text, kNoticeFrames * 1000 / 60); /* the framework's own line */
   snprintf(s_notice.text, sizeof(s_notice.text), "%s", text);
   s_notice.color = color, s_notice.start = snes_frame_counter, s_notice.on = true;
 }
 
 void PascalUi_NotifyWhile(const char *text, uint32_t color) {
+  if (RtlSpeculativeFrame() || PascalLayers_IsSpeculativePresent()) return;
   const bool same = !strcmp(s_notice.text, text);
   if (s_notice.on && !same) return;
   const int start = s_notice.start;
@@ -74,9 +78,22 @@ static void WatchAlignment(const PascalFrame *f) {
   PascalUi_Notify(text, PascalUi_ChangeColor(change));
 }
 
+/* For as long as the game runs faster. */
+static void SpeedSign(PascalPaint *p) {
+  const float fade = p->fade, middle = p->width * 0.72f; /* between the enemies and the map */
+  const char *sign = PascalSpeed_Sign();
+  if (!sign) return;
+  const float half = PascalPaint_TextWidth(p, kPascalFace_Strong, 27, sign) / 2 + 18;
+  p->fade = 1;
+  PascalUi_Box(p, kPascalBox_Tag, middle - half, 5, 2 * half, 38, PascalTheme_Gold());
+  PascalPaint_Text(p, kPascalFace_Strong, 27, middle, 8, kPascalAlign_Center, PascalTheme_Text(), sign);
+  p->fade = fade;
+}
+
 void PascalUi_Notices(PascalFrame *f) {
   PascalPaint *p = &f->paint;
-  WatchAlignment(f);
+  SpeedSign(p);
+  if (!PascalLayers_IsSpeculativePresent()) WatchAlignment(f);
   const int age = snes_frame_counter - s_notice.start;
   if (age < 0 || age > kNoticeFrames) s_notice.on = false;
   if (!s_notice.on) return;

@@ -17,6 +17,7 @@
 #include "patches/quick_heal.h"
 #include "patches/roster.h"
 #include "remaster/ui.h"
+#include "ui/controls.h"
 #include "ui/cells.h"
 #include "ui/overlay.h"
 #include "ui/settings_menu.h"
@@ -175,7 +176,7 @@ void PascalRemaster_Forget(bool session_reset) {
 
 bool PascalRemaster_Present(const uint32_t *field, int drawable_width, int drawable_height,
                             SnesDesktopPresentSurface *out) {
-  enum { kLeast = 540, kMost = 1440 };
+  enum { kLeast = 540, kMost = 1440, kMostWide = 7680 };
   static PascalFrame frame;
   bool whole = false;
   PascalFrame *f = &frame;
@@ -185,17 +186,19 @@ bool PascalRemaster_Present(const uint32_t *field, int drawable_width, int drawa
   PascalLayers_Want(true);
   if (!layers) return false; /* the first frame after switching on */
   int height = drawable_height < kLeast ? kLeast : drawable_height > kMost ? kMost : drawable_height;
-  const int width = (int)lroundf((float)drawable_width * (float)height / (float)drawable_height);
+  int width = (int)lroundf((float)drawable_width * (float)height / (float)drawable_height);
+  if (width > kMostWide) width = kMostWide;
   if (width < height) {
     PascalBook_Close();
     return false;
   }
   const bool same_size = f->paint.pixel_width == width && f->paint.pixel_height == height;
   if (!PascalPaint_Begin(&f->paint, width, height)) return false;
+  s_fills = true;
   PascalPaint_UseReadable(g_pascal_config.readable_font);
   PlaceParts(f);
   PascalGameState_Read(&f->state);
-  if (!f->state.in_game) PascalWalk_Forget();
+  if (!f->state.in_game && !PascalLayers_IsSpeculativePresent()) PascalWalk_Forget();
   PascalBattle battle;
   if (PascalBattle_Read(&battle)) f->state.exploring = false;
   f->page = PascalPage_Read(layers, g_pascal_config.english);
@@ -205,7 +208,7 @@ bool PascalRemaster_Present(const uint32_t *field, int drawable_width, int drawa
   s_page = f->page;
   s_idle = s_ready && (f->state.exploring || f->page->screen == kPascalScreen_City) && !f->page->windows &&
       !f->page->buttons;
-  PascalLog_Note(f->page);
+  if (!PascalLayers_IsSpeculativePresent()) PascalLog_Note(f->page);
   const bool open = PascalBook_IsOpen() || PascalMenu_IsOpen();
   if (GetsReady(same_size && s_plain && !open)) return Hand(f, out);
   if (WaitsForList(f->page, same_size && s_plain && !open && f->paint.fade == 1)) return Hand(f, out);
@@ -235,17 +238,21 @@ bool PascalRemaster_Present(const uint32_t *field, int drawable_width, int drawa
              snes_frame_counter >= s_wide_at) {
     return Hand(f, out); /* as it was: the game only clears its screen for the next page */
   } else if (!DrawWhole(f, field)) {
-    return false;
+    return s_fills = false;
   } else {
     whole = true;
   }
   if (!whole) s_wide_at = snes_frame_counter;
-  static const char *const kEnds[] = {NULL, "You have arrived", NULL, "Stopped  \xC2\xB7  G: go on", "No known route from here"};
-  if (f->page->waiting || f->page->buttons || f->page->cursor_line >= 0) PascalWalk_Interrupt();
+  static const char *const kEnds[] = {NULL, "You have arrived", NULL, "Stopped", "No known route from here"};
+  if (!PascalLayers_IsSpeculativePresent() &&
+      (f->page->waiting || f->page->buttons || f->page->cursor_line >= 0))
+    PascalWalk_Interrupt();
   const PascalWalkEnd end = PascalWalk_TakeEnd();
-  if (kEnds[end]) PascalUi_Notify(end == kPascalWalkEnd_Interrupted && PascalBook_PadThere() ? "Stopped"
-                                  : kEnds[end], end == kPascalWalkEnd_Arrived ? PascalTheme_Good()
-                                      : PascalTheme_Gold());
+  const char *key = end == kPascalWalkEnd_Interrupted ? PascalControls_Name(kPascalAction_Walk) : NULL;
+  char stopped[96];
+  snprintf(stopped, sizeof(stopped), "Stopped  \xC2\xB7  %s: go on", key ? key : "");
+  if (kEnds[end]) PascalUi_Notify(key ? stopped : kEnds[end], end == kPascalWalkEnd_Arrived ? PascalTheme_Good()
+                                  : PascalTheme_Gold());
   if (PascalWalk_Active()) PascalUi_NotifyWhile("On the way  \xC2\xB7  any button stops", PascalTheme_Dim());
   PascalUi_Notices(f);
   PascalLower_Update(f, s_ready, s_idle);

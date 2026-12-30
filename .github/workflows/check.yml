@@ -20,6 +20,9 @@ jobs:
       - name: Scan the tree for game data and personal details
         run: python3 scripts/scan_release.py
 
+      - name: Verify framework pins
+        run: bash snesrecomp/tools/ci/record_pins.sh --check framework_pins.txt
+
       - name: Test
         run: python3 -B -m unittest discover -s tests
 

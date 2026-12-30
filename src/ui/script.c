@@ -43,7 +43,7 @@ static const struct Table {
 enum { kTableCount = sizeof(kTables) / sizeof(kTables[0]), kOtherTable = kTableCount };
 
 typedef struct Name {
-  char key[16];         /* as in translations/en; long ones are cut */
+  char key[48];         /* as in translations/en */
   int table, entry, length;
   bool unmarked;        /* the game adds the voicing marks from elsewhere */
   uint32_t at;          /* the string, or for a table the pointer to it */
@@ -374,15 +374,23 @@ static void TakeFromApp(const char *key, char *const *page, int count) {
   int used = 0;
   if (sscanf(key, "%6x.%x%n", &at, &length, &used) == 2 && !key[used]) {
     PascalPatchPiece *box = FindPiece(s_boxes, at, length);
-    if (box) box->english = **page ? PascalPages_Set(page, count, box->room ? box->room : 3, box->waits, box->rows)
-        : Copy("", 1);
+    if (box) {
+      free(box->english);
+      box->english = **page ? PascalPages_Set(page, count, box->room ? box->room : 3, box->waits, box->rows)
+          : Copy("", 1);
+    }
     return;
   }
-  if (sscanf(key, "door.%2x", &at) == 1 && at < kPascalSignCount && **page)
+  if (sscanf(key, "door.%2x", &at) == 1 && at < kPascalSignCount && **page) {
+    free((void *)s_signs[at].english[kPascalScript_Ios]);
     s_signs[at].english[kPascalScript_Ios] = Copy(*page, strlen(*page) + 1);
+    return;
+  }
   for (int i = 0; i < s_name_count; i++)
-    if (!strncmp(s_names[i].key, key, sizeof(s_names[i].key) - 1) && **page)
+    if (!strcmp(s_names[i].key, key) && **page) {
+      free((void *)s_names[i].english[kPascalScript_Ios]);
       s_names[i].english[kPascalScript_Ios] = Copy(*page, strlen(*page) + 1);
+    }
 }
 
 static void ReadApp(void) {
@@ -393,7 +401,19 @@ static void ReadApp(void) {
     if (box && !box->waits) s_pieces[i].hold = box->hold;
   }
   s_boxes = pieces;
-  if (PascalAppText_Read(TakeFromApp)) Adopt(kPascalScript_Ios, pieces);
+  if (PascalAppText_Read(TakeFromApp)) {
+    Adopt(kPascalScript_Ios, pieces);
+  } else {
+    for (int i = 0; i < s_piece_count; i++) free(pieces[i].english);
+    for (int i = 0; i < kPascalSignCount; i++) {
+      free((void *)s_signs[i].english[kPascalScript_Ios]);
+      s_signs[i].english[kPascalScript_Ios] = NULL;
+    }
+    for (int i = 0; i < s_name_count; i++) {
+      free((void *)s_names[i].english[kPascalScript_Ios]);
+      s_names[i].english[kPascalScript_Ios] = NULL;
+    }
+  }
   s_boxes = NULL;
   free(pieces);
 }

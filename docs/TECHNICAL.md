@@ -83,10 +83,10 @@ cannot translate.
 - `tools/fix_stack_guard.py` corrects a stack limit in the generated C that would
   leave everything the main loop calls to the interpreter.
 
-`cmake/patch_framework.cmake` builds corrected copies of seven framework files and
+`cmake/patch_framework.cmake` builds corrected copies of nine framework files and
 leaves the submodules alone. One keeps a routine compiled after it touches a
-hardware register; the others fix a layer order, two defaults, a menu line, the
-second window and the sound on a busy computer. Android needs two more, for the
+hardware register; the others fix a layer order, defaults, a menu line, the
+second window, rewind state isolation, setup rebuilds and the sound on a busy computer. Android needs two more, for the
 launcher.
 
 The game runs three cooperative tasks, each with its own stack. A task yields by
@@ -153,7 +153,7 @@ The numbers were found by simulating many thousands of battles between parties a
 **A run.** What a playthrough has to remember is in `src/patches/run.c`: 56 bytes at `$0728`, which the game never
 touches and which lie in the part of memory that goes into a save file. They hold the seed of the randomizer
 (the player's own from `Seed` in `pascal.ini`, or one by chance), a second one that tells playthroughs apart, whether
-it is a Nuzlocke run, which of 160 places and districts have given their demon and the last sixteen that fell.
+it is a Nuzlocke run, which of 160 places and districts have given their demon and the last sixteen that fell (up to twelve shown in the settings menu).
 A game that needs none of this leaves the bytes at zero, so its save files stay as the original makes them.
 
 When a demon falls, `run.c` also strikes it from the save files of the same run and writes them to the disk at once, so
@@ -338,6 +338,15 @@ out. `PascalScript_Sign` finds the sign by its whole word, or while it is typed 
 its number at `$0E00`, and gives as many letters of the English as the game has
 typed. Only the wide screen does this. The keys are `door.00` to `door.12`.
 
+### The edge of the city map
+
+The game has room for 32 by 32 tiles of the city, 256 by 256 pixels, and uses it in a circle. At the start of a step to
+the right or down it writes the next column or row over one that still shows at the opposite side. In 1992 the frame
+covered that place. The wide views show it, so `src/remaster/city.c` remembers which tile belongs there until the step is
+over and draws it with the graphics of the moment, because the water over the flooded city moves. On a step to the left
+one of the two backgrounds is written a frame later than the other. For that frame the first column of pixels comes from
+the other background, or in the flood from the pixels next to it, which is not always exact.
+
 ### The other scripts
 
 `src/script/` reads them from the files that the player chose in the launcher, as
@@ -420,8 +429,10 @@ display and with a second one that Android simulates: choosing a ROM, playing by
 fights, saving, ending the app by force and going on, sleeping and waking. The tablet holds 60 frames a second in the
 wide screen with both displays. The exception is the screen full of code at the start of a new game: the game keeps its
 speed there, but only about 20 pictures a second are shown, as its video mode takes the framework's slow renderer.
-The sound was judged by ear and a real controller was used on the tablet too. **Not checked:** a real handheld with two
-screens.
+The sound was judged by ear and a real controller was used on the tablet too. A player ran 0.1.2 on an AYN Thor Pro
+(Android 13): the lower screen came on by itself, and touch, the built-in controls, sleeping and waking, saves and 60
+frames a second were fine. They found wrong tiles at the edge of the city map, on every system (see
+[The edge of the city map](#the-edge-of-the-city-map)).
 
 ## Packages
 

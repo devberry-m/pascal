@@ -16,16 +16,17 @@ from pathlib import Path
 
 GUARD = "cpu->S >= 0x1FFBu && cpu->S < 0x6005u"
 LONG_RETURN = "RTL pop hardware return frame"
-LABEL = re.compile(r"^  L_[0-9A-F]{4}_M[01]X[01]:", re.M)
+LONG_FRAME = (LONG_RETURN, "_entry_s + 3u", "_hrv == 3")
+BOUNDARY = re.compile(r"^(?:RecompReturn |  L_[0-9A-F]{4}_M[01]X[01]:)", re.M)
 
 
 def widen(text):
-    """Return the text with exact limits, one instruction (label) at a time."""
-    starts = [0] + [m.start() for m in LABEL.finditer(text)] + [len(text)]
+    """Return the text with exact limits, one prologue or instruction label at a time."""
+    starts = [0] + [m.start() for m in BOUNDARY.finditer(text)] + [len(text)]
     parts = []
     for begin, end in zip(starts, starts[1:]):
         part = text[begin:end]
-        limit = "0x1FFDu" if LONG_RETURN in part else "0x1FFEu"
+        limit = "0x1FFDu" if any(mark in part for mark in LONG_FRAME) else "0x1FFEu"
         parts.append(part.replace(GUARD, GUARD.replace("0x1FFBu", limit)))
     return "".join(parts)
 

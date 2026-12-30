@@ -34,6 +34,7 @@ typedef struct Sprite {
 
 typedef struct Picture {
   uint32_t hash, last_used, frame;
+  int scale;
   uint8_t *rgba; /* NULL: no replacement */
   bool used;
 } Picture;
@@ -97,9 +98,10 @@ static void Dump(const char *folder, uint32_t hash, const Sprite *s) {
 }
 
 static const uint8_t *Find(uint32_t hash, const Sprite *s, int scale) {
+  if (scale <= 0) return NULL;
   Picture *set = s_cache[(hash ^ (hash >> 16)) & (kCacheSets - 1)];
   for (int i = 0; i < kCacheWays; i++) {
-    if (set[i].used && set[i].hash == hash) {
+    if (set[i].used && set[i].hash == hash && set[i].scale == scale) {
       set[i].last_used = ++s_tick;
       set[i].frame = s_frame;
       return set[i].rgba;
@@ -109,13 +111,18 @@ static const uint8_t *Find(uint32_t hash, const Sprite *s, int scale) {
   if (folder) Dump(folder, hash, s);
   char path[64];
   snprintf(path, sizeof(path), "hd/sprites/%08x.png", hash);
-  int w, h, channels;
-  uint8_t *rgba = stbi_load(path, &w, &h, &channels, 4);
-  if (rgba && (w != s->w * scale || h != s->h * scale)) {
-    fprintf(stderr, "[pascal] %s is %dx%d, expected %dx%d\n", path, w, h, s->w * scale,
-            s->h * scale);
-    stbi_image_free(rgba);
-    rgba = NULL;
+  int w = 0, h = 0, channels = 0;
+  uint8_t *rgba = NULL;
+  if (stbi_info(path, &w, &h, &channels)) {
+    if (w != s->w * scale || h != s->h * scale) {
+      fprintf(stderr, "[pascal] %s is %dx%d, expected %dx%d\n", path, w, h, s->w * scale, s->h * scale);
+    } else {
+      rgba = stbi_load(path, &w, &h, &channels, 4);
+      if (rgba && (w != s->w * scale || h != s->h * scale)) {
+        stbi_image_free(rgba);
+        rgba = NULL;
+      }
+    }
   }
   /* Prefer an empty slot, then the oldest negative entry, then the oldest entry not in use this frame. */
   int victim = -1;
@@ -148,7 +155,8 @@ static const uint8_t *Find(uint32_t hash, const Sprite *s, int scale) {
     return NULL;
   }
   if (set[victim].rgba) stbi_image_free(set[victim].rgba);
-  set[victim] = (Picture){.hash = hash, .last_used = ++s_tick, .frame = s_frame, .rgba = rgba, .used = true};
+  set[victim] = (Picture){.hash = hash, .last_used = ++s_tick, .frame = s_frame, .scale = scale,
+                          .rgba = rgba, .used = true};
   return rgba;
 }
 
@@ -203,7 +211,7 @@ static void DrawSprite(uint32_t *pixels, int width, int height, int scale, const
   for (int y = 0; y < s->h * scale; y++)
     for (int x = 0; x < s->w * scale; x++) {
       const int cell = y / scale * s->w + x / scale;
-      const int px = s->x * scale + x, py = (s->y + y / scale & 0xFF) * scale + y % scale;
+      const int px = s->x * scale + x, py = ((s->y + y / scale) & 0xFF) * scale + y % scale;
       if ((!whole && !visible[cell]) || px < 0 || px >= width * scale ||
           py >= height * scale)
         continue;
@@ -225,7 +233,7 @@ void PascalHdSprites_Draw(uint32_t *pixels, const uint32_t *field, int width, in
   static bool visible[kMaxSide * kMaxSide], covered[256 * 256];
   const uint8_t *pictures[kSprites];
   int slots[kSprites], count = 0;
-  if (width > 256 || height > 256 || PPU_forcedBlank(g_ppu) ||
+  if (scale <= 0 || width <= 0 || height <= 0 || width > 256 || height > 256 || PPU_forcedBlank(g_ppu) ||
       !(g_ppu->screenEnabled[0] & 0x10))
     return;
   s_frame++;

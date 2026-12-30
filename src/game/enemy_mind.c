@@ -113,13 +113,28 @@ static double HealWorth(int enemy, int skill, bool all, int *ally) {
   return all ? total : best;
 }
 
-static double CureWorth(int *ally) {
-  for (int record = kEnemies; record < kEnemiesEnd; record += kRecordSize)
-    if (IsAlive(record) && Field(record, kAilments)) {
-      *ally = record;
-      return Field(record, kAilments) & kCannotAct ? .5 : .15;
-    }
-  return 0;
+static double CureWorth(int skill, bool all, int *ally) {
+  enum { kSkillTable = 0x07B645, kSkillSize = 6 };
+  if (skill < 0 || skill >= PASCAL_SKILLS) return 0;
+  const uint8_t *row = RomPtr(kSkillTable + (uint32_t)(skill * kSkillSize));
+  const int cures = row[4] | row[5] << 8;
+  if (!cures) return 0;
+  double best = 0, total = 0;
+  for (int record = kEnemies; record < kEnemiesEnd; record += kRecordSize) {
+    if (!IsAlive(record)) continue;
+    const int cured = Field(record, kAilments) & cures;
+    if (!cured) continue;
+    const double worth = cured & kCannotAct ? .5 : .15;
+    if (worth > best) best = worth, *ally = record;
+    total += worth;
+  }
+  return all ? total : best;
+}
+
+static bool CanStep(int current, int delta, int most) {
+  const int next = current + delta;
+  if (g_pascal_config.spell_fixes) return delta > 0 ? next <= most : next >= -4;
+  return delta > 0 ? (uint16_t)next <= (uint16_t)most : (uint16_t)next >= 0xFFFCu;
 }
 
 /* Every further step is worth less, and all of it less to somebody about to fall. */
@@ -129,18 +144,30 @@ static double StepWorth(int enemy, int step) {
 }
 
 static double HelpWorth(int enemy, int skill, const PascalSkill *s, int *ally) {
-  enum { kCallAlly = 0x75 };
+  enum { kCallAlly = 0x75, kMostAttackStep = 8, kMostStep = 4 };
   switch (s->effect) {
     case kPascalEffect_Heal: return HealWorth(enemy, skill, s->target == kPascalTarget_Party, ally);
-    case kPascalEffect_Cure: return CureWorth(ally);
-    case kPascalEffect_Attack:
-      return s->step > 0 ? StepWorth(enemy, Step(kAttackSteps + kTheirs)) : StepWorth(enemy, -Step(kAttackSteps));
-    case kPascalEffect_Defense:
-      return s->step > 0 ? StepWorth(enemy, Step(kDefenseSteps + kTheirs)) : StepWorth(enemy, -Step(kDefenseSteps));
-    case kPascalEffect_MagicPower: return StepWorth(enemy, Step(kMagicSteps + kTheirs));
-    case kPascalEffect_Accuracy: /* only with the option for broken spells */
-      return s->step > 0 ? StepWorth(enemy, Step(kAccuracySteps + kTheirs) + 1)
-                         : StepWorth(enemy, 1 - Step(kAccuracySteps));
+    case kPascalEffect_Cure: return CureWorth(skill, s->target == kPascalTarget_Party, ally);
+    case kPascalEffect_Attack: {
+      const int at = s->step > 0 ? Step(kAttackSteps + kTheirs) : Step(kAttackSteps);
+      if (!CanStep(at, s->step, kMostAttackStep)) return 0;
+      return StepWorth(enemy, s->step > 0 ? at : -at);
+    }
+    case kPascalEffect_Defense: {
+      const int at = s->step > 0 ? Step(kDefenseSteps + kTheirs) : Step(kDefenseSteps);
+      if (!CanStep(at, s->step, kMostStep)) return 0;
+      return StepWorth(enemy, s->step > 0 ? at : -at);
+    }
+    case kPascalEffect_MagicPower: {
+      const int at = Step(kMagicSteps + kTheirs);
+      return CanStep(at, 1, kMostAttackStep) ? StepWorth(enemy, at) : 0;
+    }
+    case kPascalEffect_Accuracy: { /* only with the option for broken spells */
+      if (!g_pascal_config.spell_fixes) return 0;
+      const int at = s->step > 0 ? Step(kAccuracySteps + kTheirs) : Step(kAccuracySteps);
+      if (!CanStep(at, s->step, kMostStep)) return 0;
+      return StepWorth(enemy, s->step > 0 ? at + 1 : 1 - at);
+    }
     case kPascalEffect_Ward: {
       enum { kTetraja = 0x27, kWaterWall = 0x55 };
       const int ward = skill == kTetraja ? kTrickWard : skill == kWaterWall ? kFireWard : kIceWard;

@@ -5,8 +5,9 @@
 #include <string.h>
 
 #include "config/runtime_config.h"
-#include "remaster/book.h"
 #include "remaster/ui.h"
+#include "ui/controls.h"
+#include "ui/menu_pad.h"
 #include "ui/second_window.h"
 
 /* The pages are laid out on 1920 by 1080 units, which go to the middle of windows of another shape. */
@@ -15,7 +16,7 @@ static float s_left, s_top;
 
 /* ---- What can be clicked ---- */
 
-enum { kMostSpots = 64 };
+enum { kMostSpots = 96 };
 static struct {
   float width, height;
   int count;
@@ -99,12 +100,10 @@ static void Value(PascalPaint *p, const PascalOption *o, bool asks, float right,
 
 /* The way to say "Esc" and the like for the device in use. */
 static const char *Keys(char *out, size_t size, bool settings, bool back) {
-  if (PascalBook_PadThere())
-    snprintf(out, size, "D-pad: Navigate    %s: Select%s%s%s", PascalBook_PadName(true), settings
-             ? "    Shoulders: Group" : "", back ? "    " : "", back ? PascalBook_PadName(false) : "");
-  else snprintf(out, size, "Arrows: Navigate    Enter: Select%s%s", settings ? "    Q, E: Group" : "", back ? "    Esc"
-                : "");
-  if (back) snprintf(out + strlen(out), size - strlen(out), ": Back");
+  const char *turning = settings ? PascalControls_Turning() : "";
+  snprintf(out, size, "%s: Navigate    %s: Select%s%s%s%s%s%s", PascalMenuPad_IsThere() ? "D-pad" : "Arrows",
+           PascalControls_OnPage(kPascalAction_Confirm), *turning ? "    " : "", turning, *turning ? ": Group" : "",
+           back ? "    " : "", back ? PascalControls_OnPage(kPascalAction_Cancel) : "", back ? ": Back" : "");
   return out;
 }
 
@@ -138,24 +137,123 @@ static void GroupNotes(PascalPaint *p, PascalGroup group, float x, float y, floa
   Note(p, x, y, w, PascalTheme_Dim(), "Fusion results always warn you about fusions that would freeze the game.");
 }
 
+static void OptionRow(PascalPaint *p, const PascalMenuView *v, int i, float x, float line, float w) {
+  const PascalOption *o = PascalOptions_At(v->group, i);
+  const PascalMenuTarget row = {kPascalMenuPlace_Rows, i, 0, false};
+  const bool here = v->place == kPascalMenuPlace_Rows && i == v->row, blocked = PascalOption_Blocked(o) != NULL;
+  const uint32_t faint = (PascalTheme_Dim() & 0xFFFFFF) | 0xA0000000;
+  const uint32_t ink = here ? PascalTheme_Text() : blocked ? faint : PascalOption_IsOff(o) ? PascalTheme_Dim()
+      : PascalTheme_Good();
+  if (here) PascalUi_Cursor(p, x + 12, line, w - 24, kRow);
+  if (PascalOption_Changed(o)) PascalPaint_Fill(p, x + 26, line + 23, 11, 11, PascalTheme_Gold());
+  Spot(x + 12, line, w - 24, kRow, row);
+  PascalPaint_TextFit(p, kPascalFace_Text, kText, x + 52, line + 9, w * 0.46f, kPascalAlign_Left,
+                      blocked && !here ? faint : PascalTheme_Text(), PascalOption_Label(o));
+  Value(p, o, here && v->question, x + w - 24, line + 9, w * 0.4f, here, ink, row);
+}
+
 static void Rows(PascalPaint *p, const PascalMenuView *v, float x, float y, float w, float h) {
   PascalUi_Box(p, kPascalBox_Inset, x, y, w, h, PascalTheme_Edge());
   float line = y + 12;
-  const PascalOption *o;
-  for (int i = 0; (o = PascalOptions_At(v->group, i)); i++, line += kRow) {
-    const PascalMenuTarget row = {kPascalMenuPlace_Rows, i, 0, false};
-    const bool here = v->place == kPascalMenuPlace_Rows && i == v->row, blocked = PascalOption_Blocked(o) != NULL;
-    const uint32_t faint = (PascalTheme_Dim() & 0xFFFFFF) | 0xA0000000;
-    const uint32_t ink = here ? PascalTheme_Text() : blocked ? faint : PascalOption_IsOff(o) ? PascalTheme_Dim()
-        : PascalTheme_Good();
-    if (here) PascalUi_Cursor(p, x + 12, line, w - 24, kRow);
-    if (PascalOption_Changed(o)) PascalPaint_Fill(p, x + 26, line + 23, 11, 11, PascalTheme_Gold());
-    Spot(x + 12, line, w - 24, kRow, row);
-    PascalPaint_TextFit(p, kPascalFace_Text, kText, x + 52, line + 9, w * 0.46f, kPascalAlign_Left,
-                        blocked && !here ? faint : PascalTheme_Text(), PascalOption_Label(o));
-    Value(p, o, here && v->question, x + w - 24, line + 9, w * 0.4f, here, ink, row);
-  }
+  for (int i = 0; i < PascalOptions_Count(v->group); i++, line += kRow) OptionRow(p, v, i, x, line, w);
   GroupNotes(p, v->group, x + 26, line + 20, w - 52);
+}
+
+/* ---- The list of what has a key and a button ---- */
+
+enum { kCell = 236, kKeysAt = 440, kButtonsAt = 684, kLines = 12, kMostLines = 80 };
+
+static void HeadingRow(PascalPaint *p, const char *text, float x, float line, float w) {
+  PascalPaint_Fill(p, x + 26, line + kRow - 4, w - 66, PascalPaint_Dot(p, 1), PascalTheme_Edge());
+  PascalPaint_Text(p, kPascalFace_Strong, 28, x + 26, line + 12, kPascalAlign_Left, PascalTheme_Gold(), text);
+  PascalPaint_Text(p, kPascalFace_Text, 24, x + kKeysAt + kCell / 2.0f, line + 16, kPascalAlign_Center,
+                   PascalTheme_Dim(), "Keyboard");
+  PascalPaint_Text(p, kPascalFace_Text, 24, x + kButtonsAt + kCell / 2.0f, line + 16, kPascalAlign_Center,
+                   PascalTheme_Dim(), "Controller");
+}
+
+static void ActionRow(PascalPaint *p, const PascalMenuView *v, int i, float x, float line, float w) {
+  const PascalAction action = PascalMenu_ActionAt(v->group, i);
+  const bool here = v->place == kPascalMenuPlace_Rows && i == v->row;
+  if (here) PascalPaint_Fill(p, x + 12, line, w - 40, kRow, (PascalTheme_Text() & 0xFFFFFF) | 0x18000000);
+  Spot(x + 12, line, w - 40, kRow, (PascalMenuTarget){kPascalMenuPlace_Rows, i, 0, false});
+  PascalPaint_TextFit(p, kPascalFace_Text, kText, x + 52, line + 9, kKeysAt - 64, kPascalAlign_Left, PascalTheme_Text(),
+                      PascalControls_Label(action));
+  for (int d = 0; d < kPascalDeviceCount; d++) {
+    const float cell = x + (d == kPascalDevice_Controller ? kButtonsAt : kKeysAt);
+    const bool chosen = here && d == (int)v->device, asks = chosen && PascalControls_Asks();
+    const int value = PascalControls_Get(action, (PascalDevice)d);
+    if (chosen) PascalUi_Cursor(p, cell, line + 2, kCell, kRow - 4);
+    if (PascalControls_IsChanged(action, (PascalDevice)d))
+      PascalPaint_Fill(p, cell + 8, line + 23, 11, 11, PascalTheme_Gold());
+    PascalPaint_TextFit(p, kPascalFace_Text, kText, cell + kCell / 2.0f, line + 9, kCell - (asks ? 24 : 48), kPascalAlign_Center,
+                        chosen ? PascalTheme_Text() : value ? PascalTheme_Good() : PascalTheme_Dim(),
+                        asks ? d == kPascalDevice_Controller ? "Press a button" : "Press a key"
+                        : value ? PascalControls_NameOf((PascalDevice)d, value) : "-");
+    Spot(cell, line, kCell, kRow, (PascalMenuTarget){kPascalMenuPlace_Rows, i, d + 1, false});
+  }
+}
+
+/* Longer than the page. The heading of the first row that is shown stays at the top. */
+static void Actions(PascalPaint *p, const PascalMenuView *v, float x, float y, float w, float h) {
+  static int first;
+  struct { int row; const char *heading; } lines[kMostLines];
+  const char *heading = NULL;
+  int count = 0, cursor = 0;
+  PascalUi_Box(p, kPascalBox_Inset, x, y, w, h, PascalTheme_Edge());
+  for (int i = 0; i < PascalMenu_Rows(v->group) && count + 1 < kMostLines; i++) {
+    const PascalAction action = PascalMenu_ActionAt(v->group, i);
+    const char *next = action == kPascalAction_None ? NULL : PascalControls_Heading(action);
+    if (next) heading = next, lines[count].row = -1, lines[count++].heading = heading;
+    if (i == v->row) cursor = count;
+    lines[count].row = i, lines[count++].heading = heading;
+  }
+  if (first > cursor - 1) first = cursor - 1;
+  if (first < cursor - kLines + 1) first = cursor - kLines + 1;
+  if (first > count - kLines) first = count - kLines;
+  if (first < 0) first = 0;
+  for (int i = first; i < first + kLines && i < count; i++) {
+    const float line = y + 12 + (float)(i - first) * kRow;
+    const bool action = lines[i].row >= 0 && PascalMenu_ActionAt(v->group, lines[i].row) != kPascalAction_None;
+    if (lines[i].row < 0 || (i == first && action)) HeadingRow(p, lines[i].heading, x, line, w);
+    else if (action) ActionRow(p, v, lines[i].row, x, line, w);
+    else OptionRow(p, v, lines[i].row, x, line, w - 16);
+  }
+  /* The bar at the right; a click on it goes there. */
+  const float track = kLines * kRow, bar = track * kLines / (float)count, part = track / kLines;
+  PascalPaint_Fill(p, x + w - 22, y + 12, 8, track, (PascalTheme_Dim() & 0xFFFFFF) | 0x40000000);
+  PascalPaint_Fill(p, x + w - 22, y + 12 + track * (float)first / (float)count, 8, bar, PascalTheme_Gold());
+  for (int i = 0; i < kLines; i++)
+    Spot(x + w - 28, y + 12 + (float)i * part, 28, part,
+         (PascalMenuTarget){kPascalMenuPlace_Rows, i * (PascalMenu_Rows(v->group) - 1) / (kLines - 1), 0, false});
+}
+
+/* What the player can do about the key or button under the cursor, or did. */
+static void AboutAction(PascalPaint *p, const PascalMenuView *v, float x, float y, float w) {
+  const bool button = v->device == kPascalDevice_Controller, asks = PascalControls_Asks();
+  char text[200];
+  if (PascalControls_Note()) y += PascalPaint_Paragraph(p, kPascalFace_Text, 28, x, y, w, PascalTheme_Gold(),
+                                                        PascalControls_Note(), -1, true) + 12;
+  if (asks && button && !PascalMenuPad_IsThere())
+    snprintf(text, sizeof(text), "Connect a controller first. Any key cancels.");
+  else if (asks && button) snprintf(text, sizeof(text), "Press the button you want%s. Any key cancels.",
+                               PascalControls_IsGame(v->action) ? "" : ", or hold Select and press one");
+  else if (asks) snprintf(text, sizeof(text), "Press the key you want%s.%s", PascalControls_IsGame(v->action) ? ""
+                          : ", or hold Ctrl, Alt or Shift and press one", v->action == kPascalAction_Settings ? ""
+                          : " Esc cancels.");
+  else {
+    const bool pad = PascalMenuPad_IsThere();
+    const int first = PascalControls_First(v->action, v->device);
+    snprintf(text, sizeof(text), "%s: Change", PascalControls_OnPage(kPascalAction_Confirm));
+    if (PascalControls_Get(v->action, v->device) && v->action != kPascalAction_Settings)
+      snprintf(text + strlen(text), sizeof(text) - strlen(text), "    %s: Remove",
+               pad ? PascalControls_Say(kPascalAction_X) : "Delete");
+    if (PascalControls_IsChanged(v->action, v->device))
+      snprintf(text + strlen(text), sizeof(text) - strlen(text), "    Default: %s",
+               first ? PascalControls_NameOf(v->device, first) : "none");
+  }
+  PascalPaint_Paragraph(p, kPascalFace_Text, asks ? 28 : 26, x, y, w, asks ? PascalTheme_Text() : PascalTheme_Dim(),
+                        text, -1, true);
 }
 
 /* What the button under the cursor does, instead of an option. */
@@ -168,8 +266,10 @@ static void AboutButton(PascalPaint *p, const PascalMenuView *v, float x, float 
 
 static void Details(PascalPaint *p, const PascalMenuView *v, const PascalPreview *preview, float x, float y, float w,
                     float h) {
-  const PascalOption *o = PascalOptions_At(v->group, v->row);
-  const char *blocked = PascalOption_Blocked(o);
+  /* From the tabs or the buttons nothing in the list is chosen yet, or it is the row that was left. */
+  const PascalAction action = PascalMenu_ActionAt(v->group, v->row);
+  const PascalOption *o = action == kPascalAction_None ? PascalOptions_At(v->group, v->row) : NULL;
+  const char *blocked = o ? PascalOption_Blocked(o) : NULL;
   PascalUi_Box(p, kPascalBox_Inset, x, y, w, h, PascalTheme_Edge());
   if (preview->pixels) {
     const float pw = (float)preview->width / p->scale, ph = (float)preview->height / p->scale;
@@ -178,12 +278,15 @@ static void Details(PascalPaint *p, const PascalMenuView *v, const PascalPreview
     y += kPascalPreviewHeight + 12;
   }
   y += 16;
-  PascalPaint_Text(p, kPascalFace_Strong, 32, x + 26, y, kPascalAlign_Left, PascalTheme_Gold(), PascalOption_Label(o));
+  PascalPaint_Text(p, kPascalFace_Strong, 32, x + 26, y, kPascalAlign_Left, PascalTheme_Gold(),
+                   o ? PascalOption_Label(o) : PascalControls_Label(action));
   if (blocked) PascalPaint_Text(p, kPascalFace_Text, 28, x + w - 26, y + 3, kPascalAlign_Right, PascalTheme_Bad(),
                                 blocked);
   y += 48;
-  PascalPaint_Paragraph(p, kPascalFace_Text, 28, x + 26, y, w - 52, PascalTheme_Text(),
-                        v->question ? v->question : PascalOption_Help(o), -1, true);
+  if (!PascalControls_Asks()) /* what to press now takes its place */
+    y += PascalPaint_Paragraph(p, kPascalFace_Text, 28, x + 26, y, w - 52, PascalTheme_Text(), v->question ? v->question
+                               : o ? PascalOption_Help(o) : PascalControls_Help(action), -1, true) + 12;
+  if (v->action != kPascalAction_None) AboutAction(p, v, x + 26, y, w - 52);
 }
 
 static void Settings(PascalPaint *p, const PascalMenuView *v, const PascalPreview *preview) {
@@ -205,13 +308,14 @@ static void Settings(PascalPaint *p, const PascalMenuView *v, const PascalPrevie
                             PascalPreset_Name(now)) + 12;
   PascalPaint_Text(p, kPascalFace_Text, kText, right, s_top + 38, kPascalAlign_Right, PascalTheme_Dim(), "Preset:");
   for (int i = 0; i < kPascalGroupCount; i++) {
-    const float x = s_left + 40 + (float)i * 264;
+    const float x = s_left + 40 + (float)i * 231;
     const bool here = i == (int)v->group;
-    Button(p, x, s_top + 142, 256, here, here && v->place == kPascalMenuPlace_Groups,
+    Button(p, x, s_top + 142, 223, here, here && v->place == kPascalMenuPlace_Groups,
            PascalOptions_GroupName((PascalGroup)i));
-    Spot(x, s_top + 142, 256, 60, (PascalMenuTarget){kPascalMenuPlace_Groups, i, 0, false});
+    Spot(x, s_top + 142, 223, 60, (PascalMenuTarget){kPascalMenuPlace_Groups, i, 0, false});
   }
-  Rows(p, v, s_left + 40, s_top + 232, 960, 706);
+  if (v->group == kPascalGroup_Controls) Actions(p, v, s_left + 40, s_top + 232, 960, 706);
+  else Rows(p, v, s_left + 40, s_top + 232, 960, 706);
   if (v->about) AboutButton(p, v, s_left + 1036, s_top + 232, 844, 706);
   else Details(p, v, preview, s_left + 1036, s_top + 232, 844, 706);
   static const float kX[] = {40, 320, 600, 880}, kW[] = {250, 250, 250, 250};
@@ -252,7 +356,7 @@ static void Presets(PascalPaint *p, const PascalMenuView *v) {
   Header(p, PascalTheme_Text(), "How do you want to play?", &title);
   snprintf(text, sizeof(text), "You can change every setting at any time: %s opens the settings.",
            PascalSecond_ShowsButtons() ? "the Settings button"
-           : PascalBook_PadThere() ? "a click of the right stick" : "Esc");
+           : PascalControls_Say(kPascalAction_Settings));
   const float right = s_left + kWidth - 48;
   PascalPaint_TextFit(p, kPascalFace_Text, 28, right, s_top + 40, right - title - 40, kPascalAlign_Right,
                       PascalTheme_Dim(), text);
@@ -268,7 +372,8 @@ static void Presets(PascalPaint *p, const PascalMenuView *v) {
                                        PascalTheme_Text(), PascalOption_Label(language));
   if (!PascalSecond_ShowsButtons())
     PascalPaint_Text(p, kPascalFace_Text, 26, x + 26 + label + 40, y + 15, kPascalAlign_Left,
-                     PascalTheme_RowInk(here, PascalTheme_Dim()), "Press T to switch at any time");
+                     PascalTheme_RowInk(here, PascalTheme_Dim()),
+                     PascalControls_Fill("Press {Language} to switch at any time"));
   Value(p, language, false, x + 1780, y + 12, 600, true, here ? PascalTheme_Text() : PascalTheme_Good(), row);
 
   for (int i = 0; i < kPascalPresetCount; i++)

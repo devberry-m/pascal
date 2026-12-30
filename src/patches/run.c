@@ -10,6 +10,7 @@
 #include "config/runtime_config.h"
 #include "desktop/sdl_compat.h"
 #include "game/places.h"
+#include "game_rtl.h"
 #include "mod_hook.h"
 #include "patches/game_state.h"
 #include "recomp_persistence/atomic_file.h"
@@ -41,6 +42,15 @@ enum { kState = 0x00, kNumber = 0x04, kPartySize = 6 };
 
 static Run *Now(void) { return (Run *)(g_ram + kRun); }
 static bool Is(const Run *r) { return !memcmp(r->mark, kMark, sizeof(kMark)); }
+static bool RestIsZero(const Run *r) {
+  const uint8_t *bytes = (const uint8_t *)r;
+  for (size_t i = 0; i + 1 < sizeof(*r); i++)
+    if (bytes[i]) return false;
+  return true;
+}
+
+static uint8_t s_items_used;
+static bool s_was_on, s_loaded_file;
 
 bool PascalRun_IsOn(void) {
   PascalGameState state;
@@ -63,7 +73,7 @@ int PascalRun_Take(void) {
   h ^= h >> 13;
   const int number = g_pascal_config.seed ? g_pascal_config.seed : (int)(h & 0xFFFF) | 1;
   *Now() = (Run){.mark = {kMark[0], kMark[1]}, .number = {(uint8_t)number, (uint8_t)(number >> 8)},
-                 .items_used = Now()->items_used, .pending = PascalRun_Pending()};
+                 .items_used = s_items_used, .pending = (uint8_t)PascalRun_Pending()};
   return PascalRun_Number();
 }
 
@@ -140,13 +150,18 @@ static struct {
   char path[RTL_SAVE_PATH_MAX]; /* where it was. The Demo Sandbox has saves of its own */
 } s_store;
 
-static void StoreFiles(void) {
+static void StoreAutosave(void) {
   if (RtlSpeculativeFrame()) return;
-  if (File(0) || File(1)) s_store.files = true;
   s_store.autosave = g_config.autosave;
   s_store.pause = 0;
   s_store.run = *Now();
   RtlSaveSlotPath(0, s_store.path, sizeof(s_store.path));
+}
+
+static void StoreFiles(void) {
+  if (RtlSpeculativeFrame()) return;
+  if (File(0) || File(1)) s_store.files = true;
+  StoreAutosave();
 }
 
 /* A state of this moment in place of the one there, which stays if the new one cannot be written. Before the first save
@@ -185,6 +200,12 @@ void PascalRun_Store(void) {
   s_store.told = true, s_store.pause = kAgain;
 }
 
+void PascalRun_FlushStore(void) {
+  if (!s_store.files && !s_store.autosave) return;
+  s_store.pause = 0;
+  PascalRun_Store();
+}
+
 static void End(Run *run) { run->flags = (uint8_t)((run->flags & ~kFlag_Nuzlocke) | kFlag_Left); }
 
 /* A standard game that began as a copy of a run. The run itself may go on, and must not take the copy for its own. */
@@ -194,6 +215,7 @@ static void EndCopy(Run *run) {
 }
 
 void PascalRun_EndNuzlocke(void) {
+  GameFinishSaving();
   if (!PascalRun_IsNuzlocke()) return;
   End(Now());
   WriteThrough();
@@ -219,21 +241,29 @@ bool PascalRun_AreaUsed(int area) {
 }
 
 void PascalRun_UseArea(int area) {
-  if (Is(Now()) && area >= 0 && area < kAreas) Now()->areas[area / 8] |= (uint8_t)(1 << area % 8);
+  if (!Is(Now()) || area < 0 || area >= kAreas) return;
+  const uint8_t bit = (uint8_t)(1 << area % 8);
+  if (Now()->areas[area / 8] & bit) return;
+  Now()->areas[area / 8] |= bit;
+  if (PascalRun_IsNuzlocke()) StoreAutosave();
 }
 
-/* Counting items must not assign a seed before the player asks for one. */
-int PascalRun_Pending(void) { return Is(Now()) ? Now()->pending : 0; }
+/* Counting items and holding story gifts must not stamp a permanent Run header when challenge modes are off. */
+int PascalRun_Pending(void) {
+  return Is(Now()) || RestIsZero(Now()) ? Now()->pending & 0x1F : 0;
+}
 
 void PascalRun_SetPending(int mask) {
-  PascalRun_Take();
-  Now()->pending = (uint8_t)mask;
+  if (!Is(Now()) && !RestIsZero(Now())) memset(Now(), 0, sizeof(*Now()));
+  Now()->pending = (uint8_t)(mask & 0x1F);
 }
 
-int PascalRun_ItemsUsed(void) { return Now()->items_used; }
+int PascalRun_ItemsUsed(void) { return Is(Now()) ? Now()->items_used : s_items_used; }
 
 void PascalRun_SetItemsUsed(int count) {
-  Now()->items_used = (uint8_t)(count < 255 ? count : 255);
+  const uint8_t clamped = (uint8_t)(count < 0 ? 0 : count < 255 ? count : 255);
+  s_items_used = clamped;
+  if (Is(Now())) Now()->items_used = clamped;
 }
 
 /* ---- Losses ---- */
@@ -278,7 +308,7 @@ bool PascalRun_AtStart(void) {
   /* The arcade and dreams already set several bytes of flags. The first
    * mandatory battle sets flag 06 even when experience is disabled. */
   if (!PascalRun_IsOn() || (g_ram[kMode] & kInBattle) || (g_ram[kProgress] & kParkBattleWon)) return false;
-  if (g_ram[kExperience] || g_ram[kExperience + 1]) return false;
+  for (int i = 0; i < 4; i++) if (g_ram[kExperience + i]) return false;
   for (int i = 0; i < 4; i++) if (g_ram[kMagnetite + i]) return false;
   return true;
 }
@@ -295,13 +325,44 @@ void PascalRun_BeginNuzlocke(void) {
 }
 
 void PascalRun_Update(void) {
-  if (g_pascal_config.nuzlocke) PascalRun_BeginNuzlocke();
+  const bool on = PascalRun_IsOn();
+  if (!on) {
+    s_was_on = s_loaded_file = false;
+    return;
+  }
+  const bool fresh = !s_was_on && !s_loaded_file;
+  s_was_on = true;
+  if (fresh && g_pascal_config.nuzlocke) PascalRun_BeginNuzlocke();
 }
 
 /* ---- Loading ---- */
 
 void PascalRun_Loaded(void) {
+  s_loaded_file = true;
+  s_was_on = true;
+  s_items_used = Is(Now()) ? Now()->items_used : 0;
   if (PascalRun_IsNuzlocke()) PascalUi_Notify("Nuzlocke run", PascalTheme_Gold());
+}
+
+void PascalRun_Forget(bool session_reset) {
+  if (session_reset) {
+    s_items_used = 0;
+    s_was_on = s_loaded_file = false;
+  } else {
+    s_items_used = Is(Now()) ? Now()->items_used : 0;
+    s_was_on = PascalRun_IsOn();
+    s_loaded_file = s_was_on;
+  }
+}
+
+void PascalRun_Rollback(PascalRollback *r) {
+  uint8_t state[3] = {s_items_used, s_was_on, s_loaded_file};
+  PascalRollback_Move(r, state, sizeof(state));
+  if (r->in && r->ok) {
+    s_items_used = state[0];
+    s_was_on = state[1] != 0;
+    s_loaded_file = state[2] != 0;
+  }
 }
 
 static bool s_resuming;
@@ -339,7 +400,10 @@ static void KeepFiles(void) {
 static bool IsBehindFiles(void) {
   for (int i = 0; i < kFiles; i++) {
     const Run *run = Kept(i);
-    if (run && IsNow(run) && (!(run->flags & kFlag_Nuzlocke) || run->lost > Now()->lost)) return true;
+    if (!run || !IsNow(run)) continue;
+    if (!(run->flags & kFlag_Nuzlocke) || run->lost > Now()->lost) return true;
+    for (size_t k = 0; k < sizeof(run->areas); k++)
+      if (run->areas[k] & ~Now()->areas[k]) return true;
   }
   return false;
 }

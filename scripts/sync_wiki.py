@@ -53,9 +53,12 @@ def infer_repo_web_url(explicit: str | None = None) -> str | None:
     if not raw:
         return None
     raw = re.sub(r"(\.wiki)?\.git$", "", raw)
+    ssh_scheme = re.match(r"^ssh://(?:[^@]+@)?([^/:]+)(?::\d+)?/(.+)$", raw)
+    if ssh_scheme:
+        return f"https://{ssh_scheme.group(1)}/{ssh_scheme.group(2).strip('/')}"
     ssh_match = re.match(r"^git@([^:]+):(.+)$", raw)
     if ssh_match:
-        return f"https://{ssh_match.group(1)}/{ssh_match.group(2)}"
+        return f"https://{ssh_match.group(1)}/{ssh_match.group(2).strip('/')}"
     if raw.startswith(("http://", "https://")):
         return raw.rstrip("/")
     return None
@@ -148,15 +151,31 @@ def build_footer() -> str:
     )
 
 
-def validate_wiki_dir(out_dir: Path) -> list[str]:
+def validate_wiki_dir(out_dir: Path, repo_web_url: str | None = None, branch: str = "main") -> list[str]:
     errors: list[str] = []
     pages = {p.stem: p for p in out_dir.glob("*.md")}
+    blob_prefix = f"{repo_web_url.rstrip('/')}/blob/{branch}/" if repo_web_url else None
     for md_path in sorted(out_dir.glob("*.md")):
         if md_path.stem.startswith("_") and md_path.stem == "_Footer":
             continue
         text = re.sub(r"```.*?```", "", md_path.read_text(encoding="utf-8"), flags=re.S)
         links = re.findall(r"\]\(([^)\s]+)\)", text) + re.findall(r'(?:src|href)="([^"]+)"', text)
         for link in links:
+            if blob_prefix and link.startswith(blob_prefix):
+                rel_and_anchor = link[len(blob_prefix):]
+                path_part, _, anchor = rel_and_anchor.partition("#")
+                repo_target = REPO / path_part
+                if not repo_target.exists():
+                    errors.append(f"{md_path.name}: missing repo file {link}")
+                    continue
+                if anchor and repo_target.suffix.lower() == ".md":
+                    headings = [
+                        heading_slug(h)
+                        for h in re.findall(r"^#+ (.+)$", repo_target.read_text(encoding="utf-8"), re.M)
+                    ]
+                    if anchor not in headings:
+                        errors.append(f"{md_path.name}: missing anchor #{anchor} in {path_part}")
+                continue
             if link.startswith(("http://", "https://", "mailto:")):
                 continue
             path_part, _, anchor = link.partition("#")
@@ -170,7 +189,14 @@ def validate_wiki_dir(out_dir: Path) -> list[str]:
             elif path_part in pages:
                 target_md = pages[path_part]
             elif (REPO / path_part).exists():
-                # Local preview without --repo-url pointing to a root repo file.
+                repo_target = REPO / path_part
+                if anchor and repo_target.suffix.lower() == ".md":
+                    headings = [
+                        heading_slug(h)
+                        for h in re.findall(r"^#+ (.+)$", repo_target.read_text(encoding="utf-8"), re.M)
+                    ]
+                    if anchor not in headings:
+                        errors.append(f"{md_path.name}: missing anchor #{anchor} in {path_part}")
                 continue
             else:
                 errors.append(f"{md_path.name}: unknown wiki target {link}")
@@ -217,17 +243,45 @@ def build_wiki(out_dir: Path, repo_web_url: str | None = None, branch: str = "ma
                 shutil.copy2(img, dst_images / img.name)
                 written.append(dst_images / img.name)
 
-    errors = validate_wiki_dir(out_dir)
+    errors = validate_wiki_dir(out_dir, repo_web_url=repo_web_url, branch=branch)
     if errors:
         raise ValueError("Wiki validation failed:\n  " + "\n  ".join(errors))
     return written
 
 
+def _wiki_commit_identity(repo: Path) -> tuple[str, str]:
+    def get_cfg(scope: str, key: str) -> str:
+        proc = subprocess.run(
+            ["git", "-C", str(repo), "config", scope, "--get", key],
+            capture_output=True, text=True
+        )
+        return proc.stdout.strip() if proc.returncode == 0 else ""
+
+    name = get_cfg("--local", "user.name")
+    email = get_cfg("--local", "user.email")
+    if not name or not email:
+        proc_n = subprocess.run(["git", "-C", str(repo), "config", "--get", "user.name"], capture_output=True, text=True)
+        proc_e = subprocess.run(["git", "-C", str(repo), "config", "--get", "user.email"], capture_output=True, text=True)
+        name = name or (proc_n.stdout.strip() if proc_n.returncode == 0 else "")
+        email = email or (proc_e.stdout.strip() if proc_e.returncode == 0 else "")
+    if not email or "noreply" not in email.lower():
+        raise RuntimeError(
+            "Refusing to commit to the public Wiki without a repo-local noreply user.email. "
+            "Set `git config --local user.name ...` and `git config --local user.email ...@...noreply.github.com` first."
+        )
+    return name or "github-actions[bot]", email
+
+
 def push_wiki(wiki_url: str, repo_web_url: str | None, branch: str, message: str) -> None:
+    if wiki_url.startswith("-"):
+        raise ValueError(f"Invalid wiki URL: {wiki_url}")
+    commit_name, commit_email = _wiki_commit_identity(REPO)
     scanner = REPO / "scripts" / "scan_release.py"
     with tempfile.TemporaryDirectory(prefix="pascal-wiki-") as tmp:
         clone_dir = Path(tmp) / "wiki"
-        subprocess.run(["git", "clone", wiki_url, str(clone_dir)], check=True)
+        subprocess.run(["git", "clone", "--", wiki_url, str(clone_dir)], check=True)
+        subprocess.run(["git", "-C", str(clone_dir), "config", "--local", "user.name", commit_name], check=True)
+        subprocess.run(["git", "-C", str(clone_dir), "config", "--local", "user.email", commit_email], check=True)
         for old in clone_dir.iterdir():
             if old.name == ".git":
                 continue

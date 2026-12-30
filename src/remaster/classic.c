@@ -29,8 +29,10 @@ typedef struct Grid { float x, y, w, h; } Grid;
 typedef struct Colors { uint32_t ground, light; } Colors;
 
 static bool s_fills;
+static int s_drawn_at; /* the last frame that was put together anew, or 0 */
 
 void PascalClassic_Reset(void) { s_fills = false; }
+void PascalClassic_Forget(void) { s_fills = false, s_drawn_at = 0; }
 bool PascalClassic_FillsWindow(void) { return s_fills; }
 
 static Grid Moved(const Grid *g, float across, float down) {
@@ -205,21 +207,38 @@ static void DrawTable(PascalPaint *p, const Grid *g, const uint32_t *table, bool
   }
 }
 
+/* Moved windows without any behind-window NPC/enemy sprites or over-window fire sprites. */
+static const uint32_t *Windows(const PascalLayers *l, const PascalPage *page) {
+  static uint32_t pixels[kPascalFieldWidth * kLarge * kPascalFieldHeight * kLarge];
+  enum { kWidth = kPascalFieldWidth * kLarge };
+  for (int y = 0; y < kPascalFieldHeight; y++) {
+    uint32_t *to = pixels + (size_t)y * kLarge * kWidth;
+    for (int x = 0; x < kPascalFieldWidth; x++) {
+      uint32_t c = 0xFF000000u;
+      if (InWindow(l, page, x, y)) {
+        const uint32_t bg3 = l->pixels[kPascalText][y][x], bar = l->pixels[kPascalInterface][y][x];
+        if (bg3 >> 24) c = bg3 | 0xFF000000u;
+        if (bar >> 24) c = Sum(c, bar);
+      }
+      for (int k = 0; k < kLarge; k++) to[x * kLarge + k] = c;
+    }
+    for (int k = 1; k < kLarge; k++) memcpy(to + k * kWidth, to, kWidth * sizeof(*to));
+  }
+  PascalCanvas canvas = {pixels, kWidth, kPascalFieldHeight * kLarge};
+  if (g_pascal_config.english) PascalText_DrawWindows(&canvas, kLarge);
+  return pixels;
+}
+
 /* The windows as the game drew them. A demon's fire can burn over one. Where the window has `moved` away from that
  * place, the window is in front. */
 static void DrawWindows(PascalPaint *p, const Grid *g, const PascalLayers *l, const PascalPage *page,
                         const PascalCanvas *whole, bool moved) {
   int top, bottom;
-  for (int y = 0; moved && page->party && y < kPascalFieldHeight; y++)
-    for (int x = 0; x < kPascalFieldWidth; x++) {
-      if (!(l->pixels[kPascalSprites][y][x] >> 24) || !InWindow(l, page, x, y)) continue;
-      uint32_t *to = whole->pixels + ((size_t)y * whole->width + x) * kLarge;
-      for (int k = 0; k < kLarge * kLarge; k++) to[k / kLarge * whole->width + k % kLarge] = 0xFF000000;
-    }
+  const uint32_t *source = moved && page->windows ? Windows(l, page) : whole->pixels;
   for (int i = 0; i < page->windows && i < kPascalWindows; i++) {
     const PascalWindow *w = &page->window[i];
     if (!WindowLines(l, w, &top, &bottom)) continue;
-    Put(p, g, whole->pixels, kLarge, w->left * 8, top, (w->right + 1) * 8, bottom);
+    Put(p, g, source, kLarge, w->left * 8, top, (w->right + 1) * 8, bottom);
     /* Its outline goes one of the window's own pixels further, over the soft edge of a line that ends right below it. */
     if (!moved)
       PascalPaint_Fill(p, g->x + (float)(w->left * 8) * g->w, g->y + (float)bottom * g->h - 1 / p->scale,
@@ -422,16 +441,17 @@ static float PixelAspect(void) {
 
 bool PascalClassic_Present(const uint32_t *field, const PascalCanvas *whole, bool only_whole, int drawable_width,
                            int drawable_height, PascalClassicCorner *corner, SnesDesktopPresentSurface *out) {
-  enum { kLeast = 540, kMost = 1440, kFrameX = 3, kFrameY = 60, kTableX = 1, kTableY = 170, kGap = 6 };
+  enum { kLeast = 540, kMost = 1440, kMostWide = 7680, kFrameX = 3, kFrameY = 60, kTableX = 1, kTableY = 170,
+         kGap = 6 };
   static PascalPaint paint;
-  static int drawn_at; /* the last frame that was put together anew, or 0 */
   PascalPaint *p = &paint;
   *corner = (PascalClassicCorner){0};
   s_fills = false;
   const PascalLayers *l = PascalLayers_Get();
   if (!l || drawable_width < drawable_height || drawable_height <= 0) return false;
   const int height = drawable_height < kLeast ? kLeast : drawable_height > kMost ? kMost : drawable_height;
-  const int width = (int)lroundf((float)drawable_width * (float)height / (float)drawable_height);
+  int width = (int)lroundf((float)drawable_width * (float)height / (float)drawable_height);
+  if (width > kMostWide) width = kMostWide;
   const bool same_size = p->pixel_width == width && p->pixel_height == height;
   if (!PascalPaint_Begin(p, width, height)) return false;
   p->fade = 1; /* the colors here are the game's, and dark when it is */
@@ -445,12 +465,12 @@ bool PascalClassic_Present(const uint32_t *field, const PascalCanvas *whole, boo
   const bool anew = !only_whole && ground && (view || city);
   const int now = snes_frame_counter;
   const bool between = !only_whole && (page->framed || page->screen == kPascalScreen_View);
-  if (!anew && between && same_size && drawn_at && now >= drawn_at && now - drawn_at <= kGap) {
+  if (!anew && between && same_size && s_drawn_at && now >= s_drawn_at && now - s_drawn_at <= kGap) {
     corner->side = -1; /* the game only clears its screen, or the table, for the next page */
     Hand(p, out);
     return true;
   }
-  drawn_at = anew && !PascalMenu_IsOpen() ? now : 0;
+  s_drawn_at = anew && !PascalMenu_IsOpen() ? now : 0;
   if (!anew) DrawWhole(p, l, page, whole, aspect, corner);
   else if (g_pascal_config.remaster == kPascalScreenMode_ClassicScene)
     DrawScene(p, l, page, field, whole, aspect, &colors, corner);

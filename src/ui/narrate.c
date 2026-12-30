@@ -198,36 +198,39 @@ static void SplitChoices(char *message, char *choice, size_t size) {
   if (!line || g_ram[kListRow] & 0x80) return;
   *line++ = 0;
   for (int i = 0; i < g_ram[kListRow] && line; i++) line = strchr(line, '\n'), line = line ? line + 1 : NULL;
-  if (line) snprintf(choice, size, "%.*s", (int)strcspn(line + 2, "\n"), line + 2);
+  if (line) {
+    const char *trimmed = line + strspn(line, " ");
+    snprintf(choice, size, "%.*s", (int)strcspn(trimmed, "\n"), trimmed);
+  }
 }
 
 /* The two files, for saving and for loading. */
-static void ReadFiles(bool sure, char *message, char *choice, size_t size) {
+static void ReadFiles(bool sure, char *message, size_t message_size, char *choice, size_t choice_size) {
   enum { kFile = 0x0E02, kFileSize = 0x1000, kNames = 0x0710, kTag = 0x0FF8, kTagLength = 8, kTitleRow = 3 };
   static const uint8_t kValid[kTagLength] = {0x0E, 0x0E, 0x1D, 0x5A, 0x10, 0x13, 0x16, 0x0F};
   PascalTextRow row;
   if (ReadRow(kBoxMap + kTitleRow * 32, 0, kPascalColumns, &row)) {
-    Translate(&row, 1, true, message, size);
-    if (!*message) Translate(&row, 1, false, message, size);
+    Translate(&row, 1, true, message, message_size);
+    if (!*message) Translate(&row, 1, false, message, message_size);
   }
   if (sure) {
-    snprintf(choice, size, "File %d. Sure? %s", Word(kFile) ? 2 : 1, g_ram[kListRow] ? "No" : "Yes");
+    snprintf(choice, choice_size, "File %d. Sure? %s", Word(kFile) ? 2 : 1, g_ram[kListRow] ? "No" : "Yes");
     return;
   }
   const int file = g_ram[kListRow] & 1;
-  int n = snprintf(choice, size, "File %d", file + 1);
-  if (g_sram_size < 2 * kFileSize) return;
+  int n = snprintf(choice, choice_size, "File %d", file + 1);
+  if (!g_sram || g_sram_size < 2 * kFileSize) return;
   const uint8_t *data = g_sram + file * kFileSize;
   if (memcmp(data + kTag, kValid, kTagLength)) {
-    if (n < (int)size) snprintf(choice + n, size - (size_t)n, ", empty");
+    if (n < (int)choice_size) snprintf(choice + n, choice_size - (size_t)n, ", empty");
     return;
   }
   for (int i = 0; i < 4; i++) {
     char name[48];
     if (data[kNames + 8 * i] == 0xFF) continue;
     PascalScript_Name(data + kNames + 8 * i, name, sizeof(name));
-    n += snprintf(choice + n, size - n, ", %s", name);
-    if (n >= (int)size) return;
+    n += snprintf(choice + n, choice_size - (size_t)n, ", %s", name);
+    if (n >= (int)choice_size) return;
   }
 }
 
@@ -242,7 +245,7 @@ static bool ShowsStatus(void) {
 }
 
 /* Somebody's figures, and the points to share out among them. */
-static void ReadStatus(bool points, char *message, char *choice, size_t size) {
+static void ReadStatus(bool points, char *message, size_t message_size, char *choice, size_t choice_size) {
   enum { kNames = 0x0410, kPointsGiven = 0x0578, kChosen = 0x0715, kPointsLeft = 0x0760, kNameRow = 2,
          kRecords = 0x1000, kRecordSize = 0x60, kRecordCount = 16, kPeople = 4, kLevel = 0x0A, kStats = 0x10,
          kHealth = 0x2E, kMostHealth = 0x30, kMagic = 0x32, kMostMagic = 0x34, kStatCount = 6 };
@@ -252,20 +255,21 @@ static void ReadStatus(bool points, char *message, char *choice, size_t size) {
   const int at = kRecords + record;
   if (points && Word(kPointsGiven)) {
     const int stat = Word(kMenuIndex) % kStatCount;
-    snprintf(message, size, "Points to assign: %d.", Word(kPointsGiven));
-    snprintf(choice, size, "%s %d, %d left", kStatNames[stat], Word(at + kStats + 2 * stat), Word(kPointsLeft));
+    snprintf(message, message_size, "Points to assign: %d.", Word(kPointsGiven));
+    snprintf(choice, choice_size, "%s %d, %d left", kStatNames[stat], Word(at + kStats + 2 * stat), Word(kPointsLeft));
     return;
   }
   char name[128] = "";
   PascalTextRow row;
   if (record < kPeople * kRecordSize) PascalScript_Name(&g_ram[kNames + record / kRecordSize * 8], name, sizeof(name));
   else if (ReadRow(kBoxMap + kNameRow * 32, 0, kPascalColumns, &row)) Translate(&row, 1, false, name, sizeof(name));
-  int n = snprintf(message, size, "%s, level %d, health %d of %d", name, Word(at + kLevel), Word(at + kHealth),
+  int n = snprintf(message, message_size, "%s, level %d, health %d of %d", name, Word(at + kLevel), Word(at + kHealth),
                    Word(at + kMostHealth));
-  if (Word(at + kMostMagic) && n < (int)size)
-    n += snprintf(message + n, size - (size_t)n, ", magic points %d of %d", Word(at + kMagic), Word(at + kMostMagic));
-  for (int i = 0; i < kStatCount && n < (int)size; i++)
-    n += snprintf(message + n, size - (size_t)n, ", %s %d", kStatNames[i], Word(at + kStats + 2 * i));
+  if (Word(at + kMostMagic) && n < (int)message_size)
+    n += snprintf(message + n, message_size - (size_t)n, ", magic points %d of %d", Word(at + kMagic),
+                  Word(at + kMostMagic));
+  for (int i = 0; i < kStatCount && n < (int)message_size; i++)
+    n += snprintf(message + n, message_size - (size_t)n, ", %s %d", kStatNames[i], Word(at + kStats + 2 * i));
 }
 
 /* A hidden passage is a wall to everybody who has not been through it. */
@@ -298,9 +302,9 @@ static void DescribePlace(const PascalGameState *s) {
   s_last_place = place;
   char text[96];
   if (s->outdoors) snprintf(text, sizeof(text), "City, %d %d", s->x, s->y);
-  else snprintf(text, sizeof(text), "%s, %s%s, %d %d", kFacing[s->facing],
+  else snprintf(text, sizeof(text), "%s, %s%s, %d %d", kFacing[s->facing & 3],
                 Ahead(s),
-                kRoom[PascalGameState_Room(s->x, s->y)], s->x, s->y);
+                kRoom[PascalGameState_Room(s->x, s->y) & 3], s->x, s->y);
   PascalSpeech_Say(text);
 }
 
@@ -324,9 +328,9 @@ void PascalNarrate_Update(void) {
   const int file = wait == kWait_File || wait == kWait_FileSure ? wait : title;
   s_typing = false;
   if (file == kWait_File || file == kWait_FileSure) {
-    ReadFiles(file == kWait_FileSure, new_message, new_choice, sizeof(new_choice));
+    ReadFiles(file == kWait_FileSure, new_message, sizeof(new_message), new_choice, sizeof(new_choice));
   } else if (wait == kWait_Status || (wait == kWait_Button && ShowsStatus())) {
-    ReadStatus(wait == kWait_Status, new_message, new_choice, sizeof(new_choice));
+    ReadStatus(wait == kWait_Status, new_message, sizeof(new_message), new_choice, sizeof(new_choice));
   } else {
     ReadMessage(wait, new_message, sizeof(new_message));
     if (wait == kWait_Menu || wait == kWait_List) ReadChoice(wait, new_choice, sizeof(new_choice));

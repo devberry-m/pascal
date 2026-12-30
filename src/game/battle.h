@@ -98,6 +98,7 @@ typedef struct PascalBattle {
   PascalAttack attack;                 /* what the cursor stands for or has been chosen, or None */
   int id;                              /* skill or item under the cursor or chosen, or -1 */
   int other_id;                        /* a demon's Extra: luck decides between id and this; else -1 */
+  int third_id;                        /* a third Extra skill when BugFixes enables all three; else -1 */
   int target;                          /* record of the ally under the cursor, or -1 */
   int target_group;                    /* the enemies aimed at, 0 or 1 */
 } PascalBattle;

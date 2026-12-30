@@ -54,10 +54,14 @@ on:
         description: 'retcomm-toolchains release to build with (empty = latest)'
         type: string
         default: ''
+      platforms:
+        description: 'Platforms to build (all, or comma-separated subset of linux-x64,windows-x64,macos-arm64,macos-x64)'
+        type: string
+        default: 'all'
       verify_pins:
         description: 'Fail if the submodules disagree with framework_pins.txt'
         type: boolean
-        default: false
+        default: true
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -78,6 +82,10 @@ jobs:
       version: ${{ steps.meta.outputs.version }}
       tag: ${{ steps.meta.outputs.tag }}
       publish: ${{ steps.meta.outputs.publish }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+      toolchain_tag: ${{ steps.meta.outputs.toolchain_tag }}
+      matrix: ${{ steps.meta.outputs.matrix }}
+      expected_count: ${{ steps.meta.outputs.expected_count }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -89,20 +97,25 @@ jobs:
         run: python3 scripts/scan_release.py
 
       - name: Record framework pins
+        env:
+          IN_VERIFY_PINS: ${{ inputs.verify_pins }}
         run: |
           set -euo pipefail
           ARGS=()
-          if [[ "${{ inputs.verify_pins }}" == "true" ]]; then
+          if [[ "${IN_VERIFY_PINS}" == "true" ]]; then
             ARGS+=(--check framework_pins.txt)
           fi
-          bash snesrecomp/tools/ci/record_pins.sh "${ARGS[@]}"
+          bash snesrecomp/tools/ci/record_pins.sh "${ARGS[@]+"${ARGS[@]}"}"
 
-      - name: Resolve release version
+      - name: Resolve release version and build matrix
         id: meta
         env:
+          GH_TOKEN: ${{ github.token }}
           IN_VERSION: ${{ inputs.version }}
           IN_BUMP: ${{ inputs.bump || 'patch' }}
           IN_PUBLISH: ${{ inputs.publish_release }}
+          IN_TOOLCHAIN_TAG: ${{ inputs.toolchain_tag }}
+          IN_PLATFORMS: ${{ inputs.platforms || 'all' }}
         run: |
           set -euo pipefail
           PUBLISH=false
@@ -146,6 +159,52 @@ jobs:
             echo "::error::'${VER}' is not a version (want X.Y.Z)"
             exit 1
           fi
+          PRERELEASE=false
+          [[ "${VER}" == *-* ]] && PRERELEASE=true
+
+          TC_RAW="$(printf '%s' "${IN_TOOLCHAIN_TAG}" | tr -d '[:space:]')"
+          if [[ -n "${TC_RAW}" ]]; then
+            if [[ ! "${TC_RAW}" =~ ^[A-Za-z0-9._-]+$ || "${TC_RAW}" == -* ]]; then
+              echo "::error::invalid toolchain_tag '${TC_RAW}'"
+              exit 1
+            fi
+            TC_TAG="${TC_RAW}"
+          else
+            TC_TAG="$(gh api repos/TechnicallyComputers/retcomm-toolchains/releases/latest --jq .tag_name 2>/dev/null || true)"
+            if [[ -z "${TC_TAG}" || ! "${TC_TAG}" =~ ^[A-Za-z0-9._-]+$ ]]; then
+              TC_TAG="latest"
+            fi
+          fi
+
+          MATRIX_INFO="$(python3 - "${IN_PLATFORMS}" <<'PY'
+          import json, sys
+          all_legs = [
+              {"os": "ubuntu-24.04", "artifact": "linux-x64"},
+              {"os": "windows-2022", "artifact": "windows-x64"},
+              {"os": "macos-15", "artifact": "macos-arm64"},
+              {"os": "macos-15-intel", "artifact": "macos-x64"},
+          ]
+          by_name = {leg["artifact"]: leg for leg in all_legs}
+          raw = sys.argv[1].strip()
+          if not raw or raw == "all":
+              chosen = all_legs
+          else:
+              names = [part.strip() for part in raw.split(",") if part.strip()]
+              unknown = [n for n in names if n not in by_name]
+              if not names or unknown:
+                  sys.exit(f"Invalid platforms {raw!r}; allowed: all or {','.join(by_name)}")
+              seen = []
+              for n in names:
+                  if n not in seen:
+                      seen.append(n)
+              chosen = [by_name[n] for n in seen]
+          print(len(chosen))
+          print(json.dumps({"include": chosen}, separators=(",", ":")))
+          PY
+          )"
+          EXPECTED_COUNT="$(printf '%s\n' "${MATRIX_INFO}" | sed -n '1p')"
+          MATRIX_JSON="$(printf '%s\n' "${MATRIX_INFO}" | sed -n '2p')"
+
           TAG="v${VER}"
           if [[ "${PUBLISH}" == "true" && "${GITHUB_REF}" != "refs/tags/${TAG}" ]] \
              && git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
@@ -156,7 +215,11 @@ jobs:
           echo "version=${VER}" >>"$GITHUB_OUTPUT"
           echo "tag=${TAG}" >>"$GITHUB_OUTPUT"
           echo "publish=${PUBLISH}" >>"$GITHUB_OUTPUT"
-          echo "release ${TAG} from ${GITHUB_SHA::12}; publish=${PUBLISH}"
+          echo "prerelease=${PRERELEASE}" >>"$GITHUB_OUTPUT"
+          echo "toolchain_tag=${TC_TAG}" >>"$GITHUB_OUTPUT"
+          echo "expected_count=${EXPECTED_COUNT}" >>"$GITHUB_OUTPUT"
+          echo "matrix=${MATRIX_JSON}" >>"$GITHUB_OUTPUT"
+          echo "release ${TAG} (prerelease=${PRERELEASE}, toolchain=${TC_TAG}, legs=${EXPECTED_COUNT}) from ${GITHUB_SHA::12}; publish=${PUBLISH}"
 
   build:
     name: ${{ matrix.artifact }}
@@ -164,16 +227,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-24.04
-            artifact: linux-x64
-          - os: windows-2022
-            artifact: windows-x64
-          - os: macos-15
-            artifact: macos-arm64
-          - os: macos-15-intel
-            artifact: macos-x64
+      matrix: ${{ fromJson(needs.preflight.outputs.matrix) }}
     defaults:
       run:
         shell: bash
@@ -181,6 +235,9 @@ jobs:
       # The lobby pin compiled into the binary and written into the pack's
       # VERSION, so the tag, the binary and the player's own rebuild agree.
       RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
+      TOOLCHAIN_TAG: ${{ needs.preflight.outputs.toolchain_tag }}
+      MATRIX_ARTIFACT: ${{ matrix.artifact }}
+      IN_EMBED_TOOLCHAIN: ${{ inputs.embed_toolchain }}
 
     steps:
       - name: Checkout
@@ -208,7 +265,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/toolchain-pack
-          key: cmake-clang-v1-${{ matrix.artifact }}-${{ inputs.toolchain_tag || 'latest' }}
+          key: cmake-clang-v1-${{ matrix.artifact }}-${{ needs.preflight.outputs.toolchain_tag }}
 
       - name: Set up Python 3 (Windows)
         if: runner.os == 'Windows'
@@ -250,9 +307,9 @@ jobs:
       - name: Fetch toolchain pack
         run: |
           set -euo pipefail
-          ARGS=(--artifact "${{ matrix.artifact }}")
-          if [[ -n "${{ inputs.toolchain_tag }}" ]]; then
-            ARGS+=(--tag "${{ inputs.toolchain_tag }}")
+          ARGS=(--artifact "${MATRIX_ARTIFACT}")
+          if [[ -n "${TOOLCHAIN_TAG}" && "${TOOLCHAIN_TAG}" != "latest" ]]; then
+            ARGS+=(--tag "${TOOLCHAIN_TAG}")
           fi
           bash snesrecomp/tools/ci/fetch_toolchain.sh "${ARGS[@]}"
 
@@ -271,6 +328,8 @@ jobs:
         run: bash snesrecomp/tools/ci/prefetch_sdl3.sh --out-dir .cache/sdl3-src
 
       - name: Configure and build the setup host
+        env:
+          RUNNER_OS_NAME: ${{ runner.os }}
         run: |
           set -euo pipefail
           # The pack's env.sh is its own statement of how to use it (PATH,
@@ -283,7 +342,7 @@ jobs:
           if [[ -n "${SNESRECOMP_SDL3_SOURCE_DIR:-}" ]]; then
             EXTRA+=("-DSNESRECOMP_SDL3_SOURCE_DIR=${SNESRECOMP_SDL3_SOURCE_DIR}")
           fi
-          if [[ "${{ runner.os }}" == "macOS" ]]; then
+          if [[ "${RUNNER_OS_NAME}" == "macOS" ]]; then
             EXTRA+=("-DCMAKE_OSX_DEPLOYMENT_TARGET=11.0")
           fi
           JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)"
@@ -303,10 +362,10 @@ jobs:
           # shellcheck disable=SC1091
           source "${TOOLCHAIN_DIR}/env.sh"
           ARGS=()
-          if [[ "${{ inputs.embed_toolchain }}" != "false" ]]; then
+          if [[ "${IN_EMBED_TOOLCHAIN}" != "false" ]]; then
             ARGS+=(--embed-toolchain)
           fi
-          bash scripts/package_release.sh build-ci "${{ matrix.artifact }}" "${ARGS[@]+"${ARGS[@]}"}"
+          bash scripts/package_release.sh build-ci "${MATRIX_ARTIFACT}" "${ARGS[@]+"${ARGS[@]}"}"
           ls -la dist/
 
       - uses: actions/upload-artifact@v4
@@ -336,22 +395,22 @@ jobs:
           path: artifacts
 
       - name: Collect zips
+        env:
+          EXPECTED_COUNT: ${{ needs.preflight.outputs.expected_count }}
         run: |
           set -euo pipefail
           mkdir -p dist
           find artifacts -type f -name "${ZIP_PREFIX}-*.zip" -exec cp -v {} dist/ \;
-          # Four platforms in, four zips out. A release that silently carries
-          # three is the failure this counts for.
           count="$(find dist -name "${ZIP_PREFIX}-*.zip" | wc -l | tr -d ' ')"
-          if [[ "${count}" -ne 4 ]]; then
-            echo "::error::expected 4 platform zips, found ${count}"
+          if [[ "${count}" -ne "${EXPECTED_COUNT}" ]]; then
+            echo "::error::expected ${EXPECTED_COUNT} platform zips, found ${count}"
             ls -la dist
             exit 1
           fi
           ( cd dist && sha256sum "${ZIP_PREFIX}"-*.zip > SHA256SUMS )
           cat dist/SHA256SUMS
 
-      # The tag is created here, after all four builds succeeded, so a failed
+      # The tag is created here, after all selected builds succeeded, so a failed
       # build never leaves a version number claimed by nothing.
       - name: Tag the commit
         env:
@@ -371,6 +430,7 @@ jobs:
       - name: Release notes
         env:
           TAG: ${{ needs.preflight.outputs.tag }}
+          IN_EMBED_TOOLCHAIN: ${{ inputs.embed_toolchain }}
         run: |
           set -euo pipefail
           # From rom_identity.txt, not a copy baked into this workflow.
@@ -383,7 +443,7 @@ jobs:
             echo "the stock Japanese 1.0 ROM (SHA-256 ${ROM_SHA256}), recompiles it locally, and builds"
             echo "the playable game. No ROM data is included or downloaded."
             echo
-            if [[ "${{ inputs.embed_toolchain }}" != "false" ]]; then
+            if [[ "${IN_EMBED_TOOLCHAIN}" != "false" ]]; then
               echo "The portable build tools (cmake-clang-v1) are embedded in every pack."
             else
               echo "The portable build tools (cmake-clang-v1) are downloaded on first run."
@@ -398,14 +458,29 @@ jobs:
           cat notes.md
 
       - name: Publish release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ needs.preflight.outputs.tag }}
-          target_commitish: ${{ github.sha }}
-          name: "Pascal ${{ needs.preflight.outputs.tag }}"
-          body_path: notes.md
-          files: |
-            dist/${{ env.ZIP_PREFIX }}-*.zip
-            dist/SHA256SUMS
-          fail_on_unmatched_files: true
-          make_latest: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.preflight.outputs.tag }}
+          PRERELEASE: ${{ needs.preflight.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          FILES=(dist/"${ZIP_PREFIX}"-*.zip dist/SHA256SUMS)
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${FILES[@]}" --clobber
+            EDIT_ARGS=(--title "Pascal ${TAG}" --notes-file notes.md)
+            if [[ "${PRERELEASE}" == "true" ]]; then
+              EDIT_ARGS+=(--prerelease --latest=false)
+            else
+              EDIT_ARGS+=(--prerelease=false --latest)
+            fi
+            gh release edit "${TAG}" "${EDIT_ARGS[@]}"
+          else
+            CREATE_ARGS=(--title "Pascal ${TAG}" --notes-file notes.md --target "${GITHUB_SHA}")
+            if [[ "${PRERELEASE}" == "true" ]]; then
+              CREATE_ARGS+=(--prerelease --latest=false)
+            else
+              CREATE_ARGS+=(--latest)
+            fi
+            gh release create "${TAG}" "${FILES[@]}" "${CREATE_ARGS[@]}"
+          fi

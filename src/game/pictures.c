@@ -65,7 +65,11 @@ static void ReadLook(int demon, Look *look) {
   memset(look, 0, sizeof(*look));
   look->left = kLeft, look->top = kTop;
   CopySheets(sheets & ~kMore, look->tiles);
-  if (sheets & kMore) CopySheets((sheets & ~kMore) + 0x0202, look->tiles + 2 * kSheetSize);
+  if (sheets & kMore) {
+    const int low = ((sheets & 0xFF) + 2) & 0xFF;
+    const int high = (((sheets >> 8) & 0x7F) + 2) & 0x7F;
+    CopySheets(low | high << 8, look->tiles + 2 * kSheetSize);
+  }
   ReadColors(kPalettes + (uint32_t)palette * 32, look);
   /* The top bit of an animation lets it glide in. */
   for (int i = 0; i < 2; i++) {
@@ -92,12 +96,15 @@ static void ReadFigure(int figure, int wide, Look *look) {
 static uint32_t LayoutAt(int animation, uint32_t time) {
   const uint32_t first = kLayoutBank | (uint32_t)Word(kAnimations + 2 * (uint32_t)animation);
   uint32_t length = 0;
-  for (uint32_t at = first; Word(at); at += 4) {
+  int steps = 0;
+  for (uint32_t at = first; steps < 256 && (at & 0xFFFF) <= 0xFFFC && Word(at); at += 4, steps++) {
     if (!Word(at + 2)) return kLayoutBank | (uint32_t)Word(at);
     length += (uint32_t)Word(at + 2);
   }
   uint32_t at = first;
-  for (time = length ? time % length : 0; length && time >= (uint32_t)Word(at + 2); at += 4)
+  steps = 0;
+  for (time = length ? time % length : 0;
+       length && steps < 256 && (at & 0xFFFF) <= 0xFFFC && time >= (uint32_t)Word(at + 2); at += 4, steps++)
     time -= (uint32_t)Word(at + 2);
   return kLayoutBank | (uint32_t)Word(at);
 }

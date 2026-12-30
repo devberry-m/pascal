@@ -48,10 +48,15 @@ typedef enum Kind { kLetter, kLine, kInserted, kPhrase, kBreak, kCommand } Kind;
 typedef struct Event {
   uint32_t at, outer;    /* its address, and that of the phrase command it came through */
   const uint8_t *bytes;
-  uint8_t kind, size;    /* size counts the command and its arguments */
+  uint8_t kind;
+  uint16_t size;         /* size counts the command and its arguments */
   bool anchor;
   int match;             /* the same command in the other language, or -1 */
 } Event;
+
+static uint8_t EventByte(const Event *e, unsigned index) {
+  return index < e->size ? e->bytes[index] : 0;
+}
 typedef struct Walk {
   const uint8_t *image;
   int mode, count, set, group;
@@ -137,7 +142,7 @@ static int EndingArguments(uint8_t code, bool credits) {
 /* Whether both languages have this command in the same place. Pauses and the speed of the
  * writing are not a sign of that: the translation has some of its own. */
 static bool IsAnchor(int mode, const Event *e) {
-  const uint8_t code = e->bytes[0], next = e->bytes[1];
+  const uint8_t code = EventByte(e, 0), next = EventByte(e, 1);
   if (e->kind != kCommand) return false;
   if (mode == kStory) return code != 0xDF && !(code == 0xFE && next == 0x07);
   return mode == kTalk || (code != 0xE1 && code != 0xEA);
@@ -157,16 +162,23 @@ static bool IsBreak(int mode, uint8_t code) {
 
 static void Go(Walk *w, uint32_t at, uint32_t outer, int depth) {
   enum { kDeepest = 6 };
+  static const uint8_t kZeroByte = 0;
   const bool talk = w->mode == kTalk, story = w->mode == kStory;
-  for (; at & 0x8000 && w->count < kMaxEvents && (depth || !w->end || at < w->end); at++) {
+  const uint32_t max_banks = w->image == PascalPatch_Stock() ? 0x30u : 0x40u;
+  const size_t image_cap = (size_t)max_banks * 0x8000u;
+  for (; (at & 0x8000u) && (at >> 16 & 0x3Fu) < max_banks && w->count < kMaxEvents &&
+         (depth || !w->end || at < w->end); at++) {
     const uint8_t code = Byte(w->image, at), next = Byte(w->image, at + 1);
+    const size_t offset = (size_t)(at >> 16 & 0x3Fu) * 0x8000u + (at & 0x7FFFu);
     Event *e = &w->event[w->count++];
-    *e = (Event){.at = at, .outer = outer, .bytes = &w->image[(at >> 16 & 0x3F) * 0x8000 + (at & 0x7FFF)],
+    *e = (Event){.at = at, .outer = outer, .bytes = offset < image_cap ? &w->image[offset] : &kZeroByte,
                  .kind = kLetter, .size = 1, .match = -1};
     if (code < 0xD0) continue;
-    const int size = 1 + (talk ? TalkArguments(w->image, at) : story ? StoryArguments(w->image, at)
-                          : EndingArguments(code, w->mode == kCredits));
-    e->size = (uint8_t)size;
+    int size = 1 + (talk ? TalkArguments(w->image, at) : story ? StoryArguments(w->image, at)
+                    : EndingArguments(code, w->mode == kCredits));
+    if (offset + (size_t)size > image_cap) size = (int)(image_cap - offset);
+    if (size < 1) size = 1;
+    e->size = (uint16_t)size;
     e->kind = InsertName(w->mode, code, next) ? kInserted : code == (talk ? 0xF0 : 0xF9) ? kLine
             : IsBreak(w->mode, code) ? kBreak : kCommand;
     if ((talk && code == 0xEB) || (story && code == 0xF2)) {
@@ -268,8 +280,8 @@ static int FindUnits(Walk *w, PascalPatchPiece *pieces, int count, Unit *unit) {
   bool new_line = true;
   for (int i = 0; i < w->count;) {
     Event *e = &w->event[i];
-    if (e->kind == kBreak && w->mode == kStory && e->bytes[0] == 0xD4) room = e->bytes[1];
-    if (e->kind == kBreak || (w->mode == kCredits && e->bytes[0] == 0xE6)) box++, line = 0;
+    if (e->kind == kBreak && w->mode == kStory && EventByte(e, 0) == 0xD4) room = EventByte(e, 1);
+    if (e->kind == kBreak || (w->mode == kCredits && EventByte(e, 0) == 0xE6)) box++, line = 0;
     if (e->kind == kLine) line++, new_line = true;
     PascalPatchPiece *piece = NULL;
     if (e->kind <= kPhrase && found < kMaxUnits) {
@@ -313,11 +325,12 @@ static int FindUnits(Walk *w, PascalPatchPiece *pieces, int count, Unit *unit) {
     /* A sound or a pause may come before the game waits. */
     int next = i;
     while (next < w->count && w->event[next].kind == kCommand) next++;
-    const uint8_t close = next < w->count ? w->event[next].bytes[0] : 0;
+    const uint8_t close = next < w->count ? EventByte(&w->event[next], 0) : 0;
     u->waits = (w->mode == kStory && close == 0xFC) || (w->mode == kTalk && close == 0xF3) ||
                w->mode == kEnding || w->mode == kCredits;
     for (int k = i; w->mode == kStory && k < next; k++)
-      if (w->event[k].bytes[0] == 0xFE && w->event[k].bytes[1] == 0x07) u->hold += w->event[k].bytes[2];
+      if (EventByte(&w->event[k], 0) == 0xFE && EventByte(&w->event[k], 1) == 0x07)
+        u->hold += EventByte(&w->event[k], 2);
     if (close != 0xFA) u->hold = 0;
   }
   return found;
@@ -373,7 +386,8 @@ static int FindPages(const Walk *w, int from, int to, bool sentences, Page *page
       if (sentences && blank && t.length && strchr(".!?", t.text[t.length - 1])) AddPage(page, &count, &t);
       Add(&t, Letter(e->bytes[0]));
     } else if (e->kind == kInserted) {
-      Add(&t, "{"), Add(&t, InsertName(w->mode, e->bytes[0], e->bytes[1])), Add(&t, "}");
+      const char *ins = InsertName(w->mode, EventByte(e, 0), EventByte(e, 1));
+      if (ins) Add(&t, "{"), Add(&t, ins), Add(&t, "}");
     } else if (e->kind == kLine) {
       if (sentences && t.length && strchr(".!?", t.text[t.length - 1])) AddPage(page, &count, &t);
       else Add(&t, "\n");

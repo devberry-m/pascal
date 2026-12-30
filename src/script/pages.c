@@ -70,7 +70,7 @@ static bool Fits(int lines, int room) { return lines <= room || (lines - 1) * 10
 bool PascalPages_Fits(const char *text, int room) { return Fits(Lines(text), room); }
 
 /* The game's sign for the money comes before the number, the word after it. */
-static void MoveUnit(char *text) {
+static void MoveUnit(char *text, size_t cap) {
   static const char kUnit[] = " Macca";
   const size_t unit = sizeof(kUnit) - 1;
   for (char *s = text; (s = strstr(s, kUnit + 1)) != NULL; s++) {
@@ -82,7 +82,10 @@ static void MoveUnit(char *text) {
     const size_t rest = strlen(number + length) + 1;
     char value[16];
     snprintf(value, sizeof(value), "%.*s", (int)length, number);
-    memmove(s + strlen(value) + unit, number + length, rest);
+    const size_t old_span = (size_t)((number + length) - s);
+    const size_t new_span = strlen(value) + unit;
+    if (new_span > old_span && (size_t)(s - text) + new_span + rest > cap) continue;
+    memmove(s + new_span, number + length, rest);
     memcpy(s, value, strlen(value));
     memcpy(s + strlen(value), kUnit, unit);
   }
@@ -92,6 +95,10 @@ static int Inserts(const char *line, size_t length) {
   int count = 0;
   for (size_t i = 0; i < length; i++) count += line[i] == '{';
   return count;
+}
+
+static void PutOut(char *out, size_t *n, size_t cap, char c) {
+  if (*n + 1 < cap) out[(*n)++] = c;
 }
 
 /* Their lines end at 24 letters. Keeps the ends that say something, such as the one
@@ -116,14 +123,16 @@ void PascalPages_Reflow(char *text, bool rows) {
                               (inserts > 1 && more > 1 && out[n - 1] != ',') ||
                               (rows && out[n - 1] != ',' && (last_line + 1 + word < kTheirWidth || s[from] == '-')));
       const bool divided = n > 1 && out[n - 1] == '-' && out[n - 2] != '-' && out[n - 2] != ' ';
-      if (n && (keep || !divided)) out[n++] = keep ? '|' : ' ';
-      if (rows && keep && isalpha((unsigned char)s[from]) && isalpha((unsigned char)s[to - 1])) out[n++] = ' ',
-          out[n++] = ' ';
+      if (n && (keep || !divided)) PutOut(out, &n, sizeof(out), keep ? '|' : ' ');
+      if (rows && keep && isalpha((unsigned char)s[from]) && isalpha((unsigned char)s[to - 1])) {
+        PutOut(out, &n, sizeof(out), ' ');
+        PutOut(out, &n, sizeof(out), ' ');
+      }
       column = 0;
       bool inserted = false;
       for (size_t i = from; i < to; i++) {
-        if (s[i] == ' ' && out[n - 1] == ' ') continue;
-        out[n++] = s[i];
+        if (s[i] == ' ' && n > 0 && out[n - 1] == ' ') continue;
+        PutOut(out, &n, sizeof(out), s[i]);
         inserted = s[i] == '{' || (inserted && s[i] != '}');
         column += s[i] == '{' ? 8 : !inserted && s[i] != '}';
       }
@@ -134,7 +143,7 @@ void PascalPages_Reflow(char *text, bool rows) {
   }
   out[n] = 0;
   memcpy(text, out, n + 1);
-  MoveUnit(text);
+  MoveUnit(text, kPascalMaxText);
 }
 
 /* Whether it begins with who speaks. */
@@ -167,6 +176,7 @@ static const char *PageEnd(const char *text, int room) {
 /* Sets the pages anew so that each fits the box: ours hold more than theirs. Where the
  * game does not wait for the player, all of it goes together if it can. */
 char *PascalPages_Set(char *const *page, int count, int room, bool waits, bool rows) {
+  if (room < 1) room = 1;
   Text all = {0};
   int from = 0; /* where the last page begins */
   for (int i = 0; i < count; i++) {
@@ -189,11 +199,16 @@ char *PascalPages_Set(char *const *page, int count, int room, bool waits, bool r
       from = all.length;
     }
     const char *rest = text;
-    while (!Fits(Lines(rest), room)) {
+    while (*rest && !Fits(Lines(rest), room)) {
       const char *end = PageEnd(rest, room);
+      if (end <= rest) end = LineEnd(rest);
       char part[kPascalMaxText];
       snprintf(part, sizeof(part), "%.*s", (int)(end - rest), rest);
       Add(&all, part);
+      if (!*end) {
+        rest = end;
+        break;
+      }
       Add(&all, "\f");
       from = all.length;
       rest = end + 1;

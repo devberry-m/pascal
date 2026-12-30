@@ -17,5 +17,6 @@ typedef struct PascalClassicCorner { int left, top, side; } PascalClassicCorner;
 bool PascalClassic_Present(const uint32_t *field, const PascalCanvas *whole, bool only_whole, int drawable_width,
                            int drawable_height, PascalClassicCorner *corner, SnesDesktopPresentSurface *out);
 void PascalClassic_Reset(void);
+void PascalClassic_Forget(void);
 /* Whether the last picture shown was one of these, which fill the window by themselves. */
 bool PascalClassic_FillsWindow(void);

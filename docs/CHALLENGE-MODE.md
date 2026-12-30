@@ -6,7 +6,7 @@
 
 New ways to play *Shin Megami Tensei* for those who know it well, and an easier one for those who do not. Everything here is off until you turn it on under **`Esc` › Challenge** or **`Esc` › Rules**, works on both the 4:3 and the 16:9 screen and can be combined as you like. With all of it off, the game plays exactly as it did in 1992.
 
-<img src="images/challenge.png" alt="The Challenge tab of the settings with Merciless, a Nuzlocke run, random items and the level cap on" width="840">
+<img src="images/challenge.png" alt="The Challenge tab of the settings with Merciless, random items and the level cap on" width="840">
 
 - **Challenge** holds the bigger changes. Presets never touch them, and all but a Nuzlocke run can be switched on and off at any time, even in the middle of a battle.
 - **Rules** holds the sliders for damage, experience, money, encounters and Magnetite, and the fixes for the **[broken spells](GAMEPLAY-AND-ACCESSIBILITY.md#fixing-1992s-broken-spells-rules--spell-fixes)**.
@@ -29,7 +29,7 @@ New ways to play *Shin Megami Tensei* for those who know it well, and an easier 
 | **Bosses have a fourth attack** | – | – | – | Yes |
 | **Bosses act twice a round** | – | – | – | Below 15% HP early on, 40% late |
 
-The first figure of a range counts for enemies of level 1 and the second for those of level 90. For the damage from bosses it is each boss that counts: some were pushovers in 1992 and some were not, so each has its own figure, found with thousands of simulated fights. The last enemies of the story already have 10,000 HP. They are not made any tougher, and hit as hard as ordinary enemies of their level.
+The first figure of a range counts for enemies of level 1 and the second for those of level 90. For the damage from bosses it is each boss that counts: some were pushovers in 1992 and some were not, so each has its own figure, found with thousands of simulated fights. The last enemies of the story already have 10,000 HP. On Hard and Merciless they are not made any tougher, and hit as hard as ordinary enemies of their level; Easy still raises the damage you deal to 130%.
 
 - **Choosing with care:** In 1992 every enemy picked its attack and its target by luck alone. An enemy that chooses with care looks at who in your party is weak to what, who resists or reflects it, who is almost down and whether a buff or a healing spell would do more. The better a move is, the likelier it is, so enemies stay unpredictable. They know nothing of what you have ordered for the round.
 - **Holding a boss:** In the original, shock, freeze, bind, sleep and charm can keep most bosses from ever acting. On Hard and Merciless these still cost a boss its turn, but it shakes off the next ones.
@@ -51,7 +51,7 @@ The rules that Pokémon players invented for themselves, adapted to a game where
 
 **Leaving one:** Select **Nuzlocke run** in the settings and confirm. The run continues as a standard game with everything you have, and it can never become a Nuzlocke run again.
 
-**In the wide screen,** the bottom line shows whether you can still recruit a demon in this area, the save files show each run and how many demons it has lost, and **Negotiation hints** (under **Intel**) tell you when you have already recruited one. The **Challenge** page of the settings lists the demons you have lost.
+**In the wide screen,** the bottom line shows whether you can still recruit a demon in this area, the save files show each run and how many demons it has lost, and **Negotiation hints** (under **Intel**) tell you when you have already recruited one. The **Challenge** page of the settings lists the most recent demons you have lost (up to twelve shown, out of sixteen kept in the save).
 
 <img src="images/nuzlocke.png" alt="The wide screen during a Nuzlocke run: the bottom line shows that a recruit is available" width="840">
 
@@ -89,7 +89,7 @@ Choose **No limit**, **5 items**, **3 items**, **1 item** or **No items** for yo
 
 All of them move in steps of 25% in the settings. Any whole number works in `pascal.ini`.
 
-- **Damage taken (`DamageTaken`, `0%` to `200%`)** and **Damage dealt (`DamageDealt`, `0%` to `200%`):** What your party suffers and what it deals, on top of the difficulty. If Merciless is a little too much for you, `75%` damage taken keeps its clever enemies and new attacks. At `0%` every hit still counts for 1 HP. The damage forecast goes along with both.
+- **Damage taken (`DamageTaken`, `0%` to `200%`)** and **Damage dealt (`DamageDealt`, `0%` to `200%`):** What your party suffers and what it deals, on top of the difficulty. If Merciless is a little too much for you, `75%` damage taken keeps its clever enemies and new attacks. At `0%` hits deal at most 1 HP. The damage forecast goes along with both.
 - **Experience (`Experience`, `0%` to `200%`)** and **Money (`Money`, `0%` to `200%`):** What battles give. At `0%` experience, nobody ever gains a level from a battle.
 - **Encounter rate (`EncounterRate`, `0%` to `200%`):** How often battles start by chance. `0%` turns them off; the battles of the story always happen.
 - **Magnetite use (`MagnetiteUse`, `0%` to `200%`):** What your demons use up as you walk. At `0%` they walk for free, and at `200%` a full party is a luxury.

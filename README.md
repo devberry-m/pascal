@@ -57,7 +57,7 @@ You do **not** need Git, Rust or a manual developer setup to play a release down
 
    **Disk space:** the game itself is about **35 MB**. The download also includes the compiler that builds it from your ROM, so allow about **1.3 GB** in all on Windows and Linux.
 
-2. **Start `pascal`** (`pascal.exe` on Windows) and select your clean, unpatched, unheadered **Japanese 1.0 ROM** (`.sfc` or `.smc`, `1,572,864` bytes). If your dump is inside a `.zip` or carries a 512-byte copier header (`1,573,376` bytes), unpack it or run `python3 tools/verify_rom.py` first. See [Supported ROM](#supported-rom).
+2. **Start `pascal`** (`pascal.exe` on Windows) and select your clean, unpatched, unheadered **Japanese 1.0 ROM** (`.sfc` or `.smc`, `1,572,864` bytes). If your dump is inside a `.zip` or carries a 512-byte copier header (`1,573,376` bytes), unpack it or run `python3 tools/verify_rom.py` first (on Windows Setup Packs, `toolchain\python\python.exe tools\verify_rom.py`). See [Supported ROM](#supported-rom).
 3. **Click `Generate & rebuild…`.** Pascal translates your ROM into C and compiles your native executable into `build/` (once, typically **2–5 minutes**), then opens the launcher again.
 4. **Click `PLAY`, pick your preset and play.** On future launches, start `build/pascal` (`build\pascal.exe` on Windows) directly or click the top-level `pascal` again, which hands off to `build/` automatically.
 
@@ -80,7 +80,7 @@ On first start, Pascal asks how you want to experience *Shin Megami Tensei*. A p
 | **Custom** | **Tailor your own setup.** Opens the **`Esc`** settings menu right away (starting from *Enhanced* for a new player, or from whatever you have on now) so you can mix and match individual options. |
 
 > [!NOTE]
-> **Language, controller layout and accessibility stay independent.** Switching presets never overwrites your **Language / Script**, **Controller button layout** (`A confirms` vs `Super Famicom`), **Readable font**, **High contrast**, **Less flashing**, **Speech** or **HD sprites**. **Damage forecast** and **Negotiation hints** start off in every preset, and difficulty, encounter rates and Magnetite upkeep stay as in 1992 unless you change them under **Challenge** and **Rules**.
+> **Language, controller layout and accessibility stay independent.** Switching presets never overwrites your **Language / Script**, **Controller button layout** (`A confirms` vs `Super Famicom`), **Menu sounds**, **Readable font**, **High contrast**, **Less flashing**, **Speech** or **HD sprites**. **Damage forecast** and **Negotiation hints** start off in every preset, and difficulty, encounter rates and Magnetite upkeep stay as in 1992 unless you change them under **Challenge** and **Rules**.
 
 ---
 
@@ -196,7 +196,7 @@ For an in-depth walkthrough of every feature from a player's perspective, dive i
 |---|---|
 | **1992 Broken Spells Fixed** | **`Sukukaja`**, **`Sukunda`** and **`Fog Breath`** actually modify accuracy &amp; evasion (instead of moving an unread RAM counter); **`Tarunda`** / **`Rakunda`** and **`Tarukaja`** / **`Rakukaja`** properly counter each other across signed steps; and **`Sabbatmaon`** becomes castable to fill empty party slots from your COMP |
 | **Optional bug fixes** | **Rules › Bug fixes** corrects turn order, status effects, wards, revivals, currency limits, alignment and fusion errors. If a story reward cannot fit in your bag, it waits until you make room. |
-| **Comfort &amp; Capture** | **Fast / Fastest** messages &amp; 2× dungeon step speed · Out-of-battle **Quick Healing (`D` / `L3`)** · Auto-sorted items · **`A confirms` / `Super Famicom`** pad order · **Return to title** after saving · **Blue / red battle names** &amp; pinned active attack line · **1-key PNG screenshots (`I`) &amp; 60 fps MP4 video (`O`, via `ffmpeg`)** |
+| **Comfort &amp; Capture** | **1.5x, 2x and 3x speed** to hold or toggle, with music at its normal tempo · **Every key and button** can be changed in the settings · the game's own **menu sounds** in the settings, database and map · **Fast / Fastest** messages &amp; 2× dungeon step speed · Out-of-battle **Quick Healing (`D` / `L3`)** · Auto-sorted items · **`A confirms` / `Super Famicom`** pad order · **Return to title** after saving · **Blue / red battle names** &amp; pinned active attack line · **1-key PNG screenshots (`I`) &amp; 60 fps MP4 video (`O`, via `ffmpeg`)** |
 | **[Challenge Mode](docs/CHALLENGE-MODE.md)** | **Easy**, **Hard** &amp; **Merciless** with enemies that choose their moves and a new attack for every boss · **Nuzlocke** runs · **Randomizer** for items and demons, with a seed to share · level cap, battle item limit and summon limit · sliders for **experience**, **money**, **encounters** and **Magnetite** (`0%`–`200%`) |
 | **[Classic UI](docs/WIDESCREEN-AND-MAPS.md#classic-ui-on-a-wide-window)** | The look of 1992 in 4:3, or on a wide window without stretching as **Classic frame** or **Classic scene** (`Display › Screen layout`) · Optional one-line **Status bar (`H`)**, **corner or full-page automap (`M` / `N`)**, **equipment stat previews** and user-supplied **4× HD sprite packs** (`hd/sprites/`, none bundled) |
 | **Accessibility** | **Atkinson Hyperlegible** readable font · **High contrast** solid black panels · **Less flashing** · **Screen-reader speech** (`speech-dispatcher` on Linux, `SAPI` on Windows) covering exploration, menus, dialogue, settings and Database navigation |
@@ -206,9 +206,11 @@ For an in-depth walkthrough of every feature from a player's perspective, dive i
 
 ## Controls at a Glance
 
+These are the defaults. You can change every key and button in the game under **`Esc` › Controls**, and **Reset to defaults** brings these back.
+
 | Action | Keyboard | Controller |
 |---|---|---|
-| **Move / Navigate** | Arrow keys *(configurable in launcher)* | D-Pad / Left Stick |
+| **Move / Navigate** | Arrow keys | D-Pad / Left Stick |
 | **Confirm / Cancel** | `X` / `Z` by default *(`Enter` / `Esc` in Pascal pages)* | **A** (Cross) / **B** (Circle) *(`Super Famicom` layout swaps them)* |
 | **Open Camp Menu** *(while walking)* | Confirm key (`X`) | **Y** (Triangle) or confirm button |
 | **Status: Party ↔ Reserves &amp; Prev ↔ Next** | **`C`** / **`V`** *(wide screen)* | **L** / **R** shoulder buttons *(wide screen)* |
@@ -222,6 +224,7 @@ For an in-depth walkthrough of every feature from a player's perspective, dive i
 | **Screenshot / Start or Stop MP4 Video** | **`I`** *(or `Print Screen`)* / **`O`** | **Select + L** *(or `Share`)* / **Select + L3** |
 | **Save-State Menu / 6s Rewind** | **`F11`** / **`F12`** | **Select + R** / **Select + R3** |
 | **Fast-Forward / Fullscreen** | Hold **`Tab`** / **`Alt+Enter`** | – |
+| **1.5x, 2x and 3x Speed** *(hold or toggle)* | Your choice under **`Esc` › Controls** | Your choice |
 
 ---
 

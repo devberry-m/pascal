@@ -7,15 +7,22 @@
 
 #include "common_cpu_infra.h"
 #include "common_rtl.h"
+#include "config.h"
+#include "config/options.h"
 #include "config/runtime_config.h"
 #include "desktop/host_main.h"
 #include "desktop/presentation_history.h"
 #include "game/sandbox_save.h"
+#include "game_rtl.h"
 #include "patches/game_state.h"
 #include "patches/gameplay.h"
+#include "patches/run.h"
+
+extern void snes_rewind_clear(void);
 
 /* The save files of the player's own game, for the way back: the file they came from may be out of reach by then. */
 static uint8_t *s_main;
+static char s_main_root[RTL_SAVE_PATH_MAX];
 static bool s_on;
 
 bool PascalSandbox_IsOn(void) { return s_on; }
@@ -23,6 +30,7 @@ bool PascalSandbox_IsOn(void) { return s_on; }
 /* What the host's Reset key does; the cartridge's save memory is kept. */
 static void Reset(void) {
   RtlReset(1);
+  snes_rewind_clear();
   SnesPresentationHistoryClear();
   snesrecomp_desktop_request_clock_reset();
 }
@@ -88,20 +96,50 @@ static bool ReadSandbox(void) {
 }
 
 static void RestoreMain(void) {
-  RtlSetSaveRoot("saves");
+  RtlSetSaveRoot(s_main_root[0] ? s_main_root : "saves");
   memcpy(g_sram, s_main, (size_t)g_sram_size);
   free(s_main);
   s_main = NULL;
+}
+
+static void UseSandboxPreset(void) {
+  const PascalRuntimeConfig kept = g_pascal_config;
+  PascalPreset_Use(kPascalPreset_Experimental);
+  g_pascal_config.english = kept.english;
+  g_pascal_config.script = kept.script;
+  g_pascal_config.pad_layout = kept.pad_layout;
+  g_pascal_config.less_flashing = kept.less_flashing;
+  g_pascal_config.readable_font = kept.readable_font;
+  g_pascal_config.speech = kept.speech;
+  g_pascal_config.menu_sounds = kept.menu_sounds;
+  g_pascal_config.second_screen = kept.second_screen;
+  g_pascal_config.difficulty = 1;
+  g_pascal_config.damage_taken = 100;
+  g_pascal_config.damage_dealt = 100;
+  g_pascal_config.experience = 100;
+  g_pascal_config.money = 100;
+  g_pascal_config.level_cap = 0;
+  g_pascal_config.battle_items = 0;
+  g_pascal_config.party_demons = 0;
+  g_pascal_config.nuzlocke = 0;
+  g_pascal_config.randomizer = 0;
+  g_pascal_config.random_demons = 0;
+  g_pascal_config.seed = 0;
 }
 
 static bool Fits(void) { return g_sram && g_sram_size >= kPascalSandboxSaveSize; }
 
 bool PascalSandbox_Enter(void) {
   if (s_on || !Fits()) return false;
+  GameFinishSaving();
+  PascalRun_FlushStore();
+  if (g_config.autosave && PascalRun_IsOn()) RtlSaveLoad(kSaveLoad_Save, 0);
   if (!RtlTryWriteSram()) {
     fprintf(stderr, "[pascal] the game's save could not be written, so the Demo Sandbox stays closed\n");
     return false;
   }
+  const char *root = RtlSaveRoot();
+  snprintf(s_main_root, sizeof(s_main_root), "%s", root && root[0] ? root : "saves");
   s_main = malloc((size_t)g_sram_size);
   if (!s_main) return false;
   memcpy(s_main, g_sram, (size_t)g_sram_size);
@@ -112,6 +150,7 @@ bool PascalSandbox_Enter(void) {
   }
   s_on = true;
   PascalConfig_Hold(true);
+  UseSandboxPreset();
   if (FirstFileIsEmpty()) memcpy(g_sram, kPascalSandboxSave, kPascalSandboxSaveSize);
   Reset();
   GoOnFromFirstFile();
@@ -120,6 +159,7 @@ bool PascalSandbox_Enter(void) {
 
 void PascalSandbox_StartOver(void) {
   if (!s_on) return;
+  GameFinishSaving();
   memcpy(g_sram, kPascalSandboxSave, kPascalSandboxSaveSize);
   Reset();
   GoOnFromFirstFile();
@@ -127,6 +167,8 @@ void PascalSandbox_StartOver(void) {
 
 void PascalSandbox_Leave(void) {
   if (!s_on) return;
+  GameFinishSaving();
+  PascalRun_FlushStore();
   if (!RtlTryWriteSram()) fprintf(stderr, "[pascal] the Demo Sandbox's save could not be written\n");
   s_on = false;
   RestoreMain();

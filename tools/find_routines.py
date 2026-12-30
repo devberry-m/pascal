@@ -97,7 +97,7 @@ class Rom:
         if value is None or (after - 1) & 0xFF0000 != bank:
             return None
         target = None
-        if kind in "fl":
+        if kind in "fl" and op != "PER":
             sign = 1 << 8 * size - 1
             target = bank | (after + (value ^ sign) - sign) & 0xFFFF
         elif op in ("JSR", "JMP"):
@@ -118,12 +118,15 @@ class Analysis:
         self.tables = {}    # jump -> (table address, targets)
         self.returns = {}   # jump -> where its targets return to
         self.unresolved = set()
+        self._decoded = {}
+        self._loops = {}
+        self._pending = defaultdict(set)
 
-    def before(self, addr):
+    def before(self, addr, local=None):
         """Instructions leading up to addr, nearest first, as already decoded."""
         for _ in range(LOOKBACK):
             for size in (1, 2, 3, 4):
-                insn = self.code.get(addr - size)
+                insn = (local.get(addr - size) if local else None) or self.code.get(addr - size)
                 if insn and insn.next == addr:
                     break
             else:
@@ -131,12 +134,12 @@ class Analysis:
             yield insn
             addr = insn.addr
 
-    def find_table(self, jump):
+    def find_table(self, jump, local=None):
         """Targets of an indirect jump whose pointer was loaded from a table."""
         if jump.op in ("JMX", "JRX"):
             return jump.addr & 0xFF0000 | jump.value
         found = False
-        for insn in self.before(jump.addr):
+        for insn in self.before(jump.addr, local):
             if found:
                 if insn.op == "LDA":
                     if insn.code not in LOAD_INDEXED:
@@ -147,10 +150,10 @@ class Analysis:
                 found = True
         return None
 
-    def find_return(self, jump):
+    def find_return(self, jump, local=None):
         """Where a jump's targets return: the address pushed just before it."""
         after = None
-        for insn in self.before(jump.addr):
+        for insn in self.before(jump.addr, local):
             if insn.op in TERMINAL:
                 return None
             pushed = insn.op == "PEA" or (
@@ -161,60 +164,74 @@ class Analysis:
             after = insn
         return None
 
-    def read_table(self, base, bank):
+    def read_table(self, base, bank, entry_size=2):
         """Pointers up to the first thing that cannot be one."""
         targets, end = [], (base & 0xFF0000) + 0x10000
         for i in range(MAX_TABLE):
-            at = base + 2 * i
-            value = self.rom.read(at, 2)
-            if at >= end or (i and at in self.bases) or at in self.code or value is None or value < 0x8000:
+            at = base + entry_size * i
+            value = self.rom.read(at, entry_size)
+            if (at >= end or (i and at in self.bases) or at in self.code
+                    or value is None or not (value & 0x8000)):
                 break
-            target = bank | value
+            target = value if entry_size == 3 else bank | value
             # The code a table points to often follows it directly.
-            if target > base:
+            if (target & 0xFF0000) == (base & 0xFF0000) and target > base:
                 end = min(end, target)
             targets.append(target)
         return targets
 
-    def dispatch(self, jump):
+    def dispatch(self, jump, local=None):
         if jump.addr == SCHEDULER_RESUME:
             return []
         if jump.addr not in self.tables:
-            base = self.find_table(jump)
-            targets = self.read_table(base, jump.addr & 0xFF0000) if base else []
+            base = self.find_table(jump, local)
+            entry_size = 3 if jump.op == "JLI" else 2
+            targets = self.read_table(base, jump.addr & 0xFF0000, entry_size) if base else []
             if not targets:
                 self.unresolved.add(jump.addr)
                 return []
             self.unresolved.discard(jump.addr)
             self.tables[jump.addr] = (base, targets)
-            self.returns[jump.addr] = self.find_return(jump)
+            self.returns[jump.addr] = self.find_return(jump, local)
         return self.tables[jump.addr][1]
 
     def walk(self, start, state):
         """Calls made and widths at return for one routine entered in a state."""
-        calls, exits, seen = set(), set(), set()
+        calls, exits, seen, decoded = set(), set(), set(), {}
+        edges = defaultdict(list)
+        pending = set()
+        open_end = state == UNKNOWN
         work = [(start, state, ())]
 
-        def resume(at, results, saved):
+        def step_to(source, nxt):
+            edges[source].append(nxt)
+            work.append(nxt)
+
+        def resume(source, at, results, saved):
             """Go on after a call, or return with it if there is no `at`."""
             for result in results:
-                if result == CALLERS:
-                    exits.add(saved[-1] if saved else CALLERS)
+                if "caller" in result:
+                    caller = saved[-1] if saved else CALLERS
+                    exits.add((
+                        caller[0] if result[0] == "caller" else result[0],
+                        caller[1] if result[1] == "caller" else result[1],
+                    ))
                 elif at is None:
                     exits.add(result)
                 else:
-                    work.append((at, result, saved))
+                    step_to(source, (at, result, saved))
 
         while work:
             at = work.pop()
             if at in seen or len(seen) > MAX_STATES:
                 continue
             seen.add(at)
+            edges.setdefault(at, [])
             addr, (m, x), saved = at
             insn = self.rom.decode(addr, m, x)
             if insn is None or insn.op in STOPS:
                 continue
-            self.code[addr] = insn
+            decoded[addr] = insn
             if insn.op in RETURNS:
                 exits.add((m, x))
                 continue
@@ -230,22 +247,59 @@ class Analysis:
             if insn.op in ("JSR", "JSL"):
                 calls.add((insn.target, now))
                 results = {now} if insn.target in YIELDS else self.exits.get((insn.target, now), ())
+                if not results:
+                    pending.add((insn.target, now))
                 # Without a result yet, this is walked again once there is one.
-                resume(insn.next, results, saved)
+                resume(at, insn.next, results, saved)
             elif insn.op in INDIRECT:
-                targets = self.dispatch(insn)
+                if insn.addr == SCHEDULER_RESUME:
+                    open_end = True
+                    continue
+                targets = self.dispatch(insn, decoded)
+                if not targets:
+                    open_end = True
+                    continue
                 back = insn.next if insn.op == "JRX" else self.returns.get(insn.addr)
                 for target in targets:
                     calls.add((target, now))
-                    resume(back, self.exits.get((target, now), ()), saved)
+                    results = self.exits.get((target, now), ())
+                    if not results:
+                        pending.add((target, now))
+                    resume(at, back, results, saved)
             else:
                 if insn.target is not None:
-                    work.append((insn.target, now, saved))
+                    step_to(at, (insn.target, now, saved))
                 if insn.op not in TERMINAL:
-                    work.append((insn.next, now, saved))
+                    step_to(at, (insn.next, now, saved))
+
+        out_deg = {u: len(vs) for u, vs in edges.items()}
+        rev = defaultdict(list)
+        for u, vs in edges.items():
+            for v in vs:
+                if v in out_deg:
+                    rev[v].append(u)
+        dead = [u for u, d in out_deg.items() if d == 0]
+        while dead:
+            u = dead.pop()
+            for p in rev[u]:
+                out_deg[p] -= 1
+                if out_deg[p] == 0:
+                    dead.append(p)
+        loops = open_end or any(d > 0 for d in out_deg.values())
+
+        variant = (start, state)
+        self._decoded[variant] = decoded
+        self._loops[variant] = loops
+        self._pending[variant] = pending
+        if exits or loops:
+            self.code.update(decoded)
+        elif pending:
+            for a, insn in decoded.items():
+                self.code.setdefault(a, insn)
         return calls, exits
 
     def run(self, roots):
+        root_set = set(roots)
         work, queued = list(roots), set(roots)
         while work:
             routine = work.pop()
@@ -263,6 +317,32 @@ class Analysis:
                 again |= self.callers[routine]
             work += again - queued
             queued |= again
+
+        all_variants = {(addr, state) for addr, states in self.entries.items() for state in states}
+        feasible = {
+            v for v in all_variants
+            if v in root_set or self.exits.get(v) or self._loops.get(v)
+        }
+        changed = True
+        while changed:
+            changed = False
+            for v in all_variants - feasible:
+                if self._pending.get(v, set()) & feasible:
+                    feasible.add(v)
+                    changed = True
+
+        self.code = {}
+        for v in sorted(feasible, key=str):
+            self.code.update(self._decoded.get(v, {}))
+        for addr in list(self.entries):
+            kept = {st for st in self.entries[addr] if (addr, st) in feasible}
+            if kept:
+                self.entries[addr] = kept
+            else:
+                del self.entries[addr]
+        for v in list(self.exits):
+            if v not in feasible:
+                del self.exits[v]
 
 
     def find_bases(self):

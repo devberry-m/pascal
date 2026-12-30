@@ -78,6 +78,11 @@ def wrapped(font: Lettering, text: str) -> int:
     return lines
 
 
+def overwide_words(font: Lettering, text: str) -> list[str]:
+    return [word for word in fill(text).replace("|", " ").split(" ")
+            if word and font.width(word) > WIDTH]
+
+
 def fits(lines: int, room: int) -> bool:
     return lines <= room or (lines - 1) * CLOSE_PITCH + LINE <= room * PITCH + SPARE
 
@@ -119,8 +124,12 @@ def main() -> int:
             continue
         wanted = Counter(re.findall(r"\{\w+\}", unit.text()))
         given = Counter(re.findall(r"\{\w+\}", text))
-        if set(wanted) != set(given):
-            problems.append(f"{unit.key}: the game inserts {sorted(wanted)}, the English {sorted(given)}")
+        if wanted != given:
+            problems.append(
+                f"{unit.key}: the game inserts {sorted(wanted.elements())}, the English {sorted(given.elements())}"
+            )
+        for word in overwide_words(font, text):
+            problems.append(f"{unit.key}: word too wide for box: {word}")
         lines, least = wrapped(font, text), room[unit.text()]
         spacing["the usual" if lines <= least else "close"] += 1
         if not fits(lines, least):

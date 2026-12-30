@@ -130,15 +130,18 @@ def main():
             apk.write(library, library.relative_to(stage).as_posix(), zipfile.ZIP_STORED)
     run(tools / 'zipalign', '-f', '-P', '16', '4', stage / 'bare.apk', stage / 'aligned.apk')
 
-    store, password = os.environ.get('PASCAL_KEYSTORE'), os.environ.get('PASCAL_KEYSTORE_PASSWORD', 'android')
+    store = os.environ.get('PASCAL_KEYSTORE')
+    password = os.environ.get('PASCAL_KEYSTORE_PASSWORD', 'android') if store else 'android'
     name = f'pascal-{version}-android.apk' if store else f'pascal-{version}-android-test.apk'
     if not store:
         store = out / 'test.keystore'
         if not store.exists():
-            run(java / 'keytool', '-genkeypair', '-keystore', store, '-storepass', password, '-alias', 'pascal',
-                '-keyalg', 'RSA', '-keysize', '2048', '-validity', '10000', '-dname', 'CN=Pascal test')
+            run(java / 'keytool', '-genkeypair', '-keystore', store, '-storepass:env', 'KEY', '-alias', 'pascal',
+                '-keyalg', 'RSA', '-keysize', '2048', '-validity', '10000', '-dname', 'CN=Pascal test',
+                env=dict(env, KEY=password))
     run(tools / 'apksigner', 'sign', '--ks', store, '--ks-key-alias', 'pascal', '--ks-pass', 'env:KEY', '--out',
         out / name, stage / 'aligned.apk', env=dict(env, KEY=password))
+    run(sys.executable, ROOT / 'scripts/scan_release.py', out / name)
     print(out / name, f'{(out / name).stat().st_size / 1e6:.1f} MB')
 
 

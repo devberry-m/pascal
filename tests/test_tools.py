@@ -42,6 +42,8 @@ class VerifyRom(unittest.TestCase):
             path = Path(folder) / "a.zip"
             with zipfile.ZipFile(path, "w") as archive:
                 archive.writestr("readme.txt", "x")
+                archive.writestr("__MACOSX/._game.sfc", b"appledouble")
+                archive.writestr("._game.sfc", b"appledouble2")
                 archive.writestr("game.sfc", b"rom")
             self.assertEqual(verify_rom.read_image(path), b"rom")
 
@@ -122,6 +124,10 @@ Second:
         self.assertEqual(widths.entries[0x801A], {(0, 0), (1, 0)})
         self.assertEqual(widths.exits[(0x801A, (1, 0))], {(1, 0)})
 
+    def test_unsuffixed_immediate_preserves_known_width(self):
+        line = hints.Line(0x8000, "LDA", "#$00", "Start", "bank_00.asm:1")
+        self.assertEqual(hints.step(line, 0, 1), (0, 1))
+
 
 class FindRoutines(unittest.TestCase):
     """A made-up program: a jump table whose targets return in different ways."""
@@ -165,6 +171,23 @@ class FindRoutines(unittest.TestCase):
         self.assertEqual(self.rom.decode(0x8003, 1, 0).next, 0x8005)
         self.assertIsNone(self.rom.decode(0x8003, None, 0))
 
+    def test_resolves_partial_caller_width_and_ignores_per_as_branch(self):
+        rom = bytearray(0x8000)
+        # $8000: REP #$30; PHP; PER $8030; JSR $8020; RTS
+        # $8020: PLA; PLP; SEP #$20; RTS -> returns (1, "caller") -> caller gets (1, 0)
+        # $8030: BRK (data target of PER; must not be walked as code)
+        for addr, hx in ((0x8000, "C2 30 08 62 27 00 20 20 80 60"),
+                         (0x8020, "68 28 E2 20 60"),
+                         (0x8030, "00")):
+            b = bytes.fromhex(hx)
+            rom[addr - 0x8000:addr - 0x8000 + len(b)] = b
+        r = find_routines.Rom(bytes(rom))
+        self.assertIsNone(r.decode(0x8003, 0, 0).target)
+        with unittest.mock.patch.object(find_routines, "find_roots", lambda _: [(0x8000, (1, 1))]):
+            found = find_routines.analyse(r)
+        self.assertEqual(found.exits[(0x8000, (1, 1))], {(1, 0)})
+        self.assertNotIn(0x8030, found.code)
+
 
 class FixStackGuard(unittest.TestCase):
     def test_long_return_has_the_lower_limit(self):
@@ -174,6 +197,19 @@ class FixStackGuard(unittest.TestCase):
         first, second = fix_stack_guard.widen(text).split("  L_8001_M1X1:")
         self.assertIn("0x1FFEu", first)
         self.assertIn("0x1FFDu", second)
+
+    def test_separates_function_prologues_and_protects_jsl_entry_frames(self):
+        guard = f"    if ({fix_stack_guard.GUARD}) return;\n"
+        text = (
+            f"RecompReturn fn_prev(CpuState *cpu) {{\n{guard}  L_8000_M1X1:\n    return;\n}}\n"
+            f"RecompReturn fn_jsl(CpuState *cpu) {{\n    /* _entry_s + 3u */\n{guard}  L_8010_M1X1:\n{guard}}}\n"
+        )
+        widened = fix_stack_guard.widen(text)
+        prev_fn, jsl_fn = widened.split("RecompReturn fn_jsl")
+        self.assertIn("0x1FFEu", prev_fn)
+        prologue, body = jsl_fn.split("  L_8010_M1X1:")
+        self.assertIn("0x1FFDu", prologue)
+        self.assertIn("0x1FFEu", body)
 
 
 class AndroidVersionCode(unittest.TestCase):
@@ -276,6 +312,31 @@ class WindowsRebuild(unittest.TestCase):
         self.assertIn("missing", out.errors[1])
         self.assertIn("-- Test - Failed", log.getvalue())
 
+    def test_takes_the_compiler_of_the_pack(self):
+        pack = self.root / "toolchain"
+        sdl = pack / "deps" / "lib" / "cmake" / "SDL3"
+        sdl.mkdir(parents=True)
+        (sdl / "SDL3Config.cmake").touch()
+        found = {"PATH": "before", "PYTHONHOME": "other", "CC": "other"}
+        windows_rebuild.use_pack(pack, found)
+        self.assertEqual(found["PATH"].split(windows_rebuild.os.pathsep),
+                         [str(pack / "bin"), str(pack / "python"), "before"])
+        self.assertEqual(found["CC"], str(pack / "bin" / "clang.exe"))
+        self.assertEqual(found["RC"], str(pack / "bin" / "llvm-windres.exe"))
+        self.assertEqual(found["SDL3_DIR"], str(sdl))
+        self.assertNotIn("PYTHONHOME", found)
+        self.assertNotIn("ZLIB_ROOT", found)  # this pack has none
+
+    def test_reconfigures_when_source_revisions_change(self):
+        (self.root / "SOURCE_REVISIONS").write_text("rev-1\n", encoding="utf-8")
+        self.assertTrue(self.rebuild())
+        self.assertEqual((self.build / "compiled_revisions.txt").read_text(encoding="utf-8"), "rev-1\n")
+        self.assertTrue(self.rebuild())
+        (self.root / "SOURCE_REVISIONS").write_text("rev-2\n", encoding="utf-8")
+        self.assertTrue(self.rebuild())
+        self.assertEqual(self.calls, ["configure", "build", "build", "configure", "build"])
+        self.assertEqual((self.build / "compiled_revisions.txt").read_text(encoding="utf-8"), "rev-2\n")
+
     def test_files_from_the_future_are_pulled_back(self):
         early, late, built = self.root / "a.c", self.root / "b.c", self.build / "c.o"
         for path, stamp in ((early, 1000), (late, 4e9), (built, 4e9)):
@@ -295,6 +356,32 @@ class CheckTranslationFont(unittest.TestCase):
         self.assertEqual(font.width_of["a"], 5)
         self.assertEqual(font.width_of["m"], 7)
         self.assertEqual(font.width_of["w"], 7)
+        self.assertEqual(check_translation.overwide_words(font, "hello world"), [])
+        self.assertTrue(check_translation.overwide_words(font, "w" * 40))
+
+
+class SyncWikiTest(unittest.TestCase):
+    def test_infers_ssh_scheme_and_refuses_private_commit_email(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import sync_wiki
+
+        self.assertEqual(
+            sync_wiki.infer_repo_web_url("ssh://git" + "@github.com/owner/repo.git"),
+            "https://github.com/owner/repo",
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            repo = Path(folder)
+            subprocess.run(["git", "-C", str(repo), "init", "-q"], check=True)
+            subprocess.run(["git", "-C", str(repo), "config", "--local", "user.name", "Dev"], check=True)
+            subprocess.run(["git", "-C", str(repo), "config", "--local", "user.email", "dev" + "@example.invalid"], check=True)
+            with self.assertRaises(RuntimeError):
+                sync_wiki._wiki_commit_identity(repo)
+            noreply = "1+dev" + "@users.noreply.github.com"
+            subprocess.run(
+                ["git", "-C", str(repo), "config", "--local", "user.email", noreply],
+                check=True,
+            )
+            self.assertEqual(sync_wiki._wiki_commit_identity(repo), ("Dev", noreply))
 
 
 if __name__ == "__main__":

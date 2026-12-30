@@ -168,7 +168,7 @@ bool PascalRoster_Viewing(PascalViewing *v) {
   uint16_t list[kRows * kPages], close[kRows * kPages];
   const Place at = Where();
   if (!PascalConfig_IsWide() || !Viewing(&at) || !Order(list)) return false;
-  *v = (PascalViewing){-1};
+  *v = (PascalViewing){.place = -1};
   for (int i = 0; i < kRows * kPages; i++) {
     if (list[i] == kNobody) continue;
     if (list[i] == Word(kChosen)) v->place = v->count, v->reserve = i >= kRows;

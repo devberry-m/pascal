@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "common_rtl.h"
+#include "config/runtime_config.h"
 #include "game/battle.h"
 #include "game/fusion.h"
 #include "game/places.h"
@@ -24,7 +25,7 @@ enum {
   kCityOld = 0x02917A, kCityRuins = 0x02923A, kCityFlood = 0x0293FA,
 };
 /* WRAM. */
-enum { kFlags = 0x07C0, kWarFlag = 0x2F, kEra = 0x0B2B };
+enum { kFlags = 0x07C0, kWarFlag = 0x2F, kFloodFlag = 0x9E };
 /* The bytes of a demon that are not plain figures. */
 enum {
   kGroupByte = 12, kBlowByte = 14, kHabitByte = 15, kSkillBytes = 16, kDropByte = 19, kDropItem = 20,
@@ -140,8 +141,12 @@ int PascalDemon_Experience(const PascalDemon *demon, int level) {
   if (id < 0 || id >= kFirstBoss + PASCAL_BOSS_COUNT || id == PASCAL_DEMON_COUNT) return 0;
   int points = Scaled(Row(id)[0] * 4, Row(id)[kDropByte] >> 4);
   const int ahead = level - Row(id)[0], steps = abs(ahead) / 4;
-  if (ahead < 0) points = points << (steps > 5 ? 5 : steps) & 0xFFFF;
-  else if (steps) points /= steps;
+  if (ahead < 0) {
+    const uint32_t shifted = (uint32_t)points << (steps > 5 ? 5 : steps);
+    points = g_pascal_config.bug_fixes && shifted > 0xFFFFu ? 0xFFFF : (int)(shifted & 0xFFFFu);
+  } else if (steps) {
+    points /= steps;
+  }
   return points ? points : 1;
 }
 
@@ -167,10 +172,12 @@ static const uint8_t *GroupAt(bool city, int x, int y) {
   int group;
   if (city) {
     if (x < 0 || y < 0 || x > 127 || y > 255) return NULL;
-    const bool old = g_ram[kEra] == 0;
+    const bool old = !Flag(kWarFlag), flood = !old && Flag(kFloodFlag);
     const int block = (y >> 3) * 16 + (x >> 3) - (old ? 256 : 0);
-    if (block < 0 || block >= (old ? 96 : 256) || (!old && g_ram[kEra] != 3 && block >= 224)) return NULL;
-    group = *RomPtr((old ? kCityOld : g_ram[kEra] == 3 ? kCityFlood : kCityRuins) + (uint32_t)(block * 2));
+    if (block < 0 || block >= (old ? 96 : flood ? 256 : 224)) return NULL;
+    const uint8_t *entry = RomPtr((old ? kCityOld : flood ? kCityFlood : kCityRuins) + (uint32_t)(block * 2));
+    if (!entry[1]) return NULL;
+    group = entry[0];
   } else {
     group = DungeonGroup(x, y, Flag(kWarFlag));
   }

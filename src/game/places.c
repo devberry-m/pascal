@@ -18,7 +18,7 @@ enum {
   kCityX = 0x07F5,         /* the top bit is a flag */
   kCityY = 0x07F6,
   kBag = 0x0780,           /* the party's things: item, count */
-  kBagSlots = 32,
+  kBagSlots = 30,
   kFlags = 0x07C0,         /* the marks of the story: bit n & 7 of byte n >> 3 */
   kParty = 0x0700,         /* who walks in front: offsets into the list below, two bytes each */
   kMembers = 0x1000,       /* 0x60 bytes for everyone: status at 2, alignment at 0x1C */

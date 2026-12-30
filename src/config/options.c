@@ -7,6 +7,7 @@
 #include "game/difficulty.h"
 #include "patches/run.h"
 #include "script/file.h"
+#include "ui/controls.h"
 #include "ui/script.h"
 #include "ui/script_choice.h"
 
@@ -29,7 +30,8 @@ struct PascalOption {
 #define SWITCH {"Off", "On"}
 
 static const char kScriptKey[] = "Script", kNuzlockeKey[] = "Nuzlocke", kDifficultyKey[] = "Difficulty",
-                  kCapKey[] = "LevelCap", kItemsKey[] = "RandomItems", kDemonsKey[] = "RandomDemons";
+                  kCapKey[] = "LevelCap", kItemsKey[] = "RandomItems", kDemonsKey[] = "RandomDemons",
+                  kLayoutKey[] = "PadLayout", kResetKey[] = "ResetControls";
 
 static const PascalOption kOptions[] = {
   {kPascalGroup_Display, "Remaster", "Screen layout", {0, 1, 1}, kNeed_Nothing,
@@ -52,12 +54,12 @@ static const PascalOption kOptions[] = {
   {kPascalGroup_Comfort, "FastSteps", "Faster walking", {0, 0, 1}, kNeed_Nothing, SWITCH,
    {"Walk and turn twice as fast in dungeons."}},
   {kPascalGroup_Comfort, "QuickHeal", "Quick healing", {0, 1, 1}, kNeed_Wide, SWITCH,
-   {"Press D or click the left stick to heal the party with its own spells. They cost MP as usual."}},
+   {"Press {Heal} to heal the party with its own spells. They cost MP as usual."}},
   {kPascalGroup_Comfort, "SortItems", "Auto-sort items", {0, 1, 1}, kNeed_Nothing, SWITCH,
    {"Keeps your items sorted by type."}},
   {kPascalGroup_Comfort, "AreaMap", "Area map", {0, 2, 2}, kNeed_Nothing, {"Off", "Full map", "Full map and minimap"},
-   {"No map.", "Press N for a map of the walls, doors and shops you have discovered.",
-    "Press N for the full map. A minimap also stays in the corner while you explore. Press M to hide it."}},
+   {"No map.", "Press {Map} for a map of the walls, doors and shops you have discovered.",
+    "Press {Map} for the full map. A minimap also stays in the corner while you explore. Press {Minimap} to hide it."}},
   {kPascalGroup_Comfort, "Hud", "Status bar", {0, 0, 0}, kNeed_Original, SWITCH,
    {"Shows your location, the moon phase and your money below the picture. Widescreen always shows them."}},
   {kPascalGroup_Comfort, "Compendium", "Demonic Compendium", {0, 1, 1}, kNeed_Wide, SWITCH,
@@ -72,9 +74,8 @@ static const PascalOption kOptions[] = {
     "If you save and choose not to continue, you return to the title screen."}},
   {kPascalGroup_Comfort, "KeyHints", "Key hints", {0, 1, 1}, kNeed_Wide, SWITCH,
    {"Shows the extra keys at the bottom of the screen."}},
-  {kPascalGroup_Comfort, "PadLayout", "Controller layout", ALONE, kNeed_Nothing, {"A confirms", "Super Famicom"},
-   {"A or Cross confirms. B or Circle cancels.",
-    "Buttons are placed as on a Super Famicom controller: B or Circle confirms, A or Cross cancels."}},
+  {kPascalGroup_Comfort, "MenuSounds", "Menu sounds", ALONE, kNeed_Nothing, SWITCH,
+   {"Plays the game's own menu sounds in the settings, the database and the map."}},
 
   {kPascalGroup_Intel, "EnemyInfo", "Enemy info", {0, 0, 1}, kNeed_Wide, {"Off", "Known", "All"},
    {"Shows only the enemy's name.",
@@ -142,7 +143,7 @@ static const PascalOption kOptions[] = {
     "You cannot summon demons. Those already with you stay until you return them."}},
 
   {kPascalGroup_Rules, "DamageTaken", "Damage taken", {100, 100, 100}, kNeed_Nothing, {NULL},
-   {"How much damage your party takes, in addition to Difficulty. At 0%, every hit deals 1 damage."}},
+   {"How much damage your party takes, in addition to Difficulty. At 0%, hits deal at most 1 damage."}},
   {kPascalGroup_Rules, "DamageDealt", "Damage dealt", {100, 100, 100}, kNeed_Nothing, {NULL},
    {"How much damage your party deals, in addition to Difficulty. This includes bosses."}},
   {kPascalGroup_Rules, "Experience", "Experience", {100, 100, 100}, kNeed_Nothing, {NULL},
@@ -163,6 +164,12 @@ static const PascalOption kOptions[] = {
     "Fixes turn order, wards, revivals, shops, money, alignment and fusion. If your bag is full, story items wait until "
     "you have room."}},
 
+  {kPascalGroup_Controls, kLayoutKey, "Controller layout", ALONE, kNeed_Nothing, {"A confirms", "Super Famicom"},
+   {"A or Cross confirms. B or Circle cancels.",
+    "Buttons are placed as on a Super Famicom controller: B or Circle confirms, A or Cross cancels."}},
+  {kPascalGroup_Controls, kResetKey, "Reset to defaults", ALONE, kNeed_Nothing, {NULL},
+   {"Restores the default key and button for everything below, and the controller layout. Presets do not change these."}},
+
   {kPascalGroup_Accessibility, "LessFlashing", "Less flashing", ALONE, kNeed_Nothing, SWITCH,
    {"Softens full-screen flashes."}},
   {kPascalGroup_Accessibility, "ReadableFont", "Readable font", ALONE, kNeed_Nothing, SWITCH,
@@ -177,7 +184,7 @@ enum { kOptionCount = sizeof(kOptions) / sizeof(*kOptions) };
 
 const char *PascalOptions_GroupName(PascalGroup group) {
   static const char *const kNames[kPascalGroupCount] = {"Display", "Comfort", "Intel", "Challenge", "Rules",
-                                                        "Accessibility", "Language"};
+                                                        "Controls", "Accessibility", "Language"};
   return kNames[group];
 }
 
@@ -196,7 +203,9 @@ int PascalOptions_Count(PascalGroup group) {
 /* ---- One option ---- */
 
 static bool IsScript(const PascalOption *o) { return o->key == kScriptKey; }
-static bool IsPercent(const PascalOption *o) { return !o->values[0] && !IsScript(o); }
+/* Not a setting, but something to do. */
+static bool IsReset(const PascalOption *o) { return o->key == kResetKey; }
+static bool IsPercent(const PascalOption *o) { return !o->values[0] && !IsScript(o) && !IsReset(o); }
 
 static int Stored(const PascalOption *o) {
   const int *value = PascalConfig_Find(o->key);
@@ -230,7 +239,12 @@ static int After(const PascalOption *o, int by, bool around) {
 const char *PascalOption_Label(const PascalOption *o) { return o->label; }
 
 const char *PascalOption_Value(const PascalOption *o) {
-  static char percent[16];
+  static char percent[24];
+  if (IsReset(o)) {
+    if (!PascalControls_Changes()) return "Nothing changed";
+    snprintf(percent, sizeof(percent), "%d changed", PascalControls_Changes());
+    return percent;
+  }
   if (IsScript(o)) {
     const char *names[kPascalMaxChoices];
     PascalScriptChoice_List(names);
@@ -257,10 +271,10 @@ const char *PascalOptions_Losses(void) {
   return text;
 }
 
-const char *PascalOption_Help(const PascalOption *o) {
+static const char *HelpOf(const PascalOption *o) {
   if (IsScript(o))
     return PascalPlayerFile_Refused() ? PascalPlayerFile_Refused()
-           : "Play in Japanese or with an English translation. Press T to switch between the two. More translations "
+           : "Play in Japanese or with an English translation. Press {Language} to switch between the two. More translations "
              "appear here once you add their files.";
   if (IsRun(o) && PascalRun_IsNuzlocke() && PascalRun_Lost()) {
     static char text[400];
@@ -283,6 +297,8 @@ const char *PascalOption_Help(const PascalOption *o) {
   return help;
 }
 
+const char *PascalOption_Help(const PascalOption *o) { return PascalControls_Fill(HelpOf(o)); }
+
 const char *PascalOption_Blocked(const PascalOption *o) {
   static const char kWide[] = "Widescreen only";
   if (IsRun(o) && !PascalRun_IsNuzlocke()) {
@@ -299,26 +315,34 @@ const char *PascalOption_Blocked(const PascalOption *o) {
 }
 
 bool PascalOption_CanStep(const PascalOption *o, int by) {
-  return !PascalOption_Blocked(o) && After(o, by, false) != Now(o);
+  return !IsReset(o) && !PascalOption_Blocked(o) && After(o, by, false) != Now(o);
 }
 
 bool PascalOption_Step(const PascalOption *o, int by, bool around) {
   if (PascalOption_Blocked(o)) return false;
+  if (IsReset(o)) {
+    if (!around) return false;
+    PascalControls_Reset();
+    return true;
+  }
   const int now = Now(o), next = After(o, by, around);
   if (next == now) return false;
   if (IsScript(o)) PascalScriptChoice_Set(next);
   else PascalConfig_Set(o->key, next);
+  if (o->key == kLayoutKey) PascalControls_LayoutChanged();
   if (IsRun(o) && next) PascalRun_BeginNuzlocke();
   else if (IsRun(o)) PascalRun_EndNuzlocke();
   return true;
 }
 
 const char *PascalOption_Question(const PascalOption *o) {
+  if (IsReset(o)) return PascalControls_Changes() ? "Restore the default keys, buttons and controller layout?" : NULL;
   return IsRun(o) && PascalRun_IsNuzlocke()
       ? "Turn this Nuzlocke run into a standard game? This also changes its saves, and you cannot undo it." : NULL;
 }
 
 bool PascalOption_IsOff(const PascalOption *o) {
+  if (IsReset(o)) return !PascalControls_Changes();
   if (o->key == kDifficultyKey) return Now(o) == kPascalDifficulty_Normal;
   return !IsScript(o) && !IsPercent(o) && !Now(o);
 }

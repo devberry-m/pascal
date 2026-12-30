@@ -26,8 +26,41 @@ class ScanTest(unittest.TestCase):
 
     def test_rejects_personal_details_and_saves(self):
         self.assertTrue(found('a.txt', b'/home/' + b'somebody/x'))
+        self.assertTrue(found('a.txt', b'C:/Users/' + b'somebody/work'))
+        self.assertTrue(found('a.bin', b'MZ\0' + ('C:/Users/' + 'somebody/work').encode('utf-16-le')))
         self.assertTrue(found('a.txt', b'somebody' + b'@example.com'))
+        self.assertTrue(found('a.txt', ('\ufeffsomebody' + '@example.com').encode('utf-16')))
+        self.assertTrue(found('src/t.c', ('\ufeff' + '\u3042\u3044').encode('utf-16')))
         self.assertTrue(found('save.srm', b''))
+
+    def test_rejects_macho_and_fn_generated_symbols_and_nested_archives(self):
+        import io
+        import zipfile
+
+        self.assertTrue(found('game', b'\xcf\xfa\xed\xfe\0_bank_0F_82AA_M1X0\0'))
+        self.assertTrue(found('game', b'\xca\xfe\xba\xbf\0_Fn_0A_8000_M0X0\0'))
+        self.assertTrue(found('snesrecomp/bin/snesrecomp-analyze', b'\x7fELF\0/home/' + b'somebody/src\0'))
+
+        with tempfile.TemporaryDirectory() as folder:
+            apk = Path(folder) / 'pascal-test.apk'
+            inner_buf = io.BytesIO()
+            with zipfile.ZipFile(inner_buf, 'w') as inner:
+                inner.writestr('src/gen/bank00_v2.c', b'x')
+            with zipfile.ZipFile(apk, 'w') as outer:
+                outer.writestr('AndroidManifest.xml', b'manifest')
+                outer.writestr('assets/content.zip', inner_buf.getvalue())
+            scanned = dict(scan.contents(apk, False))
+            self.assertIn('assets/content.zip!/src/gen/bank00_v2.c', scanned)
+            self.assertIn('code generated from the ROM',
+                          found('assets/content.zip!/src/gen/bank00_v2.c',
+                                scanned['assets/content.zip!/src/gen/bank00_v2.c']))
+
+    def test_keeps_the_addresses_in_license_texts(self):
+        address = b'somebody' + b'@example.com'
+        self.assertEqual(list(found('assets/content.zip!/licenses/SDL3.txt', address)), [])
+        self.assertEqual(list(found('OFL.txt', address)), [])
+        self.assertTrue(found('licenses.txt.c', b'/home/' + b'somebody/x'))
+        self.assertTrue(found('docs/SDL3.txt', address))
 
     def test_rejects_japanese_text_in_source_and_script_files(self):
         kana = '\u3042\u3044'.encode('utf-8')

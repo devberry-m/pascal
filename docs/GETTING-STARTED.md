@@ -14,7 +14,7 @@
    - **Windows:** Everything needed to compile is bundled inside the zip. Unpack it to a folder with only plain English letters in its path, such as `C:\Pascal`. The build tools cannot read Japanese or accented letters there. Your ROM can be in any folder.
    - **Disk space:** The game itself is about 35 MB. The download also includes the compiler that builds it from your ROM, so allow about **1.3 GB** in all on Windows and Linux.
 2. **Launch `pascal`** (`pascal.exe` on Windows) and select your clean, unpatched **Japanese revision 1.0 ROM** (`.sfc` or `.smc`, `1,572,864` bytes, unheadered).
-   - If your cartridge dump is stored inside a `.zip` or carries an old 512-byte `.smc` copier header (`1,573,376` bytes), unpack it or run `python3 tools/verify_rom.py /path/to/your-dump` first. It leaves your original file untouched and writes a clean unheadered copy to `~/.cache/pascal/stock-j10.sfc`.
+   - If your cartridge dump is stored inside a `.zip` or carries an old 512-byte `.smc` copier header (`1,573,376` bytes), unpack it or run `python3 tools/verify_rom.py /path/to/your-dump` first (on Windows without Python installed, run `toolchain\python\python.exe tools\verify_rom.py C:\path\to\your-dump`). It leaves your original file untouched and writes a clean unheadered copy to `~/.cache/pascal/stock-j10.sfc`.
    - *(Optional)* If you also want to play with the official iOS script, the Aeon Genesis fan translation or Orden's bug-fix patch, open **Mods › Other English scripts** in the launcher and point it at the patch or app files you own (see **[Translations & Script Patches](TRANSLATIONS.md)**).
 3. **Click `Generate & rebuild…`.** Pascal analyzes your ROM, emits C sources locally, compiles your playable executable into `build/` (taking roughly **2–5 minutes** once) and opens the launcher again. Click **PLAY**.
    - **If the build fails on Windows**, the window stays open and shows the error. The whole log is in `build\snesrecomp_rebuild.log`. Please attach it when you report the problem.
@@ -41,7 +41,7 @@ The app needs **Android 9 or later**. It holds no game data either, but there is
 - **Without one:** buttons appear on the screen, with **Heal**, **Map**, **Database** and **Settings** at the top. Settings, pages and menus of the wide screen can also be tapped directly. The buttons go away when you use a controller and come back when you touch the picture.
 - **On a tablet,** hold it sideways with **Auto-rotate** switched on. Large screens let you turn the game upright, where it only fills a strip at the top.
 - **Android's Back** opens and closes Pascal's settings, as **`Esc`** does.
-- **Two screens, as on the AYN Thor:** with the wide screen, the lower one shows the map while you explore, and menus, lists, answers and enemy info when they matter. All of it can be tapped. This comes on by itself on such handhelds; **Display › Second screen** turns it off, or on for other second screens such as a monitor. If the controller stops responding, touch the upper screen once: Android sends its buttons to the screen used last. This layout was built with a simulated second screen and has not been tested on an AYN Thor yet. If you have one, please tell us how it runs in [Issue #1](https://github.com/devberry-m/pascal/issues/1).
+- **Two screens, as on the AYN Thor:** with the wide screen, the lower one shows the map while you explore, and menus, lists, answers and enemy info when they matter. All of it can be tapped. This comes on by itself on such handhelds; **Display › Second screen** turns it off, or on for other second screens such as a monitor. If the controller stops responding, touch the upper screen once: Android sends its buttons to the screen used last. A player has tried it on an AYN Thor Pro. If something looks wrong on yours, please tell us in [Issue #1](https://github.com/devberry-m/pascal/issues/1).
 - **Your saves** are in `Android/data/io.github.devberry_m.pascal/files/saves`, which a computer can reach over USB on most devices. **Import** in the launcher takes a `.srm` from another device. Android asks whether to keep the app's data when you uninstall it; copy your saves first to be safe.
 
 ---
@@ -53,7 +53,7 @@ The app needs **Android 9 or later**. It holds no game data either, but there is
 *Shin Megami Tensei* opens with a slow, atmospheric buildup across early-90s Kichijoji before the full party, demon fusion and Tokyo's larger conflicts open up. If you want to test Pascal's wide-screen interface, Compendium, maps or script options right away, or check your controller and display setup without touching your own campaign, click **Demo sandbox** on the first-start screen (or anytime under **`Esc`**).
 
 - **Where you start:** Tokyo's Shinjuku Terminal. The Heroine has just joined, your alignment is **Neutral**, and **both Gotou and Ambassador Thorman (Thor) are still ahead** so you can explore Shinjuku Mall, visit shops and the Cathedral of Shadows or push into the story split yourself.
-- **Ready-to-play party:** Level 20 humans and demons with four allies summoned, four more waiting in your COMP stock, `¥50,000` and `6,000 MAG`.
+- **Ready-to-play party:** Level 20 humans and level 8 to 19 demons with four allies summoned, four more waiting in your COMP stock, `¥50,000` and `6,000 MAG`.
 - **Completely isolated:** Sandbox saves and save states live in `saves/sandbox/`, and any settings tweaks you test inside the sandbox revert to your personal configuration the moment you choose **Leave sandbox** under **`Esc`** (while **Start over** resets sandbox slot 1 back to the fresh Shinjuku save).
 
 ---
@@ -65,7 +65,7 @@ Presets are convenient starting profiles. Nothing is permanently tied to a save 
 | Preset | Who It's For | What It Turns On |
 |---|---|---|
 | **Original** | Purists looking for an authentic 1992 Super Famicom run | Classic 4:3 aspect ratio, original menus, original text &amp; step speed, original spell bugs intact and all UI/map/intel additions turned off |
-| **Enhanced** | Players who want quality-of-life and interface improvements | **16:9 wide screen**, fast messages, self-drawing dungeon &amp; Tokyo maps, Demonic Compendium, fusion result previews, item/spell descriptions, sorted inventory, out-of-battle Quick Healing, returning to the title screen after saving &amp; quitting and fixes for 1992's broken buff/summon spells |
+| **Enhanced** | Players who want quality-of-life and interface improvements | **16:9 wide screen**, fast messages, self-drawing dungeon &amp; Tokyo maps, Demonic Compendium, fusion result previews, item/spell descriptions, sorted inventory, out-of-battle Quick Healing, returning to the title screen after saving &amp; quitting and fixes for 1992's broken buff/summon spells and gameplay bugs |
 | **Experimental** | Players who also want modern navigation &amp; route transparency | Everything in **Enhanced**, plus **Enemy info (`Known`)**, the **Quest log**, point-and-go **Auto-walk**, faster dungeon movement and **Law / Chaos** alignment indicators on story choices |
 | **Custom** | Anyone mixing and matching their own setup | Starts from *Enhanced* for a brand-new player (or from your current settings) and opens the **`Esc`** settings menu immediately |
 
@@ -85,11 +85,12 @@ Presets are convenient starting profiles. Nothing is permanently tied to a save 
 | **Alignment choice markers** | Off | Off | **Gauge and answers** *(Law / Chaos tags)* |
 | **Quest log &amp; Auto-walk** | Off | Off | **On** |
 | **Broken 1992 spells (`Sukukaja`, `Sabbatmaon`, etc.)** | Off (original bugs) | **On** | **On** |
+| **1992 gameplay bug fixes (`BugFixes`)** | Off (original behavior) | **On** | **On** |
 | **Damage forecast &amp; Negotiation hints** | Off | Off | Off |
 | **Damage, experience, money, encounter rate &amp; Magnetite upkeep** | 100% (1992) | 100% (1992) | 100% (1992) |
 
 > [!NOTE]
-> **What presets never overwrite:** Your **Language / Script**, **Controller button layout** (`A confirms` vs `Super Famicom`), **HD sprites**, everything under **[Challenge](CHALLENGE-MODE.md)** and all four **Accessibility** options (*Less flashing*, *Readable font*, *Speech*, *High contrast*) are independent. Switching between *Original*, *Enhanced* and *Experimental* leaves them untouched.
+> **What presets never overwrite:** Your **Language / Script**, **Controller button layout** (`A confirms` vs `Super Famicom`), **HD sprites**, **Menu sounds**, everything under **[Challenge](CHALLENGE-MODE.md)** and all four **Accessibility** options (*Less flashing*, *Readable font*, *Speech*, *High contrast*) are independent. Switching between *Original*, *Enhanced* and *Experimental* leaves them untouched.
 
 ---
 
@@ -99,7 +100,7 @@ Presets are convenient starting profiles. Nothing is permanently tied to a save 
 
 Press **`Esc`** on the keyboard, or the **Guide** button or **Right Stick Click (`R3`)** on a controller, to open Pascal's settings at any moment.
 
-- **Seven organized tabs** (*Display · Comfort · Intel · Challenge · Rules · Accessibility · Language*): switch tabs with **`Q` / `E`**, **shoulder buttons (`L` / `R`)** or the **mouse**.
+- **Eight organized tabs** (*Display · Comfort · Intel · Challenge · Rules · Controls · Accessibility · Language*): switch tabs with **`Q` / `E`**, **shoulder buttons (`L` / `R`)** or the **mouse**.
 - **Live game preview:** A live miniature view of your current scene updates immediately as you flip options so you can see layout, font, contrast and HUD changes before closing the menu.
 - **Clear explanations:** If an option doesn't apply in your current view (for example, wide-screen panels while you're on the Original screen or one of the Classic ones, or the options of those screens while you're on the wide one), it grays out and tells you why. Any setting you've customized away from your base preset carries a subtle marker.
 - **Restart game:** Press twice within three seconds to warm-reset back to the title screen without closing the window (unsaved progress since your last terminal save is discarded, just like resetting the console).
@@ -108,14 +109,14 @@ Press **`Esc`** on the keyboard, or the **Guide** button or **Right Stick Click 
 
 ## Controls & Shortcuts
 
-Game button bindings can be customized in the pre-game launcher (`config.ini`). Out of the box, SNES buttons map to **Arrow keys**, **`X`** (Confirm / A), **`Z`** (Cancel / B), **`S`** (X), **`A`** (Y), **`C`** (L), **`V`** (R), **`Enter`** (Start) and **`Right Shift`** (Select).
+You can change every key and button below while you play: see **[Changing Keys and Buttons](#changing-keys-and-buttons)**. The tables list the defaults. SNES buttons map to **Arrow keys**, **`X`** (Confirm / A), **`Z`** (Cancel / B), **`S`** (X), **`A`** (Y), **`C`** (L), **`V`** (R), **`Enter`** (Start) and **`Right Shift`** (Select).
 
 ### Pascal Controls
 
 | Action | Keyboard | Controller | Availability |
 |---|---|---|---|
 | **Open Pascal Settings** | **`Esc`** | **Guide** or **Right Stick Click (`R3`)** | Everywhere |
-| **Confirm / Cancel** | **`X`** / **`Z`** *(`Enter` / `Esc` in Pascal pages)* | **A / Cross** confirm, **B / Circle** cancel *(swappable under `Comfort › Controller layout`)* | Everywhere |
+| **Confirm / Cancel** | **`X`** / **`Z`** *(`Enter` / `Esc` in Pascal pages)* | **A / Cross** confirm, **B / Circle** cancel *(swappable under `Controls › Controller layout`)* | Everywhere |
 | **Open Game Camp Menu** | **`X`** *(while walking)* | **Y / Triangle** *(or confirm button while walking)* | Exploration |
 | **Toggle Japanese / English** | **`T`** | – | Everywhere, even mid-dialogue |
 | **Open 5-Page Database** | **`B`** | **Right Trigger (`R2` / `ZR`)** | Wide screen |
@@ -127,8 +128,31 @@ Game button bindings can be customized in the pre-game launcher (`config.ini`). 
 | **Quick Heal Party** | **`D`** | **Left Stick Click (`L3`)** | Wide screen, out of battle |
 | **Status: Party ↔ Reserves / Prev ↔ Next Member** | **`C`** / **`V`** | **L** / **R** shoulder buttons | Wide-screen Status |
 | **Toggle Status Bar** | **`H`** | – | Original and Classic screens |
+| **Hold for 1.5x, 2x or 3x Speed** | Your choice | Your choice | While playing |
+| **Toggle 1.5x, 2x or 3x Speed** | Your choice | Your choice | While playing |
 | **Save PNG Screenshot** | **`I`** *(or `Print Screen`)* | **Select + L** *(or controller `Share` button)* | Everywhere (`captures/`) |
 | **Start / Stop 60 fps MP4 Video** | **`O`** | **Select + L3** *(left stick click)* | Everywhere (`captures/`, requires `ffmpeg`) |
+
+### Changing Keys and Buttons
+
+<img src="images/controls.png" alt="The Controls tab in the settings, listing every action with its key and its controller button" width="840">
+
+Open **`Esc` › Controls**. Every action has one key and one controller button, from the game's own buttons to save states.
+
+1. Choose the action, then **Keyboard** or **Controller** with **Left** and **Right**.
+2. Press **`Enter`** (or the confirm button) and then the key or button you want. You can also click it with the mouse.
+
+- **Combinations:** hold **`Ctrl`**, **`Alt`** or **`Shift`** and press a key, or hold **Select** and press a button, such as **Select + R2**. The game's own buttons take single keys and buttons only.
+- **Already in use:** the two actions swap, and the settings tell you what changed.
+- **Removing:** press **`Delete`**, or the game's X button on a controller (**Y / Triangle** by default).
+- **Starting over:** **Reset to defaults** at the top restores all keys, all buttons and the controller layout. It asks first.
+- **Always available:** **Settings** always keeps a key and a button. The arrow keys, **`Enter`** and **`Esc`** always work in menus, and the **Guide** button always opens the settings.
+
+Changed keys and buttons have a gold mark. Hints on the screen show your own choice. Presets never change your controls.
+
+### Playing Faster
+
+Give **1.5x**, **2x** or **3x** speed a key or button under **`Esc` › Controls › Speed**. **Hold** lasts as long as you hold it. **Toggle** switches it on and off, and another speed takes over directly. The screen shows the speed while it is on. Music and sounds keep their tempo and pitch, and the settings, the Database and the map are not affected.
 
 ### Framework Hotkeys (`snesrecomp`)
 

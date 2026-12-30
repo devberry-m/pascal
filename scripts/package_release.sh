@@ -117,13 +117,13 @@ if cache.is_file():
 
 for folder in {exe_dir, build_dir}:
     for item in folder.iterdir():
-        if not item.is_file():
+        if not (item.is_file() or item.is_symlink()):
             continue
         name = item.name.lower()
         if name.endswith((".dll", ".dylib")) or ".so" in name:
             dst = clean_dir / item.name
-            if not dst.exists():
-                shutil.copy2(item, dst)
+            if not dst.exists() and not dst.is_symlink():
+                shutil.copy2(item, dst, follow_symlinks=False)
 
 sub_env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
 ui_tracked = set(
@@ -207,6 +207,7 @@ bash "$STAGER" \
   --exe-name pascal \
   --zip-prefix pascal \
   --display-name "Pascal" \
+  --runtime-dir icons \
   --rom-hint "the stock Japanese 1.0 cartridge, without a copier header" \
   --rom-sha256 "$ROM_SHA256" \
   --rom-crc32 "$ROM_CRC32" \

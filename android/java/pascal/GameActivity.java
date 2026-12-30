@@ -14,6 +14,7 @@ import android.view.Surface;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -21,6 +22,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -32,7 +34,8 @@ public final class GameActivity extends SDLActivity implements DisplayManager.Di
     private static final String TAG = "Pascal";
     private TouchPad pad;
     private LowerScreen lower;
-    private boolean lowerWanted, started;
+    private boolean lowerWanted, started, resumed, choosing;
+    private final Runnable focusGrabber = this::takeFocus;
 
     static native void lowerSurface(Surface surface);
     static native void lowerTap(float x, float y);
@@ -48,17 +51,22 @@ public final class GameActivity extends SDLActivity implements DisplayManager.Di
 
     @Override
     protected void onCreate(Bundle state) {
-        // Saves and settings lie where the player can reach them over USB.
+        // Saves and settings lie where the player can reach them over USB; picked ROM/patch copies stay in getFilesDir.
+        File privateFolder = getFilesDir();
         File folder = getExternalFilesDir(null);
-        if (folder == null) folder = getFilesDir();
+        if (folder == null) folder = privateFolder;
         try {
             unpack(folder);
         } catch (IOException | PackageManager.NameNotFoundException e) {
             Log.e(TAG, "The game's files could not be written", e);
+            Toast.makeText(this, "Pascal could not unpack its data files: check free storage.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
         }
         super.onCreate(state);
         if (mLayout == null) return;
         nativeSetenv("SNESRECOMP_DATA_DIR", folder.getPath());
+        if (privateFolder != null) nativeSetenv("SNESRECOMP_PRIVATE_DIR", privateFolder.getPath());
         if (hasLowerScreen()) nativeSetenv("PASCAL_LOWER_SCREEN", "1");
         pad = new TouchPad(this);
         mLayout.addView(pad, new android.widget.RelativeLayout.LayoutParams(-1, -1));
@@ -86,16 +94,20 @@ public final class GameActivity extends SDLActivity implements DisplayManager.Di
         File stamp = new File(folder, ".unpacked");
         if (stamp.exists() && version.equals(new String(Files.readAllBytes(stamp.toPath()), StandardCharsets.UTF_8)))
             return;
+        Files.deleteIfExists(stamp.toPath());
         byte[] buffer = new byte[65536];
         try (InputStream asset = getAssets().open("content.zip"); ZipInputStream zip = new ZipInputStream(asset)) {
             for (ZipEntry entry; (entry = zip.getNextEntry()) != null; ) {
+                if (entry.isDirectory()) continue;
                 File file = new File(folder, entry.getName());
                 if (!file.getCanonicalPath().startsWith(folder.getCanonicalPath() + File.separator))
                     throw new IOException(entry.getName());
                 file.getParentFile().mkdirs();
-                try (FileOutputStream out = new FileOutputStream(file)) {
+                File part = new File(file.getParentFile(), "." + file.getName() + ".part");
+                try (FileOutputStream out = new FileOutputStream(part)) {
                     for (int n; (n = zip.read(buffer)) > 0; ) out.write(buffer, 0, n);
                 }
+                Files.move(part.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
         }
         Files.write(stamp.toPath(), version.getBytes(StandardCharsets.UTF_8));
@@ -109,8 +121,22 @@ public final class GameActivity extends SDLActivity implements DisplayManager.Di
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        resumed = true;
+    }
+
+    @Override
+    protected void onPause() {
+        resumed = false;
+        if (pad != null) pad.removeCallbacks(focusGrabber);
+        super.onPause();
+    }
+
+    @Override
     protected void onStop() {
         started = false;
+        if (pad != null) pad.removeCallbacks(focusGrabber);
         placeLower();
         super.onStop();
     }
@@ -136,6 +162,15 @@ public final class GameActivity extends SDLActivity implements DisplayManager.Di
         if (event.getAction() == KeyEvent.ACTION_UP) onNativeKeyUp(KeyEvent.KEYCODE_ESCAPE);
         else if (event.getRepeatCount() == 0) onNativeKeyDown(KeyEvent.KEYCODE_ESCAPE);
         return true;
+    }
+
+    /** Called while the system file picker is open so focus stays with it. */
+    @SuppressWarnings("unused")
+    private void setChoosing(boolean on) {
+        runOnUiThread(() -> {
+            choosing = on;
+            if (on && pad != null) pad.removeCallbacks(focusGrabber);
+        });
     }
 
     /** Called by the game when either changes. */
@@ -180,12 +215,13 @@ public final class GameActivity extends SDLActivity implements DisplayManager.Di
                 && lower.isShowing()) return;
         if (lower != null) lower.dismiss();
         lower = null;
+        if (pad != null) pad.removeCallbacks(focusGrabber);
         if (display == null) return;
         try {
             LowerScreen screen = new LowerScreen(this, display);
             screen.show();
             lower = screen;
-            pad.postDelayed(this::takeFocus, 1000);
+            if (!choosing && pad != null) pad.postDelayed(focusGrabber, 1000);
         } catch (WindowManager.InvalidDisplayException | WindowManager.BadTokenException e) {
             Log.w(TAG, "The second screen cannot be used", e);
         }
@@ -193,7 +229,11 @@ public final class GameActivity extends SDLActivity implements DisplayManager.Di
 
     /** Buttons go to one screen only. A screen that is new has its own list of apps, which takes them unseen. */
     private void takeFocus() {
-        if (started && lower != null && !hasWindowFocus()) startActivity(new Intent(this, GameActivity.class));
+        if (started && resumed && !choosing && !isInMultiWindowMode() && lower != null && !hasWindowFocus()) {
+            Intent focus = new Intent(this, GameActivity.class);
+            focus.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(focus);
+        }
     }
 
     @Override

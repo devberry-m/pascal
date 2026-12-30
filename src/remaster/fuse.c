@@ -124,19 +124,25 @@ static void DrawPartners(PascalFrame *f, const PascalFusionScreen *s, float x, f
 
 /* The list to draw. The game writes one line by line and takes it away again in the same manner; here the one that was
  * there stays until the next is complete. NULL while there is none, and *opens if the house is on its way to one. */
+static PascalFusionScreen s_shown;
+static bool s_any;
+
+void PascalUi_ForgetFusion(void) {
+  memset(&s_shown, 0, sizeof(s_shown));
+  s_any = false;
+}
+
 static const PascalFusionScreen *TheList(const PascalPage *page, bool *opens) {
-  static PascalFusionScreen shown;
-  static bool any;
   PascalFusionScreen now;
   bool choosing;
   *opens = PascalFusion_Opens(&choosing) && (choosing || (page->screen == kPascalScreen_Other && page->empty));
   if (PascalFusion_Screen(&now) && now.stage <= kPascalFusionStage_Third && now.cursor >= 0 &&
       now.cursor < now.row_count) {
-    if (now.waits || !any || now.stage != shown.stage) shown = now;
-    return any = true, &shown;
+    if (now.waits || !s_any || now.stage != s_shown.stage) s_shown = now;
+    return s_any = true, &s_shown;
   }
-  any = any && choosing;
-  return any ? &shown : NULL;
+  s_any = s_any && choosing;
+  return s_any ? &s_shown : NULL;
 }
 
 bool PascalUi_Fusion(PascalFrame *f) {

@@ -215,10 +215,11 @@ def step(line, m, x):
             bits, value = int(match[1], 16), int(line.op == "SEP")
             return value if bits & 0x20 else m, value if bits & 0x10 else x
         width = {"b": 1, "w": 0}.get(line.size)
-        if line.op in A_IMMEDIATE:
-            return width, x
-        if line.op in X_IMMEDIATE:
-            return m, width
+        if width is not None:
+            if line.op in A_IMMEDIATE:
+                return width, x
+            if line.op in X_IMMEDIATE:
+                return m, width
     return m, x
 
 
@@ -367,9 +368,14 @@ def check_rom(dasm, rom):
             continue
         opcode, length = opcodes[line.op]
         if line.op in ("REP", "SEP"):
-            value = int(line.immediate().lstrip("$"), 16)
+            imm = line.immediate()
+            value = int(imm.lstrip("$"), 16) if imm and re.fullmatch(r"\$?[0-9A-Fa-f]+", imm) else None
         elif line.arg.startswith("("):
-            opcode, value = 0x6C, int(line.arg.strip("()$"), 16)
+            opcode = 0x6C
+            inner = line.arg.strip("()")
+            value = dasm.resolve(inner, line.scope)
+            if value is None and re.fullmatch(r"\$?[0-9A-Fa-f]+", inner):
+                value = int(inner.lstrip("$"), 16)
         else:
             value = dasm.target(line)
         if value is None:

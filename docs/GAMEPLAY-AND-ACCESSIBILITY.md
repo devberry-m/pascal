@@ -67,11 +67,19 @@ Found under **`Esc` › Comfort**:
 - **Faster walking (`FastSteps`: `Off` · `On`):** Doubles forward walking and 90-degree turning speed inside first-person dungeons without altering overworld Tokyo movement.
 - **Quick healing (`QuickHeal`, hotkey `D` or `Left Stick Click L3`, wide screen):** While standing or walking outside combat, one press cures curable ailments first and then heals wounded party members using your party's **most MP-efficient healing spells**. It never wastes items, never revives `DEAD`/`DYING` allies and explains clearly if nobody has MP or wounds are too minor to justify a spell.
 - **Auto-sort items (`SortItems`: `Off` · `On`):** Automatically keeps your inventory neatly grouped in the game's canonical equipment and consumable order.
+- **After saving (`TitleAfterSave`: `Original` · `Title screen`):** When a terminal asks *"Continue the game?"* after saving and you answer **No**, the 1992 cartridge prints *"Please turn off the power"* and halts forever. **Title screen** returns cleanly to the title screen instead.
+- **Key hints (`KeyHints`, wide screen):** Shows subtle shortcut prompts along the bottom-left while exploring dungeons, automatically switching between keyboard keys and controller icons when a gamepad is active. On the naming screen it shows which button leads to A to Z.
+- **Menu sounds (`MenuSounds`):** The settings, the database and the map use the game's own sounds for moving, confirming and cancelling. They follow the volume, and the game's music continues where it stopped when you close the settings. Turn them off under **Comfort › Menu sounds**.
+
+### Controls
+
+Found under **`Esc` › Controls**:
+
+- **Keys and buttons:** Every key and controller button can be changed, including those for save states, rewind and the window. **Reset to defaults** restores them all. See **[changing keys and buttons](GETTING-STARTED.md#changing-keys-and-buttons)**.
+- **1.5x, 2x and 3x speed:** Runs the whole game faster while you hold a key or button, or until you press it again. Useful for long walks or fights you have seen before. The picture stays at 60 frames per second, and music and sounds keep their normal tempo and pitch. The framework's fast-forward (`Tab`) is different: it runs as fast as your computer can and mutes the sound.
 - **Controller button layout (`PadLayout`: `A confirms` · `Super Famicom`):**
   - *A confirms* (default): Bottom face button (**A / Cross**) confirms, right face button (**B / Circle**) cancels and top face button (**Y / Triangle**) opens the camp menu while walking.
   - *Super Famicom*: Classic Japanese layout where right (**B / Circle**) confirms and bottom (**A / Cross**) cancels.
-- **After saving (`TitleAfterSave`: `Original` · `Title screen`):** When a terminal asks *"Continue the game?"* after saving and you answer **No**, the 1992 cartridge prints *"Please turn off the power"* and halts forever. **Title screen** returns cleanly to the title screen instead.
-- **Key hints (`KeyHints`, wide screen):** Shows subtle shortcut prompts along the bottom-left while exploring dungeons, automatically switching between keyboard keys and controller icons when a gamepad is active. On the naming screen it shows which button leads to A to Z.
 
 ---
 

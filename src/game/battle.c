@@ -238,12 +238,13 @@ typedef struct Blow {
   bool warded;
   int code;           /* how the target takes it */
   int hit;            /* chance in 256 */
-  int damage;         /* 0 means none or 1, evenly, unless there is an ailment too */
+  int damage;         /* 0 means none or `graze`, evenly, unless there is an ailment too */
+  int graze;          /* what a 1-point graze roll scales to under difficulty */
   int ailment;        /* bits */
   int ailment_chance; /* in 256 */
   bool ails_only;     /* no damage at all */
   bool dims;          /* only takes accuracy */
-  bool grazes;        /* but 1 with the ailment, as the target defends */
+  bool grazes;        /* but `graze` with the ailment, as the target defends */
 } Blow;
 
 static bool ReadMove(int attacker, PascalAttack attack, int id, Move *out) {
@@ -276,8 +277,12 @@ static bool ReadMove(int attacker, PascalAttack attack, int id, Move *out) {
       out->skill = item ? ItemSkill(id) : id;
       if (!IsAttack(out->skill) || (item && !person)) return false;
       out->kind = RomPtr(kSkillKinds)[out->skill] & 15;
-      out->blows = SkillByte(out->skill, 2);
-      out->blows = out->blows & 0x80 ? kAlwaysHits : out->blows & 15;
+      if (item && out->skill >= kFirstTrick) {
+        out->blows = kAlwaysHits;
+      } else {
+        out->blows = SkillByte(out->skill, 2);
+        out->blows = out->blows & 0x80 ? kAlwaysHits : out->blows & 15;
+      }
       out->action = item ? kActItem : out->skill < kFirstTrick ? kActMagic : kActGun;
       return true;
     }
@@ -441,6 +446,8 @@ static void ReadBlow(int attacker, int target, const Move *move, Blow *out) {
   if (out->ails_only) {
     if (ward != kPascalFate_Lands && code == kTakesNothing) Stop(out, kPascalFate_Returns);
     out->grazes = !g_pascal_config.bug_fixes && out->ailment && Field(victim, kAction) & kActDefend;
+    if (out->grazes && out->fate != kPascalFate_NoEffect)
+      out->graze = PascalDifficulty_Damage(attacker, victim, 1);
     return;
   }
 
@@ -469,6 +476,8 @@ static void ReadBlow(int attacker, int target, const Move *move, Blow *out) {
   if (Field(victim, kAction) & kActDefend && (out->damage || !out->ailment))
     out->damage = out->damage ? (out->damage / 4 ? out->damage / 4 : 1) : 0;
   out->damage = PascalDifficulty_Damage(attacker, victim, out->damage);
+  if (!out->damage && out->fate != kPascalFate_NoEffect)
+    out->graze = PascalDifficulty_Damage(attacker, victim, 1);
 }
 
 /* ---- Forecasts ---- */
@@ -495,7 +504,7 @@ static void Describe(const Move *move, const Blow *blow, PascalForecast *out) {
                           .least = blow->damage, .most = blow->damage, .hit_chance = Percent(blow->hit),
                           .ailment = AilmentOf(blow->ailment), .ailment_chance = Percent(blow->ailment_chance),
                           .dims = blow->dims};
-  if (!blow->damage && (!blow->ails_only || blow->grazes) && blow->fate != kPascalFate_NoEffect) out->most = 1;
+  if (!blow->damage && blow->graze) out->most = blow->graze;
 }
 
 /* Of a blow that is struck: the HP it takes on average, and the chance that the fighter falls. */
@@ -504,11 +513,17 @@ static double Worth(int target, const Blow *blow, double *falls) {
   const int hp = Field(target, kHp);
   *falls = 0;
   if (blow->fate != kPascalFate_Lands) return 0;
-  const double damage = blow->damage ? blow->damage : blow->ails_only ? 0 : .5;
-  const double kills = blow->damage >= hp ? 1 : !blow->ails_only && !blow->damage && hp <= 1 ? .5 : 0;
+  double damage = 0, kills = 0;
+  if (blow->damage) {
+    damage = blow->damage < hp ? blow->damage : hp;
+    kills = blow->damage >= hp ? 1 : 0;
+  } else if (blow->graze) {
+    damage = .5 * (blow->graze < hp ? blow->graze : hp);
+    kills = blow->graze >= hp ? .5 : 0;
+  }
   const double strikes_down = blow->ailment & kFallen ? ailing : 0;
   *falls = hit * (1 - (1 - kills) * (1 - strikes_down));
-  return hit * (strikes_down * hp + (1 - strikes_down) * (damage < hp ? damage : hp));
+  return hit * (strikes_down * hp + (1 - strikes_down) * damage);
 }
 
 bool PascalBattle_PredictOn(int attacker, PascalAttack attack, int id, int target, PascalForecast *out) {
@@ -621,22 +636,27 @@ static void DrawTargets(const Targets *targets, bool party, double chance[PASCAL
 /* Blows of a sword stay on one enemy until it falls. Adds what they do in this order, times `weight`. */
 static void StrikeInOrder(const Targets *targets, const Blow *blows, const int *order, int row, double weight,
                           double *total, double *kills) {
-  double at[PASCAL_FOES + 1][kMostBlows + 1] = {{1}}; /* [enemies fallen][blows landed on the next] */
+  double at[PASCAL_FOES + 1][kMostBlows + 1] = {{1}}; /* [enemies fallen][damaging blows landed on the next] */
   for (int n = 1; n <= kMostBlows; n++) {
     const double comes = weight * ChanceOfBlows(row, n);
     double next[PASCAL_FOES + 1][kMostBlows + 1] = {{0}};
     if (comes <= 0) return;
     for (int k = 0; k < targets->living; k++) {
       const Blow *blow = &blows[order[k]];
-      const double hp = Field(targets->records[order[k]], kHp), damage = blow->damage ? blow->damage : .5;
-      const double hit = blow->fate == kPascalFate_Lands ? blow->hit / 256.0 : 0;
+      const double hp = Field(targets->records[order[k]], kHp);
+      const double step = blow->damage ? blow->damage : blow->graze;
+      const double hurts = (blow->fate == kPascalFate_Lands ? blow->hit / 256.0 : 0) * (blow->damage ? 1 : .5);
       for (int landed = 0; landed < n; landed++) {
-        const double p = at[k][landed], left = hp - landed * damage;
+        const double p = at[k][landed], left = hp - landed * step;
         if (p <= 0) continue;
-        next[k][landed] += p * (1 - hit);
-        *total += comes * p * hit * (damage < left ? damage : left);
-        if (left <= damage) next[k + 1][0] += p * hit, *kills += comes * p * hit;
-        else next[k][landed + 1] += p * hit;
+        if (step <= 0 || hurts <= 0) {
+          next[k][landed] += p;
+          continue;
+        }
+        next[k][landed] += p * (1 - hurts);
+        *total += comes * p * hurts * (step < left ? step : left);
+        if (left <= step) next[k + 1][0] += p * hurts, *kills += comes * p * hurts;
+        else next[k][landed + 1] += p * hurts;
       }
     }
     memcpy(at, next, sizeof(at));
@@ -772,10 +792,11 @@ static int ListEntry(int columns, int rows, int *index) {
   return *index < 256 ? Word(kList + 2 * *index) : kNothing;
 }
 
-/* A demon's Extra is one of its first two skills that are not spells. The game never takes a third. */
+/* A demon's Extra is one of its skills that are not spells: up to two in stock, or all three with BugFixes. */
 static void ReadExtra(int record, PascalBattle *out) {
-  int *const places[] = {&out->id, &out->other_id};
-  for (int i = 0, n = 0; i < 3 && n < 2; i++) {
+  int *const places[] = {&out->id, &out->other_id, &out->third_id};
+  const int limit = g_pascal_config.bug_fixes ? 3 : 2;
+  for (int i = 0, n = 0; i < 3 && n < limit; i++) {
     const int skill = Field(record, kSkillList + 2 * i);
     if (skill >= kFirstTrick && skill < kSkillsEnd) *places[n++] = skill;
   }
@@ -840,7 +861,7 @@ static void ReadMenu(PascalBattle *out) {
 
 bool PascalBattle_Read(PascalBattle *out) {
   memset(out, 0, sizeof(*out));
-  out->actor = out->id = out->other_id = out->target = -1;
+  out->actor = out->id = out->other_id = out->third_id = out->target = -1;
   if (!(g_ram[kBattleOn] & 0x40)) return false;
   const bool two = Word(kTwoGroups);
   bool any = false;

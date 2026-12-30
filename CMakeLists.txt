@@ -112,7 +112,9 @@ set(PASCAL_SOURCES
     src/ui/automap.c
     src/ui/canvas.c
     src/ui/capture.c
+    src/ui/controls.c
     src/ui/music.c
+    src/ui/sounds.c
     src/ui/menufont.c
     src/ui/menu_pad.c
     src/ui/name_hint.c
@@ -123,6 +125,7 @@ set(PASCAL_SOURCES
     src/ui/script_choice.c
     src/ui/settings_menu.c
     src/ui/speech.c
+    src/ui/speed.c
     src/ui/stat_preview.c
     src/ui/text.c
     src/ui/text_layer.c

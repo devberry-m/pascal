@@ -7,7 +7,6 @@
 #include <string.h>
 
 #include "common_rtl.h"
-#include "config.h"
 #include "config/runtime_config.h"
 #include "game/battle.h"
 #include "game/demons.h"
@@ -20,15 +19,17 @@
 #include "remaster/remaster.h"
 #include "sdl_compat.h"
 #include "ui/cells.h"
+#include "ui/controls.h"
 #include "ui/menu_pad.h"
 #include "ui/script.h"
 #include "ui/second_window.h"
 #include "ui/settings_menu.h"
+#include "ui/sounds.h"
 #include "ui/speech.h"
 
 typedef enum Tab { kTab_Map, kTab_Goals, kTab_Log, kTab_Demons, kTab_Fusion, kTabCount } Tab;
 typedef enum Key { kKey_Up, kKey_Down, kKey_Left, kKey_Right, kKey_Previous, kKey_Next, kKey_Close, kKey_Map,
-                  kKey_Book, kKey_Heal, kKey_Choose, kKeyCount } Key;
+                  kKey_Book, kKey_Choose, kKeyCount } Key;
 enum { kPad = 26, kRow = 46, kMostOthers = 256, kMostMarks = 128 };
 
 static struct {
@@ -130,16 +131,19 @@ static void Open(Tab tab) {
   s_book.pointing = false;
   FindOthers();
   s_book.row[kTab_Log] = 0;
+  PascalSounds_Play(kPascalSound_Confirm);
 }
 
 /* The next mark in reading order, or the one before. */
+static int PackSpot(int x, int y) { return ((y & 0xFF) << 8) | (x & 0xFF); }
+
 static void Jump(int by) {
   int best = -1, wrap = -1;
-  const int here = (s_book.py << 8 | s_book.px) * by;
+  const int here = PackSpot(s_book.px, s_book.py) * by;
   for (int i = 0; i < s_book.marks; i++) {
-    const int at = (s_book.mark[i].y << 8 | s_book.mark[i].x) * by;
-    if (at > here && (best < 0 || at < (s_book.mark[best].y << 8 | s_book.mark[best].x) * by)) best = i;
-    if (wrap < 0 || at < (s_book.mark[wrap].y << 8 | s_book.mark[wrap].x) * by) wrap = i;
+    const int at = PackSpot(s_book.mark[i].x, s_book.mark[i].y) * by;
+    if (at > here && (best < 0 || at < PackSpot(s_book.mark[best].x, s_book.mark[best].y) * by)) best = i;
+    if (wrap < 0 || at < PackSpot(s_book.mark[wrap].x, s_book.mark[wrap].y) * by) wrap = i;
   }
   if (best < 0) best = wrap;
   if (best >= 0) s_book.px = s_book.mark[best].x, s_book.py = s_book.mark[best].y;
@@ -167,7 +171,7 @@ static void Point(Key key) {
   if (s_book.py > s_book.bottom) s_book.py = s_book.bottom;
 }
 
-static void Press(Key key) {
+static void DoPress(Key key) {
   enum { kPage = 12 };
   int *row = &s_book.row[s_book.tab];
   if (s_book.tab == kTab_Map && s_book.pointing) {
@@ -197,6 +201,29 @@ static void Press(Key key) {
   }
 }
 
+/* The sounds of the game's own menus. A choice that is not possible sounds like going back there. Where a list ends is
+ * only known once it has been drawn, so a step through one is heard then. */
+static struct { bool stepped; int row; } s_sound;
+
+static void Press(Key key) {
+  const Tab tab = s_book.tab;
+  const bool pointing = s_book.pointing;
+  const int px = s_book.px, py = s_book.py, row = s_book.row[tab];
+  DoPress(key);
+  if (!s_book.open) PascalSounds_Play(key == kKey_Choose ? kPascalSound_Confirm : kPascalSound_Cancel);
+  else if (tab != s_book.tab) PascalSounds_Play(kPascalSound_Move);
+  else if (pointing != s_book.pointing) PascalSounds_Play(pointing ? kPascalSound_Cancel : kPascalSound_Confirm);
+  else if (pointing && key == kKey_Choose) PascalSounds_Play(kPascalSound_Cancel);
+  else if (pointing) PascalSounds_Play(px != s_book.px || py != s_book.py ? kPascalSound_Move : kPascalSound_None);
+  else if (key == kKey_Choose && tab == kTab_Demons) PascalSounds_Play(kPascalSound_Confirm);
+  else if (row != s_book.row[tab] && !s_sound.stepped) s_sound.stepped = true, s_sound.row = row;
+}
+
+static void SoundSteps(void) {
+  if (s_sound.stepped && s_sound.row != s_book.row[s_book.tab]) PascalSounds_Play(kPascalSound_Move);
+  s_sound.stepped = false;
+}
+
 /* ---- Input ---- */
 
 static bool Allowed(void) {
@@ -220,118 +247,48 @@ void PascalBook_Close(void) {
 bool PascalBook_CanShow(void) { return PascalConfig_IsWide() && PascalRemaster_Ready(); }
 
 bool PascalBook_HandleEvent(const union SDL_Event *event) {
-  if (event->type != SDL_KEYDOWN) return false;
-  const int key = SNESRECOMP_SDL_EVENT_KEY(*event), held = SNESRECOMP_SDL_EVENT_MOD(*event);
-  if (!s_book.open) {
-    if (event->key.repeat || !Allowed()) return false;
-    if (key == SDLK_b) Open(s_book.tab);
-    else if (key == SDLK_n && Offered(kTab_Map)) Open(kTab_Map);
-    else return false;
-    return true;
-  }
-  if (FindCmdForSdlKey(key, held) == kKeys_Fullscreen) return false;
-  if (held & (KMOD_CTRL | KMOD_ALT | KMOD_GUI)) return true;
-  switch (key) {
-    case SDLK_UP: Press(kKey_Up); break;
-    case SDLK_DOWN: Press(kKey_Down); break;
-    case SDLK_LEFT: Press(kKey_Left); break;
-    case SDLK_RIGHT: Press(kKey_Right); break;
-    case SDLK_q: Press(kKey_Previous); break;
-    case SDLK_e: Press(kKey_Next); break;
-    case SDLK_n: Press(kKey_Map); break;
-    case SDLK_RETURN: case SDLK_SPACE: if (!event->key.repeat) Press(kKey_Choose); break;
-    case SDLK_b: case SDLK_ESCAPE: if (!event->key.repeat) Press(kKey_Close); break;
+  if (event->type != SDL_KEYDOWN || !s_book.open) return false;
+  const bool again = event->key.repeat;
+  switch (PascalControls_ForKey(PascalControls_KeyOf(event), true)) {
+    case kPascalAction_Up: Press(kKey_Up); break;
+    case kPascalAction_Down: Press(kKey_Down); break;
+    case kPascalAction_Left: Press(kKey_Left); break;
+    case kPascalAction_Right: Press(kKey_Right); break;
+    case kPascalAction_Previous: Press(kKey_Previous); break;
+    case kPascalAction_Next: Press(kKey_Next); break;
+    case kPascalAction_Map: Press(kKey_Map); break;
+    case kPascalAction_Confirm: if (!again) Press(kKey_Choose); break;
+    case kPascalAction_Database: case kPascalAction_Cancel: if (!again) Press(kKey_Close); break;
+    case kPascalAction_Settings: if (!again) PascalMenu_Open(); break;
     default: break;
   }
   return true;
 }
 
-static bool s_pad, s_held;
+static bool s_held;
 bool PascalBook_KeysHeld(void) { return s_held; }
-bool PascalBook_PadThere(void) { return s_pad; }
 
-static bool Held(SDL_GameController *pad, int button) {
-  return button >= 0 && SDL_GameControllerGetButton(pad, (SDL_GameControllerButton)button) != 0;
-}
-
-/* What is written on the button that accepts, or goes back. */
-static const char *s_accept = "A", *s_back = "B", *s_upper = "X";
-const char *PascalBook_PadName(bool accept) { return accept ? s_accept : s_back; }
-
-/* The letter on the keyboard that does this, or NULL. */
-static const char *KeyFor(int command) {
-  static const char kKeys[26][2] = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
-                                    "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"};
-  for (int i = 0; i < 26; i++) if (FindCmdForSdlKey('a' + i, 0) == command) return kKeys[i];
-  return NULL;
-}
 const char *PascalBook_TurnName(bool next) {
-  if (s_pad) return next ? "R1" : "L1";
-  const char *key = KeyFor(kKeys_Controls + 10 + next);
-  return key ? key : next ? "R" : "L";
+  const char *name = PascalControls_Name(next ? kPascalAction_R : kPascalAction_L);
+  return name ? name : next ? "R" : "L";
 }
 const char *PascalBook_UpperName(void) {
-  if (PascalSecond_ShowsButtons()) return "X"; /* as the button on the touch screen is called */
-  const char *key = s_pad ? s_upper : KeyFor(kKeys_Controls + 8);
-  return key ? key : "X";
-}
-static const char *NameOf(SDL_GameController *pad, int button, const char *otherwise) {
-#if SNESRECOMP_SDL3
-  static const char *const kLabels[] = {NULL, "A", "B", "X", "Y", "Cross", "Circle", "Square", "Triangle"};
-  const int label = button < 0 ? 0 : (int)SDL_GetGamepadButtonLabel(pad, (SDL_GamepadButton)button);
-  if (label > 0 && label < (int)(sizeof(kLabels) / sizeof(kLabels[0]))) return kLabels[label];
-#endif
-  (void)pad;
-  static const char *const kUsual[] = {"A", "B", "X", "Y"};
-  return button >= 0 && button < 4 ? kUsual[button] : otherwise;
+  const char *name = PascalControls_Name(kPascalAction_X);
+  return name && !PascalSecond_ShowsButtons() ? name : "X"; /* as the button on the touch screen is called */
 }
 
-/* The pads the host has opened. Not all have a player number. */
-static int Pads(SDL_GameController **pads, int max) {
-  int count = 0, all = 0;
-#if SNESRECOMP_SDL3
-  SDL_JoystickID *ids = SDL_GetGamepads(&all);
-  for (int i = 0; ids && i < all && count < max; i++)
-    if ((pads[count] = SDL_GetGamepadFromID(ids[i]))) count++;
-  SDL_free(ids);
-#else
-  all = SDL_NumJoysticks();
-  for (int i = 0; i < all && count < max; i++)
-    if ((pads[count] = SDL_GameControllerFromInstanceID(SDL_JoystickGetDeviceInstanceID(i)))) count++;
-#endif
-  return count;
-}
-
-/* The host keeps gamepad events to itself, so look at the pads. A held direction repeats. */
+/* Looks at the controllers, for a held direction repeats. */
 void PascalBook_Poll(void) {
-  enum { kFirst = 400, kNext = 70, kPulled = 16000, kMaxPads = 8 };
-  static const struct { SDL_GameControllerButton button; Key key; } kButtons[] = {
-    {SDL_CONTROLLER_BUTTON_DPAD_UP, kKey_Up}, {SDL_CONTROLLER_BUTTON_DPAD_DOWN, kKey_Down},
-    {SDL_CONTROLLER_BUTTON_DPAD_LEFT, kKey_Left}, {SDL_CONTROLLER_BUTTON_DPAD_RIGHT, kKey_Right},
-    {SDL_CONTROLLER_BUTTON_LEFTSHOULDER, kKey_Previous}, {SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, kKey_Next}};
+  enum { kFirst = 400, kNext = 70 };
+  static const PascalAction kActions[kKeyCount] = {
+    [kKey_Up] = kPascalAction_Up, [kKey_Down] = kPascalAction_Down, [kKey_Left] = kPascalAction_Left,
+    [kKey_Right] = kPascalAction_Right, [kKey_Choose] = kPascalAction_Confirm, [kKey_Close] = kPascalAction_Cancel,
+    [kKey_Previous] = kPascalAction_Previous, [kKey_Next] = kPascalAction_Next, [kKey_Map] = kPascalAction_Map,
+    [kKey_Book] = kPascalAction_Database};
   static bool before[kKeyCount];
   static uint32_t next[kKeyCount];
   bool now[kKeyCount] = {false}, any = false;
-  SDL_GameController *pads[kMaxPads];
-  const int count = Pads(pads, kMaxPads);
-  s_pad = count > 0;
-  if (count) s_accept = NameOf(pads[0], PascalMenuPad_Accept(), "A"),
-      s_back = NameOf(pads[0], PascalMenuPad_Back(), "B"),
-      s_upper = NameOf(pads[0], PascalMenuPad_Upper(), "X");
-  for (int i = 0; i < count; i++) {
-    SDL_GameController *pad = pads[i];
-    for (int b = 0; b < (int)(sizeof(kButtons) / sizeof(kButtons[0])); b++)
-      now[kButtons[b].key] |= SDL_GameControllerGetButton(pad, kButtons[b].button) != 0;
-    now[kKey_Choose] |= Held(pad, PascalMenuPad_Accept());
-    now[kKey_Close] |= Held(pad, PascalMenuPad_Back());
-    now[kKey_Map] |= PascalMenuPad_TriggerFree(false) && SDL_GameControllerGetAxis(pad,
-            SDL_CONTROLLER_AXIS_TRIGGERLEFT) > kPulled;
-    now[kKey_Book] |= PascalMenuPad_TriggerFree(true) && SDL_GameControllerGetAxis(pad,
-            SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > kPulled;
-    /* With Back held the sticks are the host's. */
-    now[kKey_Heal] |= PascalMenuPad_LeftStickFree() && Held(pad, SDL_CONTROLLER_BUTTON_LEFTSTICK) &&
-        !Held(pad, SDL_CONTROLLER_BUTTON_BACK);
-  }
+  for (int k = 0; k < kKeyCount; k++) now[k] = PascalMenuPad_HoldsOnPage(kActions[k]);
   const uint32_t time = SDL_GetTicks();
   for (int k = 0; k < kKeyCount; k++) {
     any |= now[k];
@@ -341,11 +298,7 @@ void PascalBook_Poll(void) {
     if (again) next[k] = time + kNext;
     before[k] = now[k];
     if (!pressed && !again) continue;
-    if (k == kKey_Heal) {
-      if (!s_book.open && Allowed()) PascalRemaster_Heal();
-    } else if (s_book.open) Press((Key)k);
-    else if (Allowed() && !s_book.leaving && ((k == kKey_Map && Offered(kTab_Map)) || k == kKey_Book))
-      Open(k == kKey_Map ? kTab_Map : s_book.tab);
+    if (s_book.open) Press((Key)k);
   }
   /* A key that chose something here, such as Enter, must not reach the game as well. */
   int keys = 0;
@@ -377,6 +330,7 @@ static void Bar(PascalPaint *p, float x, float y, float w, float h) {
 }
 
 static void Empty(PascalPaint *p, float x, float y, float w, const char *text) {
+  s_book.row[s_book.tab] = 0;
   Tell("%s", text);
   PascalPaint_Paragraph(p, kPascalFace_Text, 32, x + kPad, y + 24, w - 2 * kPad, PascalTheme_Dim(), text, -1, true);
 }
@@ -443,8 +397,8 @@ static void Info(PascalPaint *p, float x, float bottom, float w, const char *wha
   else if (length < 0) snprintf(text, sizeof(text), "%s", none);
   else if (length == 0) snprintf(text, sizeof(text), "You are here");
   else if (!g_pascal_config.auto_walk) snprintf(text, sizeof(text), "%d step%s away", length, length == 1 ? "" : "s");
-  else snprintf(text, sizeof(text), "%d step%s  \xC2\xB7  %s: go there", length, length == 1 ? "" : "s", s_pad
-                ? s_accept : "Enter");
+  else snprintf(text, sizeof(text), "%d step%s  \xC2\xB7  %s: go there", length, length == 1 ? "" : "s", 
+                PascalControls_OnPage(kPascalAction_Confirm));
   Tell("%s%s%s", what ? what : "", what && *what ? ", " : "", text);
   const char *way = PascalUi_WithSides(text);
   const float used = PascalPaint_TextWidth(p, kPascalFace_Text, 27, way);
@@ -538,9 +492,9 @@ static void MapPage(PascalFrame *f, float x, float y, float w, float h) {
                        "you are here");
   }
   char keys[80];
-  if (s_book.pointing) snprintf(keys, sizeof(keys), "%s: next marker   %s: back", s_pad ? "Shoulders" : "Q, E", s_pad
-                                ? s_back : "Esc");
-  else snprintf(keys, sizeof(keys), "%s: choose a spot", s_pad ? s_accept : "Enter");
+  if (s_book.pointing) snprintf(keys, sizeof(keys), "%s: next marker   %s: back", PascalControls_Turning(),
+                                PascalControls_OnPage(kPascalAction_Cancel));
+  else snprintf(keys, sizeof(keys), "%s: choose a spot", PascalControls_OnPage(kPascalAction_Confirm));
   PascalPaint_Text(p, kPascalFace_Text, 22, x + kPad, y + h - 40, kPascalAlign_Left, PascalTheme_Dim(), keys);
   s_book.right = -1, s_book.left = 0; /* nothing to point at, until there is */
   if (*row == count) {
@@ -556,7 +510,11 @@ static void MapPage(PascalFrame *f, float x, float y, float w, float h) {
   const PascalMapView view = {.area = area, .x = mx, .y = my, .w = mw, .h = mh, .cell = cell,
                               .center_x = (float)(l + r + 1) / 2, .center_y = (float)(t + b + 1) / 2,
                               .here_x = here ? hx : -1, .here_y = hy, .facing = f->state.facing};
-  s_book.left = l - 1, s_book.top = t - 1, s_book.right = r + 1, s_book.bottom = b + 1, s_book.can_go = here;
+  s_book.left = l > 0 ? l - 1 : 0;
+  s_book.top = t > 0 ? t - 1 : 0;
+  s_book.right = r + 1 < kPascalMapWidth ? r + 1 : kPascalMapWidth - 1;
+  s_book.bottom = b + 1 < kPascalMapHeight ? b + 1 : kPascalMapHeight - 1;
+  s_book.can_go = here;
   s_book.marks = 0;
   const PascalJournalEntry *goal = g_pascal_config.journal ? PascalJournal_Current() : NULL;
   bool chosen = false; /* a cursor not in use yet waits on the goal, or else where the party is */
@@ -619,7 +577,7 @@ static void GoalMark(PascalPaint *p, Goal goal, float x, float y) {
 
 /* What the marks before the goals mean. */
 static void GoalKey(PascalPaint *p, float x, float y, float w) {
-  static const char *const kWords[] = {"To do", "Optional", "Done"};
+  static const char *const kWords[] = {"In progress", "Optional", "Done"};
   PascalPaint_Fill(p, x, y, w, 1.5f, PascalTheme_Edge());
   for (int i = kGoal_Open; i <= kGoal_Done; i++) {
     const float at = x + w * (float)i / 3;
@@ -661,7 +619,7 @@ static void GoalsPage(PascalFrame *f, float x, float y, float w, float h) {
                       PascalTheme_Gold(), PascalUi_WithSides(e->title));
   char text[96];
   snprintf(text, sizeof(text), "%s%s", e->chapter ? e->chapter : "", e->done ? "  \xC2\xB7  done" : e->side
-           ? "  \xC2\xB7  can be left undone" : "");
+           ? "  \xC2\xB7  optional" : "");
   PascalPaint_Text(p, kPascalFace_Text, 25, rx + kPad, y + 74, kPascalAlign_Left, PascalTheme_Dim(), text);
   static PascalJournalEntry told[kPascalJournalMax]; /* the voice is English */
   if (g_pascal_config.speech) PascalJournal_Read(told, kPascalJournalMax, true);
@@ -688,6 +646,18 @@ static void GoalsPage(PascalFrame *f, float x, float y, float w, float h) {
   }
 }
 
+static bool EndsWithColon(const char *text) {
+  enum { kCellColon = 0x9A };
+  const size_t len = strlen(text);
+  if (!len) return false;
+  if (text[len - 1] == ':') return true;
+  if (len >= kPascalCell_Bytes) {
+    const int cell = PascalCell_At(text + len - kPascalCell_Bytes);
+    if (cell && PascalCell_Tile(cell) == kCellColon) return true;
+  }
+  return false;
+}
+
 static void LogPage(PascalFrame *f, float x, float y, float w, float h) {
   PascalPaint *p = &f->paint;
   PascalUi_Box(p, kPascalBox_Inset, x, y, w, h, PascalTheme_Edge());
@@ -706,13 +676,12 @@ static void LogPage(PascalFrame *f, float x, float y, float w, float h) {
   const float inner = fminf(w - 2 * kPad, 1300);
   for (int i = -*row; i < count; i++) {
     const char *text = PascalLog_Line(i);
+    if (!*text) continue;
     const float tall = PascalPaint_Paragraph(p, kPascalFace_Text, 30, 0, 0, inner, 0, text, -1, false) + 10;
     if (bottom - tall < y + 14) break;
     bottom -= tall;
-    PascalPaint_Paragraph(p, kPascalFace_Text, 30, x + kPad, bottom, inner, text[strlen(text) - 1] == ':'
-                          ? PascalTheme_Gold()
-                          : PascalTheme_Text(),
-                          text, -1, true);
+    PascalPaint_Paragraph(p, kPascalFace_Text, 30, x + kPad, bottom, inner,
+                          EndsWithColon(text) ? PascalTheme_Gold() : PascalTheme_Text(), text, -1, true);
   }
 }
 
@@ -743,11 +712,25 @@ static int ByOrder(const void *a, const void *b) {
 
 enum { kWords = 112 }; /* the column of the headings under a demon */
 
+static bool HasFloorToken(const char *line, size_t prefix_len, const char *floor_text) {
+  const size_t flen = strlen(floor_text);
+  if (!flen) return true;
+  for (const char *at = line + prefix_len; *at;) {
+    while (*at == ' ') at++;
+    if (!*at) break;
+    const size_t tok = strcspn(at, " ");
+    if (tok == flen && !memcmp(at, floor_text, flen)) return true;
+    at += tok;
+  }
+  return false;
+}
+
 /* Where it is met: each name once, with its floors behind it. */
 static float Homes(PascalPaint *p, int demon, float x, float y, float w) {
   enum { kMost = 24, kLines = 5 };
   PascalHome home[kMost];
   char line[kLines][120];
+  size_t prefix[kLines];
   const char *name[kLines];
   int lines = 0;
   const int count = PascalDemon_Homes(demon, home, kMost);
@@ -759,11 +742,14 @@ static float Homes(PascalPaint *p, int demon, float x, float y, float w) {
     int k = 0;
     while (k < lines && strcmp(name[k], place)) k++;
     if (k == kLines) continue;
-    if (k == lines) name[lines++] = place, snprintf(line[k], sizeof(line[k]), "%s%s", home[i].city ? "Streets of "
-                                                    : "", place);
+    if (k == lines) {
+      name[lines++] = place;
+      snprintf(line[k], sizeof(line[k]), "%s%s", home[i].city ? "Streets of " : "", place);
+      prefix[k] = strlen(line[k]);
+    }
     const size_t used = strlen(line[k]);
-    if (*floor_text && !strstr(line[k], floor_text)) snprintf(line[k] + used, sizeof(line[k]) - used, " %s",
-                                                              floor_text);
+    if (*floor_text && !HasFloorToken(line[k], prefix[k], floor_text))
+      snprintf(line[k] + used, sizeof(line[k]) - used, " %s", floor_text);
   }
   if (lines) PascalPaint_Text(p, kPascalFace_Strong, 25, x, y, kPascalAlign_Left, PascalTheme_Gold(), "Appears in");
   for (int i = 0; i < lines; i++, y += 32)
@@ -872,7 +858,8 @@ static void DemonsPage(PascalFrame *f, float x, float y, float w, float h) {
   char text[128];
   snprintf(text, sizeof(text), "Sorted by %s", kOrders[order]);
   PascalPaint_Text(p, kPascalFace_Strong, 24, x + kPad, y + 18, kPascalAlign_Left, PascalTheme_Gold(), text);
-  snprintf(text, sizeof(text), "%s: sort by %s", s_pad ? s_accept : "Enter", kOrders[(order + 1) % kPascalOrderCount]);
+  snprintf(text, sizeof(text), "%s: sort by %s", PascalControls_OnPage(kPascalAction_Confirm),
+           kOrders[(order + 1) % kPascalOrderCount]);
   PascalPaint_Text(p, kPascalFace_Text, 22, x + left - kPad, y + 20, kPascalAlign_Right, PascalTheme_Dim(), text);
   for (int i = first; i < count && i < first + room; i++, line += kRow) {
     PascalDemon d;
@@ -962,19 +949,29 @@ void PascalBook_Draw(PascalFrame *f) {
   *s_row = 0;
   PascalPaint *p = &f->paint;
   char help[64];
-  snprintf(help, sizeof(help), "%s: page    %s: close", s_pad ? "Shoulders" : "Q, E", s_pad ? s_back : "Esc");
+  snprintf(help, sizeof(help), "%s: page    %s: close", PascalControls_Turning(),
+           PascalControls_OnPage(kPascalAction_Cancel));
   p->fade = 1;
   PascalUi_Ground(p, 0, 0, p->width, p->height);
+  int tab_count = 0;
+  for (int i = 0; i < kTabCount; i++) tab_count += Offered((Tab)i);
+  const float help_w = PascalPaint_TextWidth(p, kPascalFace_Text, 24, help);
+  const float avail = p->width - 80 - help_w - 24;
+  float tab_w = 200, gap = 14;
+  if (tab_count > 0 && (float)tab_count * tab_w + (float)(tab_count - 1) * gap > avail) {
+    gap = 8;
+    tab_w = fmaxf(96, (avail - (float)(tab_count - 1) * gap) / (float)tab_count);
+  }
   float x = 40;
   for (int i = 0; i < kTabCount; i++) {
-    enum { kTab = 200 };
     if (!Offered((Tab)i)) continue;
-    PascalUi_Box(p, i == (int)s_book.tab ? kPascalBox_Chosen : kPascalBox_Button, x, 28, kTab, 56, 0);
-    PascalPaint_TextFit(p, kPascalFace_Strong, 34, x + kTab / 2.0f, 37, kTab - 24, kPascalAlign_Center,
+    PascalUi_Box(p, i == (int)s_book.tab ? kPascalBox_Chosen : kPascalBox_Button, x, 28, tab_w, 56, 0);
+    PascalPaint_TextFit(p, kPascalFace_Strong, 34, x + tab_w / 2.0f, 37, tab_w - 20, kPascalAlign_Center,
                         PascalTheme_Text(), kNames[i]);
-    x += kTab + 14;
+    x += tab_w + gap;
   }
-  PascalPaint_Text(p, kPascalFace_Text, 24, p->width - 40, 36, kPascalAlign_Right, PascalTheme_Dim(), help);
+  PascalPaint_TextFit(p, kPascalFace_Text, 24, p->width - 40, 36, fmaxf(120, p->width - 40 - x - 8), kPascalAlign_Right,
+                      PascalTheme_Dim(), help);
   const float top = 112, h = p->height - top - 28, w = p->width - 80;
   switch (s_book.tab) {
     case kTab_Map: MapPage(f, 40, top, w, h); break;
@@ -983,5 +980,6 @@ void PascalBook_Draw(PascalFrame *f) {
     case kTab_Demons: DemonsPage(f, 40, top, w, h); break;
     default: FusionPage(f, 40, top, w, h); break;
   }
+  SoundSteps();
   Speak();
 }

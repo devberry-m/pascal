@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "crc32.h"
+
 #if defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-function"
@@ -40,27 +42,34 @@ PascalPlayerFile PascalPlayerFile_Read(const char *path, size_t limit) {
 
 PascalPlayerFile PascalPlayerFile_Unzip(const PascalPlayerFile *zip, size_t limit,
                                         bool (*wanted)(const uint8_t *data, size_t size)) {
-  enum { kEnd = 0x06054B50, kEntry = 0x02014B50, kLocal = 0x04034B50, kEndSize = 22, kEntrySize = 46, kLocalSize = 30 };
+  enum { kEnd = 0x06054B50, kEntry = 0x02014B50, kLocal = 0x04034B50, kEndSize = 22, kEntrySize = 46, kLocalSize = 30,
+         kMaxComment = 65535 };
   const PascalPlayerFile none = {NULL, 0};
   if (!zip->data || zip->size < kEndSize) return none;
   size_t end = zip->size - kEndSize;
-  while (end && Little(zip->data + end, 4) != kEnd) end--;
+  const size_t floor_end = zip->size > kEndSize + kMaxComment ? zip->size - kEndSize - kMaxComment : 0;
+  while (end > floor_end && Little(zip->data + end, 4) != kEnd) end--;
   if (Little(zip->data + end, 4) != kEnd) return none;
   size_t at = Little(zip->data + end + 16, 4);
+  const size_t total_limit = limit <= SIZE_MAX / 4 ? limit * 4 : SIZE_MAX;
+  size_t unpacked_total = 0;
   for (unsigned left = Little(zip->data + end + 10, 2); left; left--) {
     if (zip->size < kEntrySize || at > zip->size - kEntrySize || Little(zip->data + at, 4) != kEntry) return none;
     const uint8_t *entry = zip->data + at;
     const unsigned method = Little(entry + 10, 2);
+    const uint32_t expected_crc = (uint32_t)Little(entry + 16, 4);
     const size_t packed = Little(entry + 20, 4), size = Little(entry + 24, 4), local = Little(entry + 42, 4);
     const size_t step = kEntrySize + Little(entry + 28, 2) + Little(entry + 30, 2) + Little(entry + 32, 2);
     if (step > zip->size - at) return none;
     at += step;
     if (zip->size < kLocalSize || local > zip->size - kLocalSize || Little(zip->data + local, 4) != kLocal ||
         !size || size > limit || size > 0x7FFFFFFFu || packed > 0x7FFFFFFFu) continue;
+    if (size > total_limit - unpacked_total) return none;
     const size_t extra = Little(zip->data + local + 26, 2) + Little(zip->data + local + 28, 2);
     if (extra > zip->size - local - kLocalSize) continue;
     const size_t start = local + kLocalSize + extra;
     if (packed > zip->size - start) continue;
+    unpacked_total += size;
     PascalPlayerFile file = {malloc(size), size};
     if (!file.data) return none;
     bool good = false;
@@ -68,7 +77,7 @@ PascalPlayerFile PascalPlayerFile_Unzip(const PascalPlayerFile *zip, size_t limi
     if (method == 8) good = stbi_zlib_decode_noheader_buffer((char *)file.data, (int)size,
                                                              (const char *)zip->data + start,
                                                              (int)packed) == (int)size;
-    if (good && wanted(file.data, size)) return file;
+    if (good && crc32_compute(file.data, size) == expected_crc && wanted(file.data, size)) return file;
     free(file.data);
   }
   return none;

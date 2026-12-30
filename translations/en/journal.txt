@@ -9,7 +9,9 @@
 #     open CONDITION          The entry shows when this holds. Several `open` lines: any of them is enough.
 #     done CONDITION          The entry shows as finished. Several lines: any of them. Beats `open`.
 #     title TEXT              Short: about 28 letters.
-#     text TEXT               What to do. One or two short sentences.
+#     text TEXT               What to do. The first sentence is the instruction: a verb, who or what, and where. It is also
+#                             shown on its own while walking, up to its period, so keep it under about 66 letters, names as eight,
+#                             and free of abbreviations with periods. A second one can say why, or give a hint.
 #     after TEXT              What came of it, shown once the entry is done. Without it, `text` stays.
 #     place city X,Y          Where to go: a spot on the city map, and
 #     place inside X,Y          a square of the first-person map. One line can hold several: `place city 1,2 inside 3,4`.
@@ -45,9 +47,9 @@ main dream
   open !02 !05 !2F
   done 02
   title A dream
-  text [04] Both sleepers are awake. The dream is almost over.
-  text [with:law with:chaos] Both sleepers are awake. Go on until you find the way out of the dream.
-  text This place is a dream. Two sleepers wait here for someone to call them by name.
+  text [04] Go on until the dream ends. Both sleepers are awake.
+  text [with:law with:chaos] Find the way out of the dream. Both sleepers are awake.
+  text Find the two sleepers and call them by name. This place is a dream.
   after You woke two sleepers and named them {law} and {chaos}. A woman called Yuriko said she had been waiting for you.
   place [!04 !with:law] inside 5,11
   place [!04 !with:chaos] inside 4,8
@@ -57,7 +59,7 @@ main morning
   open 02 !07 !05
   done 07
   title The first morning
-  text Mother is calling. Go and see her before you leave the house.
+  text Talk to Mother before you leave the house. She is calling you.
   after Mother gave you your allowance and asked for coffee. The police had been out all night.
   place inside 0,0
 
@@ -65,7 +67,7 @@ side coffee
   open 07 !17 !05
   done 17
   title Coffee
-  text Mother asked for coffee from the CAFE in the arcade.
+  text Get coffee for Mother at the CAFE in the arcade.
   after The master of the CAFE will bring the coffee to your house himself.
   place city 54,138 inside 5,1
 
@@ -73,7 +75,7 @@ main knife
   open 07 !09 !05
   done 09
   title Trouble in the arcade
-  text Have a look around the arcade in Kichijoji. A man with a knife is said to be running wild behind the drugstore.
+  text Look behind the drugstore in the Kichijoji arcade. A man with a knife is said to be running wild there.
   after A demon came out of the man behind the drugstore and fled. You kept his knife.
   place city 54,138 inside 3,7
 
@@ -81,8 +83,8 @@ main sleep
   open 09 !05
   done 05
   title A long day
-  text [inside:8-15,0-7] You are dreaming again. Go on. Someone here is in danger.
-  text That was enough for one day. Go home, rest, and go to bed.
+  text [inside:8-15,0-7] Go deeper into the dream. Someone here is in danger.
+  text Go home and go to bed. That was enough for one day.
   after In a second dream you saved a girl from being sacrificed, and named her {heroine}.
   place [!inside:8-15,0-7] city 49,136 inside 0,0
   place [inside:8-15,0-7] inside 13,4
@@ -91,8 +93,8 @@ main park
   open 05 !06
   done 06
   title The old man in the park
-  text [with:law] The old man wants to see your strength. Someone in this building is holding a rite. Find them.
-  text A strange old man has been asking for {hero}. He waits by the entrance of Inokashira Park, south of the station.
+  text [with:law] Find whoever is holding a rite in this building. The old man wants to see your strength.
+  text Meet the old man at Inokashira Park, south of the station. He waits by the entrance and has been asking for {hero}.
   after The old man in the park sent you against a demon summoner, who was too strong for you. If it is fate, you will meet him again.
   place [!with:law] city 52,148
   place [with:law] inside 23,4
@@ -104,7 +106,7 @@ main martial_law
   open 06 !0F !14
   done 0F
   title Martial law
-  text Soldiers are in the streets and no trains are running. Go home and see if everyone is all right.
+  text Go home and check on everyone. Soldiers are in the streets and the trains have stopped.
   after The police took you for the murderer from the park and locked you up.
   place city 49,136
 
@@ -114,17 +116,17 @@ side neighbor
   done 8C
   done 8B
   title The girl next door
-  text [2F] {law} never found {heroine}, the doctor's daughter from next door.
-  text [0A] {heroine} from next door is thought to be a prisoner in Ichigaya. {law} has gone there alone to get her out.
-  text {heroine}, the doctor's daughter from next door, went out to Shinjuku and never came back. {law} is looking for her.
+  text [2F] Look for {heroine}, the girl from next door. {law} never found her.
+  text [0A] Look for {heroine} from next door in Ichigaya. {law} has gone there alone to get her out.
+  text Look for {heroine} from next door in Shinjuku. She went there and never came back, and {law} is looking for her.
   after You found {heroine} from next door in Roppongi, no longer human.
 
 main cell
   open 0F !12
   done 12
   title Under arrest
-  text [10] {law} is with you now. Someone will have to open the cell sooner or later. Be ready.
-  text You are locked up, but not alone. Talk to the other prisoner.
+  text [10] Wait for someone to open the cell, and be ready. {law} is with you now.
+  text Talk to the other prisoner. You are locked up, but not alone.
   after The other prisoner was {law} from the dream. Together you got past the attendant.
   place [!10] inside 24,7
   place [10] inside 24,5
@@ -133,8 +135,8 @@ main hospital
   open 12 !14
   done 14
   title The locked hospital
-  text [13] The man in the wheelchair has unlocked the director's office on 2F. The switch in there opens the way out.
-  text This is the hospital, and the doors are locked. There was a noise from the room on the right. Find someone who knows this place.
+  text [13] Use the switch in the director's office on 2F. The man in the wheelchair has unlocked the office, and the switch opens the way out.
+  text Find someone who knows this hospital. The doors are locked, and there was a noise from the room on the right.
   after You beat the director, who was turning people into soldiers, and switched off the auto-lock.
   place [!13] inside 25,6
   place [13] inside 28,1
@@ -143,7 +145,7 @@ main boy
   open 14 !15
   done 15
   title The boy in the arcade
-  text You are free, but Kichijoji is closed off. They say thugs have dragged a boy into the place next to the Survival Shop in the arcade.
+  text Look for the boy next to the Survival Shop in the arcade. Kichijoji is closed off, and thugs are said to have dragged him in there.
   after The boy was {chaos}, the other sleeper from the dream. Ozawa and his thugs had beaten him up. He joined you.
   place city 54,138 inside 2,4
 
@@ -151,7 +153,7 @@ main home
   open 15 !18
   done 18
   title Home again
-  text All three from the dream are together. Look in at home before you go on. Mother must be worried.
+  text Go home and check on Mother. She must be worried.
   after A demon had killed Mother and taken her shape. You found an ID Card, and Pascal came with you.
   place city 49,136 inside 0,0
 
@@ -160,7 +162,7 @@ main echo
   done 1A
   done 1C
   title The Echo Building
-  text Monsters are said to come out of the Echo Building by the south exit of the station. The ID Card may open its door.
+  text Enter the Echo Building at the south exit of the station. Monsters are said to come out of it, and the ID Card may open its door.
   after You beat the summoner in the Echo Building.
   place city 58,143 inside 23,4
 
@@ -168,7 +170,7 @@ main machine
   open 1A !1C
   done 1C
   title The machine
-  text The summoner left a strange machine behind in the Echo Building. Take a closer look at it.
+  text Examine the machine in the Echo Building. The summoner left it behind.
   after Pascal leapt at the machine and vanished. It is a Terminal, which sends people from one place to another.
   place city 58,143 inside 23,4
 
@@ -183,8 +185,8 @@ main laboratory
   done 1C been:86,1
   done 20
   title Where the machine leads
-  text [inside:16-27,0-7] The machine can send you out of Kichijoji. Use it.
-  text You are in an unknown building full of demons. Someone may still be alive in here. Look around, and find the way out.
+  text [inside:16-27,0-7] Use the machine to leave Kichijoji.
+  text Find the way out of this building. It is full of demons, but someone may still be alive in here.
   after [ED] This was the laboratory where the Terminals were made. Steven, the man in the wheelchair, made room for more allies in your COMP.
   after This was the laboratory where the Terminals were made. Demons have taken it over.
   place [inside:16-27,0-7] inside 23,4
@@ -194,9 +196,9 @@ main shinjuku
   open 1C !28 !2F
   done 28
   title Shinjuku
-  text [item:F3] Somebody wants to see the Bar Matches. Show them at the guarded door in the west of the underground town.
-  text [20] The leader of the Resistance is in the back of the hideout. Hear her out.
-  text {heroine} from next door was on her way to Shinjuku. Ask around in the underground town. People talk in bars.
+  text [item:F3] Show the Bar Matches at the guarded door in the west of town. Somebody there wants to see them.
+  text [20] Talk to the leader of the Resistance in the back of the hideout.
+  text Ask about {heroine} from next door in Shinjuku's underground town. She was on her way there, and people talk in bars.
   after You met the leader of the Resistance, {heroine} from the second dream. Yuriko has taken her to Ozawa.
   place [!item:F3 !20] city 84,143 inside 54,13
   place [item:F3] city 84,143 inside 45,8
@@ -206,7 +208,7 @@ side ozawa_gang
   open 28 !0A !25 !2F
   done 25
   title Gotou's right-hand man
-  text Ozawa, who beat {chaos} up in Kichijoji, works for Gotou now. He is said to be in a building northwest of Shinjuku.
+  text Look for Ozawa in a building northwest of Shinjuku. He beat {chaos} up in Kichijoji, and works for Gotou now.
   after Ozawa set a demon on you and slipped away.
   place city 79,137 inside 40,14
 
@@ -215,8 +217,8 @@ main resistance
   done 27
   done 0A
   title The Resistance
-  text [26] {heroine} is about to be executed in public, in front of the Government Building. Stop it.
-  text The Resistance is out looking for its leader. Once they know where she is, they will gather at the usual BAR in Shinjuku.
+  text [26] Stop {heroine}'s execution in front of the Government Building. It is about to begin.
+  text Meet the Resistance at the usual BAR in Shinjuku. They will gather there once they know where their leader is.
   after You broke up the execution in front of the Government Building and got {heroine} out.
   place [!26] city 84,143 inside 55,14
   place [26] city 79,148 inside 38,9
@@ -225,7 +227,7 @@ main usual_bar
   open 27 !0A !2F
   done 0A
   title The usual BAR
-  text {heroine} has to stay out of sight. She asked you to come to the usual BAR in Shinjuku.
+  text Meet {heroine} at the usual BAR in Shinjuku. She has to stay out of sight.
   after {law} set out for Ichigaya and {chaos} joined the raid on Ozawa. {heroine} came with you.
   place city 84,143 inside 55,14
 
@@ -238,7 +240,7 @@ side prisoners
   open 0A !36 !2F
   done 0A 34 35 36 !2F
   title The women of Ichigaya
-  text Gotou's men have been taking every woman named {heroine}. The prisoners are said to be held at the headquarters in Ichigaya.
+  text Free the women held at the headquarters in Ichigaya. Gotou's men have been taking every woman named {heroine}.
   after You opened the cells in Ichigaya.
   place city 109,136
   place [!34] inside 33,1
@@ -251,13 +253,13 @@ main two_men
   done E5
   done 2F
   title Gotou and the ambassador
-  text [2B] Gotou is dead. The American ambassador is waiting for news at the embassy in Roppongi.
-  text [2A] You gave Gotou your word that the American attack will stop. The ambassador is at the embassy in Roppongi.
-  text [2E] You gave the ambassador your word to defeat Gotou, who is at the coup headquarters in Ichigaya.
-  text [29 2D] You have heard both men. Go back to one of them with your answer. The choice matters.
-  text [29] Gotou has given you time to think. Hear the American ambassador, too, before you answer. The way to the embassy in Roppongi is underground, from Yotsuya.
-  text [2D] The ambassador wants Gotou defeated. Hear Gotou, too, before you answer. His headquarters is in Ichigaya, east of Shinjuku.
-  text {heroine} wants to meet both Gotou in Ichigaya, east of Shinjuku, and the American ambassador in Roppongi. The Fake ID Card gets you in.
+  text [2B] Report to the American ambassador at the embassy in Roppongi. Gotou is dead.
+  text [2A] Go to the American ambassador at the embassy in Roppongi. You gave Gotou your word that the American attack will stop.
+  text [2E] Defeat Gotou at the coup headquarters in Ichigaya. You gave the ambassador your word.
+  text [29 2D] Go back to Gotou or the ambassador with your answer. You have heard both men, and the choice matters.
+  text [29] Talk to the ambassador in Roppongi before you answer Gotou. The way to the American embassy is underground, from Yotsuya.
+  text [2D] Talk to Gotou in Ichigaya before you answer the ambassador. His headquarters is east of Shinjuku.
+  text Meet Gotou in Ichigaya and the American ambassador in Roppongi. Ichigaya is east of Shinjuku, and the Fake ID Card gets you in.
   after The ambassador was Thor in disguise. He has called down a missile on Tokyo.
   place [!2B !2A] city 109,136 inside 44,6
   place [2B] city 112,150 inside 22,8
@@ -269,7 +271,7 @@ main missile
   open E5 !2F
   done 2F
   title The missile
-  text An I.C.B.M. is on its way to Tokyo. Get out of the embassy.
+  text Get out of the embassy. An I.C.B.M. is on its way to Tokyo.
   after {heroine} used the last of her strength to send you away. The missile hit Tokyo.
   place inside 30,15
 
@@ -281,8 +283,8 @@ main ozuno
   done 33
   done 3A
   title The hermit
-  text [31 32] All three of you are here. Go back to En no Ozuno.
-  text En no Ozuno says two others you know have drifted here. Find them. If you need care, see his familiars Zenki and Goki, on either side of him.
+  text [31 32] Return to En no Ozuno. All three of you are together again.
+  text Find the two people you know who have drifted here. If you need care, see Zenki and Goki, on either side of En no Ozuno.
   after You found {law} and {chaos}. Your world lies in ruins, but you want to go back.
   place [!31] inside 75,4
   place [!32] inside 68,4
@@ -295,10 +297,10 @@ main soma
   done 39
   done 3A
   title The spring of Soma
-  text [!34] En no Ozuno will send you back if you do something for him. Hear what it is.
-  text [item:B9] You have the Soma. Take it to En no Ozuno.
-  text [35] One Soma was not enough. En no Ozuno asks you to go to the spring once more.
-  text En no Ozuno wants the Soma from a spring deep in Kongou Shinkai. He has opened the south door.
+  text [!34] Ask En no Ozuno what he wants. He will send you back if you do something for him.
+  text [item:B9] Take the Soma to En no Ozuno.
+  text [35] Go back to the spring for another Soma. One was not enough for En no Ozuno.
+  text Bring En no Ozuno the Soma from a spring deep in Kongou Shinkai. He has opened the south door.
   after En no Ozuno has had his Soma, and let you keep one.
   place [!34] inside 71,7
   place [34 item:B9] inside 71,7
@@ -310,9 +312,9 @@ main blades
   done 39
   done 3A
   title The two strange beings
-  text [23 24] You have been to both. Return to En no Ozuno.
-  text [!4A] En no Ozuno has one more request. Talk to him.
-  text Two strange beings here have fine weapons. En no Ozuno wants {hero} to go and get them, alone. He has opened the north door.
+  text [23 24] Return to En no Ozuno. You have been to both of the strange beings.
+  text [!4A] Talk to En no Ozuno. He has one more request.
+  text Get a weapon from each of the two beings beyond the north door. En no Ozuno wants {hero} to go alone.
   after You got a weapon from each of the two. {law} and {chaos} are back, and En no Ozuno gave you the Crescent Tachi.
   place [4A !23] inside 66,11
   place [4A !24] inside 77,11
@@ -323,7 +325,7 @@ main east_door
   open 39 !3A
   done 3A
   title The east door
-  text The east door is open. Beyond it lies the way back to your world. Go through when you are ready.
+  text Go through the east door when you are ready. It leads back to your world.
   after You beat Zenki and Goki and returned to Tokyo.
   place inside 79,6
 
@@ -338,25 +340,25 @@ main ruins
   done E2
   done 47
   title What is left of Tokyo
-  text [EC] Yen is worthless now. The man by the road spoke of Shinjuku: go north, then west.
-  text Tokyo has changed beyond recognition. Look for people and find out what happened here.
+  text [EC] Go north, then west, to Shinjuku. The man by the road spoke of it, and yen is worthless now.
+  text Find people and ask what happened to Tokyo. The city has changed beyond recognition.
   after Tokyo is a wasteland. In Shinjuku people still live, under the rule of a man named Ozawa.
   place city 21,42
 
 side yen
   open EC item:FE !9E
   title Wads of yen
-  text Yen is waste paper now. Someone may still want it, if only for a collection.
+  text Find someone who still wants yen. It is waste paper now, but a collector might take it.
 
 main ozawa
   open 3A !47
   done 47
   title The ruler of Shinjuku
-  text [E2 !49 !ally] Ozawa's demon was too much for you, and {chaos} wants the power of a demon for himself. That takes an ally. Talk to demons until one joins you.
-  text [E2 !49] Ozawa's demon was too much for you, and {chaos} wants the power of a demon for himself. Go to the Cathedral of Shadows.
-  text [49] {chaos} has the power he wanted. Go back to Ozawa.
-  text [48] Ozawa rules with the help of demons, and brainwashes those who resist. Pay him a visit in his office.
-  text Ozawa rules Shinjuku, and nobody dares to speak against him. Find someone who will tell you the truth about him.
+  text [E2 !49 !ally] Talk to demons until one joins you. Ozawa's demon was too much for you, and {chaos} needs an ally to get the power of a demon for himself.
+  text [E2 !49] Take {chaos} to the Cathedral of Shadows. Ozawa's demon was too much for you, and he wants the power of a demon for himself.
+  text [49] Return to Ozawa. {chaos} has the power he wanted.
+  text [48] Confront Ozawa in his office. He rules with the help of demons, and brainwashes those who resist.
+  text Find someone in Shinjuku who will tell you the truth about Ozawa. He rules the town, and nobody dares to speak against him.
   after Ozawa is dead. {chaos} finished him off and went his own way.
   place [!48 !E2 !49] city 21,42 inside 45,12
   place [48 !E2 !49] city 21,42 inside 39,15
@@ -367,14 +369,14 @@ side terminals
   open 2F terminals:1 !terminals:12 !9E
   done 2F terminals:12
   title Terminals
-  text You have used {terminals} of the Terminals in the ruined city. Each one you use becomes a place the others can send you to.
+  text Find and use the Terminals in the ruined city. You have used {terminals} so far, and can be sent to any of them.
   after You have used every Terminal in the ruined city.
 
 side donation
   open 51 !55 !9E
   done 55
   title The church in Shibuya
-  text You paid for the Messian church in Shibuya. It will be finished when the moon has gone round twice.
+  text Return to the Messian church in Shibuya after two full cycles of the moon. You paid for it, and it is being built.
   after The Messian church in Shibuya is finished, thanks to your donation.
   place city 19,77 inside 84,11
 
@@ -382,13 +384,13 @@ main girl
   open 47 !54
   done 54
   title The girl in Shibuya
-  text [52] The demon in the girl's mind is dead. Go back to the Psycho Diver and leave her mind.
-  text [53 inside:112-127,0-15] A black whirl has a hold on the girl's mind. It is deeper in. The Psycho Diver waits here to take you back.
-  text [50] The Psycho Diver has gone ahead to Shibuya to help the girl who calls to {hero}. Meet him there.
-  text [4F 46] The girl tied up in Shibuya needs someone who can enter her mind. The Psycho Diver is drinking in a bar in Shinjuku.
-  text [4F] A girl is tied up in the church in Shibuya, possessed by a demon. Someone in Shinjuku is said to be able to enter people's minds.
-  text [4B] A woman's voice keeps calling to {hero} for help. The Messians in Shibuya, south of Shinjuku, speak of a girl who is their Messiah.
-  text With Ozawa gone, people dare to go to Shibuya, south of Shinjuku. The Messians there speak of a girl who is their Messiah.
+  text [52] Return to the Psycho Diver and leave the girl's mind. The demon in it is dead.
+  text [53 inside:112-127,0-15] Go deeper into the girl's mind. A black whirl has a hold on it, and the Psycho Diver waits here to take you back.
+  text [50] Meet the Psycho Diver in Shibuya. He has gone ahead to help the girl who calls to {hero}.
+  text [4F 46] Talk to the Psycho Diver in a bar in Shinjuku. The girl tied up in Shibuya needs someone who can enter her mind.
+  text [4F] Find someone in Shinjuku who can enter people's minds. A girl possessed by a demon is tied up in the church in Shibuya.
+  text [4B] Visit the Messians in Shibuya, south of Shinjuku. They speak of a girl who is their Messiah, and a woman's voice keeps calling to {hero} for help.
+  text Go to Shibuya, south of Shinjuku. With Ozawa gone, people dare to go there, and its Messians speak of a girl who is their Messiah.
   after You drove the demon out of the girl's mind. She was {heroine}, reborn, and she came with you.
   place [!4F !52 !53] city 19,77 inside 88,14
   place [4F !46 !50] city 21,42 inside 47,11
@@ -406,8 +408,8 @@ side prisoner
   open 8C !8B !9E
   done 8B
   title The prisoner of Roppongi
-  text [item:BB] You have Hangon Incense. {heroine}, locked up in Roppongi, asked you to end her suffering with it.
-  text {heroine} from next door is locked up in Roppongi. She was made a demon and cannot die. She asks for Hangon Incense.
+  text [item:BB] Take the Hangon Incense to {heroine}, locked up in Roppongi. She asked you to end her suffering with it.
+  text Find Hangon Incense for {heroine} from next door. She is locked up in Roppongi, was made a demon and cannot die.
   after The Hangon Incense gave {heroine} from next door her rest.
   place city 49,81 inside 103,10
 
@@ -415,15 +417,15 @@ main roppongi
   open 54 !57
   done 57
   title The town without demons
-  text [5C] The Black Baron has taken {law}'s soul. Find the Baron in Roppongi.
-  text [56] The Red Count is sealed in the jar and Alice is gone. The Black Baron still rules Roppongi. Go and find him.
-  text [68 !item:E1] Nothing you did hurt the Red Count. He and the Black Baron are said to keep a precious jar somewhere in Roppongi.
-  text [5A !item:B5] Alice wants a Hiranya. The shops in Shinjuku may have one.
-  text [5A !item:E1] You have the Hiranya for Alice. But the Red Count is said to fear a jar that is kept somewhere in Roppongi. Find it first.
-  text [5A] You have the Hiranya for Alice. Take it to her in the Red Count's room.
-  text [2C] The Red Count will see you. Alice has gone ahead to his room.
-  text [59] Alice wants you to meet her Uncle Red. Ask for him at the Red Count's door.
-  text People leave Shinjuku for Roppongi, and nobody comes back. The way to the sea leads through it. Take the tunnel east of Shibuya.
+  text [5C] Find the Black Baron in Roppongi. He has taken {law}'s soul.
+  text [56] Find the Black Baron in Roppongi. The Red Count is sealed in the jar and Alice is gone, but the Baron still rules the town.
+  text [68 !item:E1] Find the precious jar in Roppongi. Nothing you did hurt the Red Count, and he and the Black Baron are said to keep it somewhere in town.
+  text [5A !item:B5] Get a Hiranya for Alice. Try the shops in Shinjuku.
+  text [5A !item:E1] Find the jar in Roppongi before you take Alice the Hiranya. The Red Count is said to fear it.
+  text [5A] Take the Hiranya to Alice in the Red Count's room.
+  text [2C] Go to the Red Count's room. He will see you, and Alice has gone ahead.
+  text [59] Ask for the Red Count at his door. Alice wants you to meet her Uncle Red.
+  text Go to Roppongi through the tunnel east of Shibuya. The way to the sea leads through the town, but nobody who goes there comes back.
   after Roppongi was a town of the dead, kept up for Alice. The Black Baron is beaten, and the soul of {law} is free.
   place [!59] city 37,85 city 49,81 inside 98,11
   place [59 !2C] city 49,81 inside 106,6
@@ -443,10 +445,10 @@ main trial
   done 6E
   done 77
   title The road north
-  text [72] You are out of your cell in Sugamo Prison. A guardian stands before the exit, and Yama is still in his hall.
-  text [6D] You are locked up in Sugamo Prison. Talk to {heroine} and listen for footsteps.
-  text [F3] {chaos} warned you never to go to Ikebukuro. But the only way round to Ueno leads through it.
-  text The barrier around Roppongi is gone. Go on to Ginza, and from there north to Ikebukuro.
+  text [72] Get out of Sugamo Prison. A guardian stands before the exit, and Yama is still in his hall.
+  text [6D] Talk to {heroine} and listen for footsteps. You are locked up in Sugamo Prison.
+  text [F3] Go through Ikebukuro to reach Ueno. {chaos} warned you never to go there, but it is the only way round.
+  text Go to Ginza, and from there north to Ikebukuro. The barrier around Roppongi is gone.
   after [6F] In Ikebukuro you stood trial before Yama for the way you use demons. He let you go.
   after In Ikebukuro you stood trial before Yama for the way you use demons. You broke out of his prison.
   place [!6D] city 55,73 city 43,20
@@ -458,8 +460,8 @@ side police
   open F2 !D7 !9E
   done D7
   title The robot police
-  text [5F] The control system of the robot police is wrecked. Something useful is left among the pieces.
-  text The voice of {law} asked you to stop someone from starting up the robot police. Go straight on past the way to Ginza, to the old police headquarters.
+  text [5F] Search the wrecked control system of the robot police. Something useful is left among the pieces.
+  text Go to the old police headquarters, straight on past the way to Ginza. The voice of {law} asked you to stop someone from starting up the robot police.
   after You destroyed the control system of the robot police and found a Memory Board in the wreckage.
   place city 77,63 inside 7,25
 
@@ -467,9 +469,9 @@ side memory
   open 60 !EF !9E
   done EF
   title Memory Boards
-  text [item:F5] You have a Memory Board. Take it to Steven, the man in the wheelchair in Ginza.
-  text [EE] The Memory Board made room for two more allies. If you find another, take it to Steven in Ginza.
-  text Steven, the man in the wheelchair in Ginza, can make room for more allies in your COMP. He needs a Memory Board.
+  text [item:F5] Take the Memory Board to Steven in Ginza. He is the man in the wheelchair.
+  text [EE] Find another Memory Board and take it to Steven in Ginza. The first one made room for two more allies.
+  text Find a Memory Board for Steven in Ginza. With it, the man in the wheelchair can make room for more allies in your COMP.
   after With both Memory Boards in your COMP you can have as many allies as it will hold.
   place [item:F5] city 55,73 inside 54,18
 
@@ -477,7 +479,7 @@ side kusanagi
   open been:39,23 !been:87,20 !item:19 !9E
   done been:87,20
   title The secret of a sword
-  text A man in Ginza says that Kusanagi, a sword somewhere in Shinagawa, holds a secret.
+  text Find Kusanagi, a sword somewhere in Shinagawa. A man in Ginza says that it holds a secret.
   after You found Kusanagi in Shinagawa.
   place city 61,93
 
@@ -487,7 +489,7 @@ side old_sword
   open item:38
   open item:2A
   title A sword and a demon
-  text You carry a sword of legend. The Cathedral of Shadows can fuse such a sword with a demon.
+  text Fuse your sword of legend with a demon at the Cathedral of Shadows.
 
 main ueno
   open 6F !7B !9E
@@ -495,8 +497,8 @@ main ueno
   open 77 !7B !9E
   done 7B
   title The monster under Ueno
-  text [7A] Ladon is dead. Take the Golden Apple it guarded.
-  text The road from Ikebukuro goes on to Ueno. The monster Ladon lives in the tunnels there. It is said to have the Golden Apple, which brings any demon back to its senses.
+  text [7A] Take the Golden Apple that Ladon guarded. The monster is dead.
+  text Go on from Ikebukuro to Ueno and defeat Ladon in the tunnels. The monster is said to have the Golden Apple, which brings any demon back to its senses.
   after You beat Ladon under Ueno and took the Golden Apple.
   place city 85,19 inside 14,32
 
@@ -504,7 +506,7 @@ side gaian_baptism
   open 78 !79 !7D !9E
   done 79
   title The Great Gaian Temple
-  text The high priest in Ueno baptizes those who lean to Chaos. The rite moves your alignment further toward Chaos.
+  text See the high priest in Ueno for the Gaian baptism. It is for those who lean to Chaos, and moves your alignment further toward Chaos.
   after You received the Gaian baptism.
   place city 85,19 inside 121,25
 
@@ -512,7 +514,7 @@ side gaian_gift
   open 7F !been:126,17 !9E
   done 7F been:126,17
   title The gift of the Gaians
-  text The high priest has opened the sealed door at the back of the Great Gaian Temple. Equipment is waiting for you there.
+  text Get the equipment at the back of the Great Gaian Temple. The high priest has opened the sealed door for you.
   after You have been behind the sealed door of the Great Gaian Temple.
   place city 85,19 inside 124,21
 
@@ -521,8 +523,8 @@ main beast
   done 80
   done 82
   title The beast at the bridge
-  text [81] Cerberus will not let you pass until he may join you again. Make room for him if your stock is full.
-  text A beast that has lost its mind guards the bridge to Destiny Land, the island south of Ueno. The Golden Apple may help it.
+  text [81] Let Cerberus join you at the bridge. He will not let you pass until he may, so make room for him if your stock is full.
+  text Help the beast on the bridge to Destiny Land, south of Ueno. It has lost its mind, and the Golden Apple may help it.
   after [1B] The beast at the bridge was Pascal, who had become Cerberus. The Golden Apple brought him back to his senses.
   after The Golden Apple brought the beast at the bridge back to its senses.
   place city 98,55
@@ -533,8 +535,8 @@ main destiny
   done 63
   done 66
   title Destiny Land
-  text [8A] The Great Earth Mother Echidna is in Destiny Land. Go and hear what she has to say.
-  text The bridge to Destiny Land is free. Find out what has come to the island.
+  text [8A] Talk to the Great Earth Mother Echidna in Destiny Land.
+  text Cross the bridge to Destiny Land. Find out what has come to the island.
   after Echidna says the Messians want to bring the God of Law down to rule the earth. She wants their angel in Shinagawa gone.
   place city 102,65 inside 20,44
 
@@ -544,8 +546,8 @@ main shinagawa
   done 64
   done 65
   title The Great Messian Church
-  text [34] The way from Ginza to Shinagawa is open. See the Great Messian Church for yourself.
-  text The Great Messian Church stands in Shinagawa, south of Ginza. A demon summoner holds the passage that leads there.
+  text [34] Go to the Great Messian Church in Shinagawa. The way there from Ginza is open.
+  text Get past the demon summoner in the passage to Shinagawa. The Great Messian Church stands there, south of Ginza.
   after {law} has been brought back to life, and means to fight for the Thousand-Year Kingdom.
   place [!34] city 55,73 inside 57,28
   place [34] city 61,93 inside 83,28
@@ -554,7 +556,7 @@ side messian_baptism
   open 7C !7D !79 !9E
   done 7D
   title The Messian order
-  text The head of the Messian Church in Shinagawa baptizes those who lean to Law. The rite moves your alignment further toward Law.
+  text See the head of the church in Shinagawa for the Messian baptism. It is for those who lean to Law, and moves your alignment further toward Law.
   after You received the Messian baptism.
   place city 61,93
 
@@ -565,7 +567,7 @@ side messian_gift
   open 7E !been:81,28 !9E
   done 7E been:83,26 been:85,28 been:83,30 been:81,28
   title The gift of the Messians
-  text Four sealed doors in the Great Messian Church have opened for you. Equipment is waiting behind them.
+  text Get the equipment in the Great Messian Church in Shinagawa. Its four sealed doors have opened for you.
   after You have been behind all four sealed doors of the Great Messian Church.
   place city 61,93
   place [!been:83,26] inside 83,26
@@ -580,10 +582,10 @@ main corners
   open 9A !9F !9E
   done 9F
   title The four corners of Tokyo
-  text [!item:FD] The Four Heavenly Kings guard the four corners of Tokyo behind closed doors. A demon summoner in Shinagawa is said to have seen them.
-  text [99] {law} asks you to slay the Four Heavenly Kings in the four corners of Tokyo. The Orb of the Gate opens their doors.
-  text [9A] {chaos} wants you to meet the Four Heavenly Kings in the four corners of Tokyo. The Orb of the Gate opens their doors.
-  text Fearsome oni are said to live in the four corners of Tokyo. The Orb of the Gate may open their doors.
+  text [!item:FD] Ask the demon summoner in Shinagawa about the Four Heavenly Kings. They guard the four corners of Tokyo behind closed doors, and he is said to have seen them.
+  text [99] Defeat the Four Heavenly Kings in the four corners of Tokyo. {law} asked you to, and the Orb of the Gate opens their doors.
+  text [9A] Meet the Four Heavenly Kings in the four corners of Tokyo. {chaos} wants you to, and the Orb of the Gate opens their doors.
+  text Search the four corners of Tokyo. Fearsome oni are said to live there, and the Orb of the Gate may open their doors.
   after Some of the Four Heavenly Kings have left their posts.
   place [!item:FD] city 61,93 inside 92,24
   place [item:FD !D8 !DC] city 10,62 inside 93,57
@@ -598,8 +600,8 @@ side kings
   open 9F !DB !9E
   done D8 D9 DA DB
   title The Four Heavenly Kings
-  text [!level:74] Not all of the Four Heavenly Kings have left their posts. They follow only a human who is strong enough, and the king of the north asks the most.
-  text Not all of the Four Heavenly Kings have left their posts. The Orb of the Gate opens their doors.
+  text [!level:74] Visit the Heavenly Kings who are still at their posts. They follow only a human who is strong enough, and the king of the north asks the most.
+  text Visit the Heavenly Kings who are still at their posts. The Orb of the Gate opens their doors.
   after The Four Heavenly Kings are free of their oath to Taira no Masakado.
   place [!D8] city 10,62 inside 93,57
   place [!D9] city 49,100 inside 71,50
@@ -615,12 +617,12 @@ main angel_serpent
   done 66
   done 67
   title The angel and the serpent
-  text [63 64] Haniel and Echidna are both dead, and you stand on neither side. An old man in Ginza has been watching your road for a long time. Go and see him.
-  text [63] Echidna is dead. {law} is waiting in Shinagawa. What you say there matters.
-  text [64] The angel Haniel is dead. Echidna will want to see you in Destiny Land. What you say to her matters.
-  text [85] You agreed to defeat Echidna, who threatens the Cathedral. She is in Destiny Land.
-  text [84] You agreed to defeat the angel of the Great Messian Church in Shinagawa.
-  text {law} in Shinagawa and Echidna in Destiny Land each want the other side gone. The choice matters.
+  text [63 64] Talk to the old man in Ginza. Haniel and Echidna are both dead, you stand on neither side, and he has been watching your road for a long time.
+  text [63] Talk to {law} in Shinagawa. Echidna is dead, and what you say there matters.
+  text [64] Talk to Echidna in Destiny Land. The angel Haniel is dead, and what you say to her matters.
+  text [85] Defeat Echidna in Destiny Land. She threatens the Cathedral, and you agreed to do it.
+  text [84] Defeat the angel of the Great Messian Church in Shinagawa. You agreed to do it.
+  text Choose between {law} in Shinagawa and Echidna in Destiny Land. Each of them wants the other side gone, and the choice matters.
   after [65] You chose to fight on beside {law}. A bridge leads from Shinagawa to the Cathedral.
   after [66] You promised Echidna your help. A bridge leads from Destiny Land to the Cathedral.
   after The old man in Ginza showed you a way to the Cathedral that belongs to neither side.
@@ -637,13 +639,13 @@ main cathedral
   open 67 !9E
   done 9E
   title The Cathedral
-  text [65 !side:law] The Messians in the Cathedral say {law} has gone deeper inside. He only shows himself to those on the side of Law.
-  text [66 !side:chaos] The Gaians in the Cathedral say nothing of {chaos}. He only shows himself to those on the side of Chaos.
-  text [65 95] The Four Heavenly Kings are broken. Go back to the Cathedral and tell {law}.
-  text [66 96] The Four Heavenly Kings are broken. Go back to the Cathedral and tell {chaos}.
-  text [65] The bridge from Shinagawa leads to the Cathedral. {law} is there, among the Messians.
-  text [66] Echidna's bridge leads south from Destiny Land to the Cathedral. {chaos} is there, among the Gaians.
-  text The old man's passage leads from Ginza into the Cathedral. {law} and {chaos} are both there. Talk to them.
+  text [65 !side:law] Move your alignment to Law, then find {law} in the Cathedral. He has gone deeper inside, and only shows himself to those on the side of Law.
+  text [66 !side:chaos] Move your alignment to Chaos, then find {chaos} in the Cathedral. He only shows himself to those on the side of Chaos.
+  text [65 95] Return to {law} in the Cathedral. The Four Heavenly Kings are broken.
+  text [66 96] Return to {chaos} in the Cathedral. The Four Heavenly Kings are broken.
+  text [65] Find {law} in the Cathedral, across the bridge from Shinagawa. He is there among the Messians.
+  text [66] Find {chaos} in the Cathedral, across Echidna's bridge. It leads south from Destiny Land, and he is there among the Gaians.
+  text Talk to {law} and {chaos} in the Cathedral. The old man's passage leads there from Ginza.
   after A great flood swallowed Tokyo. {law} calls it the wrath of God.
   place [65] city 87,98 inside 43,58
   place [66] city 86,76 inside 44,45
@@ -656,15 +658,15 @@ main water
   open 9E !D2
   done D2
   title Tokyo under water
-  text [A2] The Tortoise Bell calls the turtle to you. Walk out to the water and see what has become of Tokyo.
-  text [A6] The Octopus Flute calls the octopus to you. Walk out to the water and see what has become of Tokyo.
-  text [A3] The merchant has given up his turtle. Tell the turtle it is free.
-  text [A7] The Messians have given up their offering. Tell the octopus it is free.
-  text [A1] The merchant wants to make medicine of the turtle that begged you for help. Have a word with him.
-  text [A5] The Messians want to sacrifice the octopus that begged you for help. Have a word with the one at the door.
-  text [65] Tokyo has sunk, and there are no boats. The Messians in the Cathedral keep an offering to God locked up. Take a look at it.
-  text [66] Tokyo has sunk, and there are no boats. A merchant in the Cathedral boasts of a fine turtle. Take a look at it.
-  text Tokyo has sunk, and there are no boats. In the Cathedral a merchant boasts of a fine turtle, and the Messians keep an offering to God locked up.
+  text [A2] Walk out to the water and see what has become of Tokyo. The Tortoise Bell calls the turtle to you.
+  text [A6] Walk out to the water and see what has become of Tokyo. The Octopus Flute calls the octopus to you.
+  text [A3] Tell the turtle it is free. The merchant has given it up.
+  text [A7] Tell the octopus it is free. The Messians have given up their offering.
+  text [A1] Talk to the merchant about the turtle. It begged you for help, for he wants to make medicine of it.
+  text [A5] Talk to the Messian at the door about the octopus. It begged you for help, for they want to sacrifice it.
+  text [65] Look in the Cathedral for a way across the water. There are no boats, but the Messians keep an offering to God locked up.
+  text [66] Look in the Cathedral for a way across the water. There are no boats, but a merchant boasts of a fine turtle.
+  text Look in the Cathedral for a way across the water. A merchant there boasts of a fine turtle, and the Messians keep an offering to God locked up.
   after [A6] The octopus carries you across the water. Tokyo lies at the bottom of the sea.
   after The turtle carries you across the water. Tokyo lies at the bottom of the sea.
   place [!A2 !A6 A1 !A3] inside 45,43
@@ -680,7 +682,7 @@ side masakado
   open D2 item:FD D8 D9 DA DB !E0
   done E0
   title The guardian of Tokyo
-  text The Four Heavenly Kings swore their oath to Taira no Masakado, the guardian of Tokyo. With all four free of it, his grave may open to the Orb of the Gate.
+  text Use the Orb of the Gate at the grave of Taira no Masakado. All four Heavenly Kings are free of their oath to him, the guardian of Tokyo, so it may open now.
   after Taira no Masakado laid down his duty and gave you his katana.
   place city 73,53 inside 101,55 inside 99,60
 
@@ -693,7 +695,7 @@ side masakado_gear
   open E0 76 !73
   done E0 73 74 75 76
   title Light on the water
-  text The Orb of the Gate lit up the water above a sunken shrine of the kings, and something of Masakado's rose from it. There were four shrines.
+  text Search the water above the four sunken shrines of the kings. The Orb of the Gate lit up one of them, and something of Masakado's rose from it.
   after You have all that Masakado left in the sea: his helm, armor, gauntlets and greaves.
   place [!73] city 54,12
   place [!74] city 96,26
@@ -709,11 +711,11 @@ main report
   done AA
   done AB
   title Back to the Cathedral
-  text [65 !side:law] You have seen what became of Tokyo. {law} is in the Cathedral, but he only shows himself to those on the side of Law.
-  text [66 !side:chaos] You have seen what became of Tokyo. {chaos} is in the Cathedral, but he only shows himself to those on the side of Chaos.
-  text [65] You have seen what became of Tokyo. Go back to {law} in the Cathedral.
-  text [66] You have seen what became of Tokyo. Go back to {chaos} in the Cathedral.
-  text You have seen what became of Tokyo. Go back to {law} and {chaos} in the Cathedral.
+  text [65 !side:law] Move your alignment to Law, then go to {law} in the Cathedral. He only shows himself to those on the side of Law.
+  text [66 !side:chaos] Move your alignment to Chaos, then go to {chaos} in the Cathedral. He only shows himself to those on the side of Chaos.
+  text [65] Return to {law} in the Cathedral. You have seen what became of Tokyo.
+  text [66] Return to {chaos} in the Cathedral. You have seen what became of Tokyo.
+  text Return to {law} and {chaos} in the Cathedral. You have seen what became of Tokyo.
   after [65] {law} told you of Vishnu and Ravana, who are fighting at the Shinjuku Government Building.
   after [66] {chaos} told you of Ravana and Vishnu, who are fighting at the Shinjuku Government Building.
   after {law} and {chaos} told you of Vishnu and Ravana, who are fighting at the Shinjuku Government Building.
@@ -731,13 +733,13 @@ main towers
   done AA
   done AB
   title The two towers
-  text [CB] Vishnu is with you. Ravana holds the other tower of the Government Building.
-  text [CC] Ravana is with you. Vishnu holds the other tower of the Government Building.
-  text [C9] Vishnu is beaten. Ravana still holds the other tower of the Government Building.
-  text [CA] Ravana is beaten. Vishnu still holds the other tower of the Government Building.
-  text [65] Vishnu and Ravana hold the two towers of the Government Building in Shinjuku. {law} asks you to help Vishnu.
-  text [66] Vishnu and Ravana hold the two towers of the Government Building in Shinjuku. {chaos} asks you to help Ravana.
-  text Vishnu and Ravana hold the two towers of the Government Building in Shinjuku. {law} asks you to help one, {chaos} the other.
+  text [CB] Go to Ravana in the other tower of the Government Building. Vishnu is with you.
+  text [CC] Go to Vishnu in the other tower of the Government Building. Ravana is with you.
+  text [C9] Go to Ravana in the other tower of the Government Building. Vishnu is beaten.
+  text [CA] Go to Vishnu in the other tower of the Government Building. Ravana is beaten.
+  text [65] Help Vishnu at the Government Building in Shinjuku. {law} asked you to, and Ravana holds the other tower.
+  text [66] Help Ravana at the Government Building in Shinjuku. {chaos} asked you to, and Vishnu holds the other tower.
+  text Go to the two towers of the Government Building in Shinjuku. Vishnu and Ravana hold one each, and {law} asks you to help one, {chaos} the other.
   after The fight between Vishnu and Ravana at the Government Building is over.
   place city 11,45
   place [!C9 !CB] inside 56,52 inside 62,49
@@ -753,10 +755,10 @@ main heart
   done AA
   done AB
   title The heart of the Cathedral
-  text [65] The fight in Shinjuku is over. Go to the heart of the Cathedral, by the door on the Messian side.
-  text [66] The fight in Shinjuku is over. Go to the heart of the Cathedral, by the door on the Gaian side.
-  text [CD CE] {law} and {chaos} have gone their ways. The door between their two rooms leads to the heart of the Cathedral.
-  text The fight in Shinjuku is over. Go back to {law} and {chaos} in the Cathedral.
+  text [65] Go to the heart of the Cathedral, by the door on the Messian side. The fight in Shinjuku is over.
+  text [66] Go to the heart of the Cathedral, by the door on the Gaian side. The fight in Shinjuku is over.
+  text [CD CE] Go through the door between {law}'s and {chaos}'s rooms. It leads to the heart of the Cathedral, and both of them have gone their ways.
+  text Return to {law} and {chaos} in the Cathedral. The fight in Shinjuku is over.
   after The Cathedral is a battlefield. Michael leads the army of Law from 8F, and Asura Lord the army of Chaos from B8.
   place [65] city 87,98 inside 116,53
   place [66] city 86,76 inside 116,51
@@ -768,8 +770,8 @@ side island
   open C0 !D0 !over
   done D0
   title The island in the west
-  text [side:chaos] Louis Cyphre says that someone powerful has come to the island in the west, and would make a reliable ally.
-  text Louis Cyphre says there is something on the island in the west that you should face before Asura Lord.
+  text [side:chaos] Go to the island in the west. Louis Cyphre says that someone powerful has come there, and would make a reliable ally.
+  text Go to the island in the west. Louis Cyphre says there is something there that you should face before Asura Lord.
   after You met Beelzebub on the island in the west.
   place city 39,95
 
@@ -779,8 +781,8 @@ main army_of_chaos
   open 67 AA !C7
   done 67 C7
   title The army of Chaos
-  text [C5] The door on B8 stands open. Asura Lord is behind it.
-  text The struggle will not end while Asura Lord and Michael remain. Asura Lord leads the army of Chaos on B8.
+  text [C5] Defeat Asura Lord on B8 of the Cathedral. The door there stands open.
+  text Defeat Asura Lord on B8 of the Cathedral. He leads the army of Chaos, and the struggle will not end while he and Michael remain.
   after Asura Lord is dead.
   place [!C5] inside 122,38
   place [C5] inside 41,54
@@ -791,8 +793,8 @@ main army_of_law
   open 67 AA !B6
   done 67 B6
   title The army of Law
-  text [86] The door on the upper floors stands open. Michael is behind it, on 8F.
-  text The struggle will not end while Michael leads the army of Law on 8F. The way up starts at an outer door of the Cathedral.
+  text [86] Defeat Michael on 8F of the Cathedral. The door on the upper floors stands open.
+  text Defeat Michael on 8F of the Cathedral. He leads the army of Law, and the way up starts at an outer door.
   after Michael is dead.
   place [!86] inside 74,52 city 86,91 inside 51,33
   place [86] city 86,91 inside 43,50
@@ -805,8 +807,8 @@ main audience
   done D5
   done 65 C7
   title The seraph Michael
-  text [D4] {law} has let you in. Michael is on the top floor.
-  text {law} says Asura Lord has brought the army of Chaos into B8. See Michael on the top floor. The way up starts at an outer door of the Cathedral.
+  text [D4] See Michael on the top floor of the Cathedral. {law} has let you in.
+  text See Michael on the top floor of the Cathedral. The way up starts at an outer door, and {law} says Asura Lord has brought the army of Chaos into B8.
   after Asura Lord has to be defeated, and only the Angel Ring opens the way to him.
   place [!D4] inside 74,52 city 86,91 inside 51,33
   place [D4] city 86,91 inside 43,50
@@ -815,8 +817,8 @@ main angel_ring
   open B5 !D5 !C7
   done D5
   title The Angel Ring
-  text [AD AF B1] The three seraphim have heard you. A master of demon fusion is said to be locked up on the top floor of Sugamo Prison, in Ikebukuro. It may still stand above the water.
-  text The Angel Ring is made by fusing three seraphim. Find Gabriel, Uriel and Raphael in the Cathedral and win them over. Keep room in your stock.
+  text [AD AF B1] Find the master of demon fusion on the top floor of Sugamo Prison. He is said to be locked up there, in Ikebukuro, and it may still stand above the water.
+  text Win over Gabriel, Uriel and Raphael in the Cathedral. The Angel Ring is made by fusing the three seraphim, so keep room in your stock.
   after The old man in Sugamo Prison fused the three seraphim into the Angel Ring.
   place [!AD] city 87,82 inside 11,53
   place [!AF] city 87,82 inside 18,62
@@ -827,8 +829,8 @@ main law_asura
   open 65 D5 !C7
   done 65 C7
   title Asura Lord
-  text [C5] The door on B8 stands open. Asura Lord is behind it.
-  text The Angel Ring opens the way to Asura Lord, who leads the army of Chaos on B8.
+  text [C5] Defeat Asura Lord on B8 of the Cathedral. The door there stands open.
+  text Defeat Asura Lord on B8 of the Cathedral. He leads the army of Chaos, and the Angel Ring opens the way to him.
   after Asura Lord is dead.
   place [!C5] city 87,98 inside 122,38
   place [C5] inside 41,54
@@ -841,8 +843,8 @@ main asura_calls
   done B4
   done 66 B6
   title Asura Lord
-  text [C4] Asura Lord wants to see you. He is on B8, behind the next door.
-  text {chaos} is going after Michael. Asura Lord, who leads the army of Chaos, is on B8. Go down to him.
+  text [C4] Talk to Asura Lord behind the next door on B8. He wants to see you.
+  text Go down to Asura Lord on B8 of the Cathedral. He leads the army of Chaos, and {chaos} is going after Michael.
   after Asura Lord wants Michael gone. Only the Devil Ring opens the way to him.
   place [!C4] city 86,76 inside 122,38
   place [C4] inside 122,38 inside 41,54
@@ -851,8 +853,8 @@ main three_gifts
   open C8 !B4 !B6
   done B4
   title The Devil Ring
-  text [B7 BA BD] You have the claw, the wing and the fang. Take them to Asura Lord on B8.
-  text Asura Lord can make the Devil Ring from Surt's Claw, Astaroth's Wing and Arioch's Fang. All three are in the Cathedral. Ask them.
+  text [B7 BA BD] Take the claw, the wing and the fang to Asura Lord on B8.
+  text Get Surt's Claw, Astaroth's Wing and Arioch's Fang. All three are in the Cathedral, and Asura Lord can make the Devil Ring from what they give you.
   after Asura Lord made the Devil Ring for you, and warned you not to use it too much.
   place [!B7] inside 66,39
   place [!BA] inside 89,38
@@ -863,8 +865,8 @@ main chaos_michael
   open 66 B4 !B6
   done 66 B6
   title The seraph Michael
-  text [86] The door on the upper floors stands open. Michael is behind it, on 8F.
-  text The Devil Ring opens the way to Michael on 8F. The way up starts at an outer door of the Cathedral.
+  text [86] Defeat Michael on 8F of the Cathedral. The door on the upper floors stands open.
+  text Defeat Michael on 8F of the Cathedral. The Devil Ring opens the way to him, and the way up starts at an outer door.
   after Michael is dead.
   place [!86] inside 74,52 city 86,91 inside 51,33
   place [86] city 86,91 inside 43,50
@@ -876,8 +878,8 @@ main roof
   done B6 over
   done C7 over
   title The roof
-  text [B6 C7] Both armies have lost their leaders. Go up to the roof of the Cathedral.
-  text A voice calls you. Go up to the roof of the Cathedral.
+  text [B6 C7] Go up to the roof of the Cathedral. Both armies have lost their leaders.
+  text Go up to the roof of the Cathedral. A voice is calling you.
   after You reached the roof of the Cathedral.
   place inside 34,8
 

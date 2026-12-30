@@ -12,6 +12,7 @@
 #include "remaster/remaster.h"
 #include "ui/second_window.h"
 #include "ui/settings_menu.h"
+#include "ui/sounds.h"
 
 /* In units. A handheld is held closer than a monitor stands, but its lower screen is small: letters are half as large
  * again as on the upper one. There is always room for this much. */
@@ -28,6 +29,8 @@ typedef struct Key {
 
 static struct {
   PascalFrame frame;
+  PascalPage page;
+  PascalTextLayer layers[3];
   bool there, idle, stale; /* there: a frame to draw from */
   Mode mode;
   int waited, age;
@@ -41,7 +44,18 @@ static struct {
   PascalMapView map; /* w is 0 where none is shown */
 } s_low;
 
-bool PascalLower_IsOn(void) { return g_pascal_config.second_screen && PascalSecond_IsThere(); }
+bool PascalLower_IsOn(void) {
+  return g_pascal_config.second_screen && PascalConfig_IsWide() && PascalRemaster_FillsWindow() &&
+         PascalSecond_IsThere();
+}
+
+void PascalLower_Forget(void) {
+  s_low.there = s_low.idle = false;
+  s_low.waited = s_low.age = 0;
+  s_low.areas = 0;
+  s_low.map.w = 0;
+  s_low.stale = true;
+}
 
 /* ---- When to draw ---- */
 
@@ -58,17 +72,20 @@ void PascalLower_Update(const PascalFrame *f, bool ready, bool idle) {
   enum { kSettle = 8, kOften = 10 };
   const PascalPage *page = f->page;
   if (!PascalLower_IsOn()) {
-    s_low.there = false;
+    PascalLower_Forget();
     return;
   }
-  PascalTap_See(page);
+  if (!PascalLayers_IsSpeculativePresent()) PascalTap_See(page);
   s_low.idle = idle;
   /* Between two pages, and while the game takes a list away, the last picture stays. */
   if (s_low.there && (page->screen == kPascalScreen_None || page->coming == kPascalComing_Rest)) return;
-  s_low.frame = *f;
-  const Mode mode = ModeOf(&s_low.frame, ready);
+  PascalFrame next = *f;
+  const Mode mode = ModeOf(&next, ready);
   /* A menu often goes only to make room for the next one. */
   if (s_low.there && mode < s_low.mode && ++s_low.waited < kSettle) return;
+  s_low.frame = next;
+  PascalPage_Copy(&s_low.page, s_low.layers, page); /* only finds its way out of what PascalPage_Read gave */
+  s_low.frame.page = &s_low.page;
   s_low.waited = 0, s_low.mode = mode, s_low.there = true;
   static Key key;
   key = (Key){.mode = (int)mode,
@@ -222,17 +239,17 @@ static bool Above(PascalFrame *f, float room) {
   return any;
 }
 
-static float ListPage(PascalFrame *f) {
+static float ListPage(PascalFrame *f, bool last_try) {
   enum { kLeastAbove = 200, kLeastMap = 240 };
   PascalPaint *p = &f->paint;
   float list_w, list_h;
   if (!PascalUi_OpenList(f, &list_w, &list_h)) return p->height;
   const float w = p->width - 2 * kPad, bottom = p->height - kPad - kBar - 6, room = bottom - list_h - kGap;
-  if (room < kLeastAbove - 1 || list_w > w + 1)
-    return fmaxf(p->height + kLeastAbove - room, p->height * list_w / w);
+  if (!last_try && (room < kLeastAbove - 1 || list_w > w + 1))
+    return fmaxf(p->height + kLeastAbove - room, w > 1 ? p->height * list_w / w : p->height * 2);
   s_low.areas = PascalUi_DrawOpenList(f, kPad + (w - list_w) / 2, bottom, s_low.area, kMostAreas - 1);
   Knob(p, kPad, 180, "Back", kPascalTap_Press, kPascalPress_B);
-  if (Above(f, room)) return p->height;
+  if (room > 0 && Above(f, room)) return p->height;
   const float top = kPad + PascalUi_PlaceBand(f, kPad, kPad, w) + kGap;
   if (room - top >= kLeastMap) Map(f, kPad, top, w, room - top, true);
   s_low.map.w = 0; /* the list is what is asked for */
@@ -247,13 +264,15 @@ static float TitlePage(PascalFrame *f) {
 }
 
 const uint32_t *PascalLower_Picture(int pixel_width, int pixel_height) {
-  enum { kTries = 4 };
+  enum { kTries = 4, kMostSide = 8192 };
+  if (pixel_width <= 0 || pixel_height <= 0 || pixel_width > kMostSide || pixel_height > kMostSide) return NULL;
   if (!s_low.pixels || s_low.width != pixel_width || s_low.height != pixel_height) {
     free(s_low.pixels);
     s_low.pixels = calloc((size_t)pixel_width * (size_t)pixel_height, sizeof(*s_low.pixels));
     s_low.width = pixel_width, s_low.height = pixel_height, s_low.stale = true;
   }
-  if (!s_low.pixels || !s_low.stale || !s_low.there) return s_low.pixels;
+  if (!s_low.pixels || !PascalLower_IsOn()) return s_low.pixels;
+  if (!s_low.stale || !s_low.there) return s_low.pixels;
   s_low.stale = false;
   PascalFrame *f = &s_low.frame;
   PascalPaint *p = &f->paint;
@@ -263,8 +282,8 @@ const uint32_t *PascalLower_Picture(int pixel_width, int pixel_height) {
     p->scale = scale, p->width = (float)pixel_width / scale, p->height = (float)pixel_height / scale;
     s_low.areas = 0, s_low.map.w = 0;
     PascalUi_Ground(p, 0, 0, p->width, p->height);
-    const float needed = s_low.mode == kMode_Title ? TitlePage(f) : s_low.mode == kMode_List ? ListPage(f)
-        : MenuPage(f);
+    const float needed = s_low.mode == kMode_Title ? TitlePage(f) : s_low.mode == kMode_List
+        ? ListPage(f, i + 1 == kTries) : MenuPage(f);
     if (needed <= p->height + 1) break;
     scale *= p->height / needed;
   }
@@ -284,6 +303,7 @@ static void Do(Own what) {
   } else if (PascalMenu_IsOpen()) {
     return;
   } else if (PascalBook_IsOpen()) {
+    PascalSounds_Play(kPascalSound_Cancel);
     PascalBook_Close();
   } else if (what == kOwn_Heal) {
     PascalRemaster_Heal();

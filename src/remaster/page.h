@@ -113,3 +113,6 @@ typedef struct PascalPage {
 /* Reads the page of the current frame. Valid until the next call. Without `english`, pieces have
  * text only where the game writes in letters itself, and messages are in its own characters (ui/cells.h). */
 const PascalPage *PascalPage_Read(const PascalLayers *layers, bool english);
+/* Copies a page of PascalPage_Read with its texts, so that it outlasts the next call. `src` must not be such a copy. */
+void PascalPage_Copy(PascalPage *dst, PascalTextLayer layers_copy[3], const PascalPage *src);
+void PascalPage_Forget(void);

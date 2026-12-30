@@ -860,6 +860,7 @@ static const uint8_t (*AllPairs(void))[256] {
     if (RomByte(at + 1)) bans = bans << 1 | FlagOf(&state, RomByte(at + 1));
   for (uint32_t at = kNeverUsed; RomByte(at) != 0xFF; at += 2)
     if (RomByte(at + 1)) bans = bans << 1 | FlagOf(&state, RomByte(at + 1));
+  bans = bans << 1 | (g_pascal_config.bug_fixes != 0);
   if (ready && bans == made_for) return made;
   for (int a = 0; a < 256; a++)
     for (int b = 0; b < 256; b++) {

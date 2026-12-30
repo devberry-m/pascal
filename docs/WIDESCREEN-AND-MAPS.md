@@ -120,7 +120,7 @@ Press **`B`** (or **Right Trigger `R2` / `ZR`**) anywhere during wide-screen gam
 2. **Quests:** Story and side-quest tracker showing completed, current and optional objectives (when *Quest log* is enabled; see **[Combat Intel & Fusion](INTEL-AND-FUSION.md#quests)**).
 3. **Log:** A scrollable 240-line history of recent dialogue, demon negotiations and battle messages from your current play session, so you never miss a fast-scrolled clue.
 4. **Compendium:** The **Demonic Compendium** (when *Demonic Compendium* is enabled).
-5. **Fusions:** Live **COMP Stock Fusion Planner** showing every demon your current roster can create (when *Fusion results* and English text are enabled; see **[Combat Intel & Fusion](INTEL-AND-FUSION.md#fusion-previews--stock-planner)**).
+5. **Fusions:** Live **COMP Stock Fusion Planner** showing every demon your current roster can create (when *Fusion results* is enabled; see **[Combat Intel & Fusion](INTEL-AND-FUSION.md#fusion-previews--stock-planner)**).
 
 ### Demonic Compendium
 

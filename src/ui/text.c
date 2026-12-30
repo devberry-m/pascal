@@ -420,6 +420,14 @@ void PascalText_DrawParty(PascalCanvas *c, int scale) {
   DrawNameHint(c, scale, &party);
 }
 
+void PascalText_DrawWindows(PascalCanvas *c, int scale) {
+  static PascalTextLayer box;
+  const int height = c->height / scale;
+  if (!Loaded() || height > 256 || PPU_forcedBlank(g_ppu) || PPU_mode(g_ppu) > 1) return;
+  PascalTextLayer_Read(&box, kBoxLayer, height, true, true, true);
+  DrawLayer(c, scale, &box, NULL);
+}
+
 void PascalText_Draw(PascalCanvas *c, int scale) {
   static PascalTextLayer list, box, party;
   const int height = c->height / scale;

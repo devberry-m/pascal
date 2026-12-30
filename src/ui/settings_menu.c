@@ -4,23 +4,26 @@
 #include <string.h>
 
 #include "common_rtl.h"
-#include "config.h"
 #include "config/runtime_config.h"
 #include "desktop/host_main.h"
 #include "desktop/presentation_history.h"
+#include "game_rtl.h"
+#include "patches/run.h"
 #include "remaster/book.h"
 #include "remaster/options.h"
 #include "sdl_compat.h"
+#include "ui/menu_pad.h"
 #include "ui/music.h"
 #include "ui/sandbox.h"
 #include "ui/script_choice.h"
+#include "ui/sounds.h"
 #include "ui/speech.h"
 
 typedef enum Button { kButton_Presets, kButton_Begin, kButton_Restart, kButton_Book, kButton_Use, kButton_Adjust,
                       kButton_Settings, kButton_Back, kButton_Sandbox, kButton_StartOver, kButton_Leave,
                       kButton_Row /* the option in the current row */ } Button;
 
-static struct {
+typedef struct Menu {
   bool open, leaving; /* leaving: closed, but a key is still held that the game would take for its own */
   bool presets;
   bool greeting;      /* a new player has not begun yet */
@@ -28,6 +31,7 @@ static struct {
   PascalMenuPlace place;
   PascalGroup group;
   int row, button;
+  PascalDevice device; /* the column, in a row with a key and a button */
   PascalPreset card;
   bool asked;         /* the second press of this button is awaited, until this time */
   uint32_t asked_until;
@@ -37,9 +41,12 @@ static struct {
   bool newcomer;      /* was still being greeted when the sandbox began */
   bool refused;       /* the sandbox could not begin */
   int frames;         /* since it was opened */
-} s_menu;
+} Menu;
+
+static Menu s_menu;
 
 bool PascalMenu_IsOpen(void) { return s_menu.open; }
+bool PascalMenu_HoldsGame(void) { return s_menu.open || s_menu.leaving; }
 
 static bool Asked(void) { return s_menu.asked && (int32_t)(s_menu.asked_until - SDL_GetTicks()) > 0; }
 
@@ -91,16 +98,34 @@ static const char *ButtonAbout(Button button) {
   }
 }
 
+int PascalMenu_Rows(PascalGroup group) {
+  return PascalOptions_Count(group) + (group == kPascalGroup_Controls ? kPascalAction_Shown : 0);
+}
+
+PascalAction PascalMenu_ActionAt(PascalGroup group, int row) {
+  const int action = row - PascalOptions_Count(group);
+  return group == kPascalGroup_Controls && action >= 0 && action < kPascalAction_Shown ? (PascalAction)action
+      : kPascalAction_None;
+}
+
+static PascalAction ActionHere(void) {
+  return !s_menu.presets && s_menu.place == kPascalMenuPlace_Rows ? PascalMenu_ActionAt(s_menu.group, s_menu.row)
+      : kPascalAction_None;
+}
+
 void PascalMenu_View(PascalMenuView *out) {
   Button buttons[kPascalMenuButtons];
   *out = (PascalMenuView){.presets = s_menu.presets, .begun = !s_menu.greeting,
                           .chosen = !s_menu.greeting || s_menu.chosen, .place = s_menu.place,
-                          .group = s_menu.group, .row = s_menu.row, .card = s_menu.card, .button = s_menu.button,
+                          .group = s_menu.group, .row = s_menu.row, .action = ActionHere(),
+                          .device = s_menu.device, .card = s_menu.card, .button = s_menu.button,
                           .buttons = Buttons(buttons), .sandbox = PascalSandbox_IsOn()};
   for (int i = 0; i < out->buttons; i++) out->names[i] = ButtonName(buttons[i]);
-  if (!s_menu.presets && s_menu.place == kPascalMenuPlace_Rows && Asked() && s_menu.asked_for == kButton_Row)
+  if (!s_menu.presets && s_menu.place == kPascalMenuPlace_Rows && out->action == kPascalAction_None && Asked() &&
+      s_menu.asked_for == kButton_Row)
     out->question = PascalOption_Question(PascalOptions_At(s_menu.group, s_menu.row));
-  if (s_menu.place == kPascalMenuPlace_Buttons && s_menu.button < out->buttons)
+  if ((s_menu.place == kPascalMenuPlace_Buttons || s_menu.place == kPascalMenuPlace_CardButtons) &&
+      s_menu.button < out->buttons)
     out->about = ButtonAbout(buttons[s_menu.button]);
 }
 
@@ -127,9 +152,11 @@ static void Begin(void) {
 bool PascalMenu_Open(void) {
   if (s_menu.open) return true;
   PascalBook_Close(); /* one of them at a time */
+  PascalSounds_Play(kPascalSound_Confirm);
   Begin();
   ShowSettings();
   s_menu.row = 0;
+  PascalControls_Read();
   return true;
 }
 
@@ -143,18 +170,36 @@ static void Greet(void) {
 }
 
 static void Leave(void) {
+  PascalControls_StopAsking();
   s_menu.open = s_menu.greeting = false;
   s_menu.leaving = true;
   PascalConfig_Save();
 }
 
 void PascalMenu_Close(void) {
-  if (s_menu.open && !s_menu.greeting) Leave(); /* a new player has a question to answer */
+  if (!s_menu.open || s_menu.greeting) return; /* a new player has a question to answer */
+  PascalSounds_Play(kPascalSound_Cancel);
+  Leave();
 }
 
 /* What a new player does counts once they have begun. */
 static void Keep(void) {
   if (!s_menu.greeting) PascalConfig_Save();
+}
+
+/* A key that only might begin a combination is no answer yet, and makes no sound. */
+static void Took(bool taken) {
+  if (taken) Keep();
+  if (taken) PascalSounds_Play(kPascalSound_Confirm);
+  else if (!PascalControls_Asks() || PascalControls_Note()) PascalSounds_Play(kPascalSound_Cancel);
+}
+
+void PascalMenu_TakeKey(int key) {
+  if (PascalControls_Asks()) Took(PascalControls_TakeKey(key));
+}
+
+void PascalMenu_TakeButton(int button) {
+  if (PascalControls_Asks()) Took(PascalControls_TakeButton(button));
 }
 
 enum { kAsk = 3000 };
@@ -170,7 +215,7 @@ static bool IsSure(const PascalOption *option) {
 }
 
 static void Step(const PascalOption *option, int by, bool around) {
-  if (!IsSure(option)) return;
+  if ((!around && !PascalOption_CanStep(option, by)) || !IsSure(option)) return;
   if (PascalOption_Step(option, by, around)) Keep();
 }
 
@@ -219,8 +264,16 @@ static void Turn(int by) {
   if (s_menu.place == kPascalMenuPlace_Buttons) s_menu.place = kPascalMenuPlace_Rows;
 }
 
+/* In a row with a key and a button. */
+static void PressInAction(PascalAction action, PascalPress press, int across) {
+  if (across) s_menu.device = across > 0 ? kPascalDevice_Controller : kPascalDevice_Keyboard;
+  if (press == kPascalPress_Accept) PascalControls_Ask(action, s_menu.device);
+  if (press == kPascalPress_Remove && PascalControls_Remove(action, s_menu.device)) Keep();
+}
+
 static void PressInSettings(PascalPress press, int across, int down) {
-  const int last = PascalOptions_Count(s_menu.group) - 1;
+  const int last = PascalMenu_Rows(s_menu.group) - 1;
+  const PascalAction action = ActionHere();
   const PascalOption *option = PascalOptions_At(s_menu.group, s_menu.row);
   Button buttons[kPascalMenuButtons];
   if (press == kPascalPress_Previous || press == kPascalPress_Next) {
@@ -233,8 +286,9 @@ static void PressInSettings(PascalPress press, int across, int down) {
       if (down > 0 || press == kPascalPress_Accept) s_menu.place = kPascalMenuPlace_Rows, s_menu.row = 0;
       return;
     case kPascalMenuPlace_Rows:
-      if (across) Step(option, across, false);
-      if (press == kPascalPress_Accept) Step(option, 1, true);
+      if (action != kPascalAction_None) PressInAction(action, press, across);
+      else if (across) Step(option, across, false);
+      else if (press == kPascalPress_Accept) Step(option, 1, true);
       if (s_menu.row + down < 0) s_menu.place = kPascalMenuPlace_Groups;
       else if (s_menu.row + down > last) s_menu.place = kPascalMenuPlace_Buttons, s_menu.button = 0;
       else s_menu.row += down;
@@ -266,11 +320,38 @@ static void PressInPresets(PascalPress press, int across, int down) {
   else s_menu.button = Limit(s_menu.button + across, 0, Buttons(buttons) - 1);
 }
 
-void PascalMenu_Press(PascalPress press) {
-  if (!s_menu.open) return;
+/* ---- Sounds ---- */
+
+/* All that a press can change. */
+typedef struct Moment {
+  Menu menu;
+  PascalRuntimeConfig config;
+  int value;
+  bool asks;
+} Moment;
+
+static void Look(Moment *out) {
+  const PascalAction action = ActionHere();
+  memset(out, 0, sizeof(*out)); /* the gaps too, for they are compared */
+  memcpy(&out->menu, &s_menu, sizeof(s_menu));
+  memcpy(&out->config, &g_pascal_config, sizeof(g_pascal_config));
+  out->value = action != kPascalAction_None ? PascalControls_Get(action, s_menu.device) : 0;
+  out->asks = PascalControls_Asks();
+}
+
+/* As in the game's menus, where a choice that is not possible sounds like going back. */
+static void Sound(const Moment *before, PascalSound done, PascalSound refused) {
+  Moment now;
+  Look(&now);
+  PascalSounds_Play(memcmp(before, &now, sizeof(now)) ? done : refused);
+}
+
+static void DoPress(PascalPress press) {
   const int across = press == kPascalPress_Left ? -1 : press == kPascalPress_Right;
   const int down = press == kPascalPress_Up ? -1 : press == kPascalPress_Down;
   if (press != kPascalPress_Accept) s_menu.asked = false;
+  PascalControls_StopAsking();
+  PascalControls_ForgetNote();
   if (press == kPascalPress_Back) {
     if (s_menu.presets) {
       if (!s_menu.greeting) ShowSettings();
@@ -282,12 +363,24 @@ void PascalMenu_Press(PascalPress press) {
   else PressInSettings(press, across, down);
 }
 
+void PascalMenu_Press(PascalPress press) {
+  Moment before;
+  if (!s_menu.open) return;
+  Look(&before);
+  const bool removes = press == kPascalPress_Remove && ActionHere() != kPascalAction_None;
+  DoPress(press);
+  if (press == kPascalPress_Accept || removes) Sound(&before, kPascalSound_Confirm, kPascalSound_Cancel);
+  else Sound(&before, press == kPascalPress_Back ? kPascalSound_Cancel : kPascalSound_Move, kPascalSound_None);
+}
+
 /* A click on a part of the page. On a row its name only chooses it. */
-static void Click(const PascalMenuTarget *t) {
+static void DoClick(const PascalMenuTarget *t) {
   const bool again = Asked() && t->place == s_menu.place &&
                      t->index == (t->place == kPascalMenuPlace_Rows ? s_menu.row : s_menu.button);
   Button buttons[kPascalMenuButtons];
   if (!again) s_menu.asked = false;
+  PascalControls_StopAsking();
+  PascalControls_ForgetNote();
   s_menu.place = t->place;
   switch (t->place) {
     case kPascalMenuPlace_Groups: s_menu.group = (PascalGroup)t->index, s_menu.row = 0; break;
@@ -300,8 +393,22 @@ static void Click(const PascalMenuTarget *t) {
       return;
   }
   if (!t->by) return;
+  if (ActionHere() != kPascalAction_None) {
+    s_menu.device = t->by - 1 ? kPascalDevice_Controller : kPascalDevice_Keyboard;
+    PascalControls_Ask(ActionHere(), s_menu.device);
+    return;
+  }
   Step(t->place == kPascalMenuPlace_Language ? PascalOptions_At(kPascalGroup_Language, 0)
        : PascalOptions_At(s_menu.group, s_menu.row), t->by, t->around);
+}
+
+static void Click(const PascalMenuTarget *t) {
+  Moment before;
+  const bool button = t->place == kPascalMenuPlace_Buttons || t->place == kPascalMenuPlace_CardButtons;
+  Look(&before);
+  DoClick(t);
+  if (t->by || button) Sound(&before, kPascalSound_Confirm, kPascalSound_Cancel);
+  else Sound(&before, kPascalSound_Move, kPascalSound_None);
 }
 
 static void HandleMouse(const union SDL_Event *event) {
@@ -314,33 +421,55 @@ static void HandleMouse(const union SDL_Event *event) {
                                            &target)) Click(&target);
 }
 
+/* A turn of the wheel goes through the rows, but not past them. */
+static void Turned(float by) {
+  enum { kAtOnce = 3 };
+  Moment before;
+  if (s_menu.presets || by == 0) return;
+  Look(&before);
+  PascalControls_StopAsking();
+  PascalControls_ForgetNote();
+  s_menu.asked = false;
+  if (s_menu.place != kPascalMenuPlace_Rows) s_menu.place = kPascalMenuPlace_Rows;
+  s_menu.row = Limit(s_menu.row + (by > 0 ? -kAtOnce : kAtOnce), 0, PascalMenu_Rows(s_menu.group) - 1);
+  Sound(&before, kPascalSound_Move, kPascalSound_None);
+}
+
 bool PascalMenu_HandleEvent(const union SDL_Event *event) {
   if (s_menu.open && event->type == SDL_MOUSEBUTTONDOWN) {
     HandleMouse(event);
     return true;
   }
-  if (event->type != SDL_KEYDOWN && event->type != SDL_KEYUP) return false;
-  const bool down = event->type == SDL_KEYDOWN, again = down && event->key.repeat;
-  const int key = SNESRECOMP_SDL_EVENT_KEY(*event);
-  if (!s_menu.open) return down && !again && key == SDLK_ESCAPE &&
-      !(SNESRECOMP_SDL_EVENT_MOD(*event) & (KMOD_CTRL | KMOD_ALT | KMOD_GUI)) && PascalMenu_Open();
-  if (FindCmdForSdlKey(key, SNESRECOMP_SDL_EVENT_MOD(*event)) == kKeys_Fullscreen) return false;
-  if (!down) return false; /* the game still has to hear about keys let go of while the menu is up */
-  switch (key) {
-    case SDLK_UP: PascalMenu_Press(kPascalPress_Up); break;
-    case SDLK_DOWN: PascalMenu_Press(kPascalPress_Down); break;
-    case SDLK_LEFT: PascalMenu_Press(kPascalPress_Left); break;
-    case SDLK_RIGHT: PascalMenu_Press(kPascalPress_Right); break;
-    case SDLK_q: PascalMenu_Press(kPascalPress_Previous); break;
-    case SDLK_e: PascalMenu_Press(kPascalPress_Next); break;
-    case SDLK_RETURN: case SDLK_SPACE: if (!again) PascalMenu_Press(kPascalPress_Accept); break;
-    case SDLK_ESCAPE: if (!again) PascalMenu_Press(kPascalPress_Back); break;
+  if (s_menu.open && event->type == SDL_MOUSEWHEEL && !(SDL_GetModState() & KMOD_CTRL)) {
+    Turned((float)event->wheel.y);
+    return true;
+  }
+  /* The game still has to hear about keys let go of while the menu is up. */
+  if (!s_menu.open || event->type != SDL_KEYDOWN) return false;
+  const bool again = event->key.repeat;
+  const int key = PascalControls_KeyOf(event);
+  if (key == SDL_SCANCODE_DELETE || key == SDL_SCANCODE_BACKSPACE) {
+    if (!again) PascalMenu_Press(kPascalPress_Remove);
+    return true;
+  }
+  switch (PascalControls_ForKey(key, true)) {
+    case kPascalAction_Up: PascalMenu_Press(kPascalPress_Up); break;
+    case kPascalAction_Down: PascalMenu_Press(kPascalPress_Down); break;
+    case kPascalAction_Left: PascalMenu_Press(kPascalPress_Left); break;
+    case kPascalAction_Right: PascalMenu_Press(kPascalPress_Right); break;
+    case kPascalAction_Previous: PascalMenu_Press(kPascalPress_Previous); break;
+    case kPascalAction_Next: PascalMenu_Press(kPascalPress_Next); break;
+    case kPascalAction_Confirm: if (!again) PascalMenu_Press(kPascalPress_Accept); break;
+    case kPascalAction_Cancel: if (!again) PascalMenu_Press(kPascalPress_Back); break;
+    case kPascalAction_Settings: if (!again) PascalMenu_Close(); break;
     default: break;
   }
   return true;
 }
 
 /* ---- With the host ---- */
+
+extern void snes_rewind_clear(void);
 
 /* What the host's Reset key does; the cartridge's save memory is kept. */
 static void Restart(void) {
@@ -353,7 +482,6 @@ static void Restart(void) {
       s_menu.place = kPascalMenuPlace_Buttons, s_menu.button = 2;
     }
     if (s_menu.refused || !s_menu.greeting) return;
-    PascalPreset_Use(kPascalPreset_Experimental); /* what there is to try; the settings are the sandbox's by now */
     Leave();
     return;
   }
@@ -366,12 +494,15 @@ static void Restart(void) {
     if (s_menu.newcomer) Greet();
     return;
   }
+  GameFinishSaving();
+  PascalRun_FlushStore();
   RtlReset(1);
+  snes_rewind_clear();
   SnesPresentationHistoryClear();
   snesrecomp_desktop_request_clock_reset();
 }
 
-int PascalMenu_PollPause(int paused) {
+static int PollPause(int paused) {
   /* The pictures for the other layout are gathered while the game runs, so it stops a little later. */
   enum { kFramesFirst = 3 };
   static bool asked, spoken, stopped;
@@ -379,7 +510,8 @@ int PascalMenu_PollPause(int paused) {
     asked = true;
     if (PascalConfig_IsNew()) Greet();
   }
-  PascalBook_Poll();
+  PascalBook_Poll(); /* before a button opens the book, for it is still held */
+  PascalMenuPad_Poll();
   PascalMusic_Update(paused);
   spoken |= s_menu.open;
   if (s_menu.restart) Restart();
@@ -388,7 +520,7 @@ int PascalMenu_PollPause(int paused) {
     s_menu.frames++;
     return 0;
   }
-  const bool open = s_menu.open || s_menu.leaving || PascalBook_IsOpen();
+  const bool open = PascalMenu_HoldsGame() || PascalBook_IsOpen();
   if (open && !paused && !stopped) return stopped = true;
   if (open || !stopped) return 0;
   stopped = false;
@@ -397,10 +529,30 @@ int PascalMenu_PollPause(int paused) {
   return paused;
 }
 
+int PascalMenu_PollPause(int paused) {
+  const int change = PollPause(paused);
+  PascalSounds_Update();
+  const bool stands = !paused != !change;
+  PascalMusic_Hold(stands && PascalMenu_HoldsGame() && !PascalBook_IsOpen());
+  return change;
+}
+
 static void DescribeCard(PascalPreset card, bool chosen, char *out, size_t size) {
   int used = snprintf(out, size, "%s. %s", PascalPreset_Name(card), PascalPreset_About(card));
   for (int i = 0; PascalPreset_Point(card, i, chosen) && used < (int)size; i++)
     used += snprintf(out + used, size - (size_t)used, " %s.", PascalPreset_Point(card, i, chosen));
+}
+
+static void DescribeAction(const PascalMenuView *v, char *out, size_t size) {
+  const char *device = v->device == kPascalDevice_Controller ? "controller" : "keyboard";
+  const int value = PascalControls_Get(v->action, v->device);
+  if (PascalControls_Asks())
+    snprintf(out, size, "%s%sPress a %s for %s.", PascalControls_Note() ? PascalControls_Note() : "",
+             PascalControls_Note() ? " " : "", v->device == kPascalDevice_Controller ? "button" : "key",
+             PascalControls_Label(v->action));
+  else snprintf(out, size, "%s, %s, %s. %s", PascalControls_Label(v->action), device, value
+                ? PascalControls_NameOf(v->device, value) : "not set", PascalControls_Note() ? PascalControls_Note()
+                : PascalControls_Help(v->action));
 }
 
 void PascalMenu_Speak(void) {
@@ -414,6 +566,10 @@ void PascalMenu_Speak(void) {
       snprintf(text, sizeof(text), "%s%s%s", v.names[v.button], v.about ? ". " : "", v.about ? v.about : "");
       break;
     default: {
+      if (v.action != kPascalAction_None) {
+        DescribeAction(&v, text, sizeof(text));
+        break;
+      }
       const PascalOption *o = v.place == kPascalMenuPlace_Language ? PascalOptions_At(kPascalGroup_Language, 0)
           : PascalOptions_At(v.group, v.row);
       const char *blocked = PascalOption_Blocked(o);

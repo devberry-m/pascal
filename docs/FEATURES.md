@@ -52,7 +52,7 @@ See **[Translations & Script Patches](TRANSLATIONS.md)** for setup steps, automa
   - The same goes for whole games on **Hard** or **Merciless**. Both were balanced with simulated battles.
   - Audio and screen-reader **Speech** have only been heard in parts. macOS has no speech yet.
   - **Windows** builds have been tested under Wine on Linux. **macOS** packages have not been tried on a Mac yet.
-  - **Android** was played on one tablet and in the emulator. The two-screen layout ran with a simulated second display, not yet on a real **AYN Thor**.
+  - **Android** was played on one tablet, on an **AYN Thor Pro** with both screens and in the emulator.
   - Of physical controllers, an 8BitDo was tested.
 - **AI usage &amp; credits:** Most of Pascal's code was written with AI tools (**Claude Opus 5.6**, **Gemini Carbon** and **GPT-6.3 Astra**), directed and playtested by **devberry-m**, and the bundled `Pascal (AI)` script is an AI translation from the 1992 Japanese ROM. For full acknowledgments, including **Atlus**, **RetroPortingToolKit/snesrecomp**, **mstan/recomp-ui**, **snesrev**, **LakeSnes**, **spannerisms/smt1dasm**, **guilhermeheats/KyuuyakuTen**, **Aeon Genesis**, **Orden**, **Braille Institute** and all open-source libraries, see **[Credits, Acknowledgments & License](../README.md#credits-acknowledgments--license)**.
 
@@ -86,8 +86,8 @@ The **Screen** column says where a setting works: `wide` is only Widescreen, `or
 | `Descriptions` | 0, 1 | 0 / 1 / 1 | wide | Comfort › Descriptions |
 | `StatPreview` | 0, 1 | 0 | original | Comfort › Equipment preview |
 | `KeyHints` | 0, 1 | 0 / 1 / 1 | wide | Comfort › Key hints |
+| `MenuSounds` | 0, 1 |  | both | Comfort › Menu sounds |
 | `TitleAfterSave` | 0 Original, 1 Title screen | 0 / 1 / 1 | both | Comfort › After saving |
-| `PadLayout` | 0 A confirms, 1 Super Famicom |  | both | Comfort › Controller layout |
 | `EnemyInfo` | 0 Off, 1 Known, 2 All | 0 / 0 / 1 | wide | Intel › Enemy info |
 | `DamageForecast` | 0 Off, 1 Known, 2 All | 0 | wide | Intel › Damage forecast |
 | `FusionResults` | 0 Off, 1 On, 2 Full details | 0 / 1 / 1 | wide | Intel › Fusion results |
@@ -111,11 +111,14 @@ The **Screen** column says where a setting works: `wide` is only Widescreen, `or
 | `MagnetiteUse` | 0 to 200 | 100 | both | Rules › Magnetite use |
 | `SpellFixes` | 0, 1 | 0 / 1 / 1 | both | Rules › Spell fixes |
 | `BugFixes` | 0, 1 | 0 / 1 / 1 | both | Rules › Bug fixes |
+| `PadLayout` | 0 A confirms, 1 Super Famicom |  | both | Controls › Controller layout |
 | `LessFlashing` | 0, 1 |  | both | Accessibility › Less flashing |
 | `ReadableFont` | 0, 1 |  | both | Accessibility › Readable font |
 | `Speech` | 0, 1 |  | both | Accessibility › Speech |
 | `HighContrast` | 0, 1 |  | both | Accessibility › High contrast |
 | `English` | 0, 1 |  | both | Language › Language |
 | `Script` | 0 First there is, 1 iOS, 2 Aeon Genesis, 3 Orden, 4 Pascal |  | both | Language › Language |
+
+Keys and buttons are easiest to change under **`Esc` › Controls**. `pascal.ini` lists only those that differ from the default, as a name with `Key` or `Button`, such as `SpeedToggleKey = 43` (0 is none). The game's own keys are in `keybinds.ini`. The game's own buttons and the framework's keys are in `config.ini`.
 
 *(Legacy keys from earlier builds (`BattleHelp`, `FusionHelp`, `TalkHelp`, `Minimap` and `FullMap`) are migrated automatically when read.)*

@@ -125,7 +125,7 @@ static bool FlushDraw(void) {
 uint32 PascalHook_DrawText(CpuState *cpu, uint32 pc24) {
   enum { kPromptReturn = 0x0394BC, kReaderReturn = 0x038405, kSaved = 10 };
   const int at = cpu->S + kSaved + 1, caller = Word(at) | g_ram[at + 2] << 16;
-  if (caller == kPromptReturn || !FlushDraw() && (Word(kDraw) || caller != kReaderReturn)) return 0;
+  if (caller == kPromptReturn || (!FlushDraw() && (Word(kDraw) || caller != kReaderReturn))) return 0;
   return (pc24 & 0xFF0000u) | 0x826E;
 }
 
@@ -317,5 +317,6 @@ void PascalGameplay_Rollback(PascalRollback *r) {
   if (r->in && r->ok) {
     s_buttons_frame = s[0], s_pause_frame = s[1];
     s_leaving = s[2], s_menu_usual = s[3] != 0;
+    PascalRandomizer_Update();
   }
 }

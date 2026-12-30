@@ -186,7 +186,7 @@ void PascalUi_Party(PascalFrame *f) {
 
 /* The same in a column beside a map: a row for each member. */
 void PascalUi_PartyColumn(PascalFrame *f, float x, float y, float w, float h) {
-  enum { kPlaces = 6, kGap = 10, kMostRow = 104 };
+  enum { kGap = 10, kMostRow = 104 };
   PascalPaint *p = &f->paint;
   const float row = fminf((h - (kPlaces - 1) * kGap) / kPlaces, kMostRow);
   char text[24];

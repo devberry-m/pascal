@@ -30,7 +30,7 @@ final class LowerScreen extends Presentation implements SurfaceHolder.Callback {
         view.getHolder().setFormat(PixelFormat.RGBX_8888);
         view.getHolder().addCallback(this);
         view.setOnTouchListener((v, event) -> {
-            if (event.getActionMasked() == MotionEvent.ACTION_DOWN)
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN && v.getWidth() > 0 && v.getHeight() > 0)
                 GameActivity.lowerTap(event.getX() / v.getWidth(), event.getY() / v.getHeight());
             return true;
         });

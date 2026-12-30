@@ -1,7 +1,9 @@
 #include "config/runtime_config.h"
 
 #include <errno.h>
+#include <limits.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -9,12 +11,14 @@
 #endif
 
 #include "config/options.h"
+#include "ui/controls.h"
 
 #define PASCAL_CONFIG_FILE "pascal.ini"
 #define PASCAL_CONFIG_TEMP "pascal.ini.tmp"
 
 PascalRuntimeConfig g_pascal_config = {.encounter_rate = 100, .magnetite_use = 100, .difficulty = 1,
-                                      .damage_taken = 100, .damage_dealt = 100, .experience = 100, .money = 100};
+                                      .damage_taken = 100, .damage_dealt = 100, .experience = 100, .money = 100,
+                                      .menu_sounds = 1};
 static bool s_new = true;
 static struct { bool on; PascalRuntimeConfig before; } s_held;
 
@@ -53,6 +57,7 @@ static const struct {
   {"LessFlashing", &g_pascal_config.less_flashing, 1},
   {"ReadableFont", &g_pascal_config.readable_font, 1},
   {"Speech", &g_pascal_config.speech, 1},
+  {"MenuSounds", &g_pascal_config.menu_sounds, 1},
   {"Ruleset", &g_pascal_config.preset, kPascalPreset_Custom - 1},
   {"OwnRules", &g_pascal_config.own_rules, 1},
   {"Remaster", &g_pascal_config.remaster, kPascalScreenMode_Count - 1},
@@ -97,15 +102,18 @@ int PascalConfig_Most(const char *key) {
 
 bool PascalConfig_IsNew(void) { return s_new; }
 
-/* Files from before there were presets: some options were one, and what a file leaves out had other defaults. */
-typedef struct OldFile { int minimap, full_map; } OldFile;
-
 static const struct { int *value, usual; } kOldDefaults[] = { /* all of the wide layout, and no use in the other */
   {&g_pascal_config.descriptions, 1}, {&g_pascal_config.key_hints, 1}, {&g_pascal_config.quick_heal, 1},
   {&g_pascal_config.journal, 1}, {&g_pascal_config.compendium, 1}, {&g_pascal_config.auto_walk, 1},
   {&g_pascal_config.alignment_hints, 3}, {&g_pascal_config.enemy_info, 1}, {&g_pascal_config.damage_forecast, 1},
   {&g_pascal_config.fusion_results, 2}};
 enum { kOldDefaultCount = sizeof(kOldDefaults) / sizeof(*kOldDefaults) };
+
+/* Files from before there were presets: some options were one, and what a file leaves out had other defaults. */
+typedef struct OldFile {
+  int minimap, full_map;
+  bool has_old_map;
+} OldFile;
 
 static void BeginOld(void) {
   for (int i = 0; i < kOldDefaultCount; i++) *kOldDefaults[i].value = kOldDefaults[i].usual;
@@ -116,8 +124,8 @@ static void SetOld(OldFile *old, const char *key, int value) {
   if (!strcmp(key, "BattleHelp")) PascalConfig_Set("EnemyInfo", value), PascalConfig_Set("DamageForecast", value);
   else if (!strcmp(key, "FusionHelp")) g_pascal_config.fusion_results = value ? 2 : 0;
   else if (!strcmp(key, "TalkHelp")) g_pascal_config.talk_hints = value ? 3 : 0;
-  else if (!strcmp(key, "Minimap")) old->minimap = value;
-  else if (!strcmp(key, "FullMap")) old->full_map = value;
+  else if (!strcmp(key, "Minimap")) old->minimap = value, old->has_old_map = true;
+  else if (!strcmp(key, "FullMap")) old->full_map = value, old->has_old_map = true;
 }
 
 static void EndOld(const OldFile *old) {
@@ -125,7 +133,10 @@ static void EndOld(const OldFile *old) {
   c->preset = c->remaster ? kPascalPreset_Experimental : kPascalPreset_Original;
   if (c->remaster) return;
   /* The original picture had maps of its own. What nobody touched stays off, as in the preset. */
-  c->area_map = old->minimap ? kPascalAreaMap_Corner : old->full_map ? kPascalAreaMap_Page : kPascalAreaMap_Off;
+  if (old->has_old_map)
+    c->area_map = old->minimap ? kPascalAreaMap_Corner : old->full_map ? kPascalAreaMap_Page : kPascalAreaMap_Off;
+  else if (c->area_map == kPascalAreaMap_Corner)
+    c->area_map = kPascalAreaMap_Off;
   for (int i = 0; i < kOldDefaultCount; i++)
     if (*kOldDefaults[i].value == kOldDefaults[i].usual) *kOldDefaults[i].value = 0;
 }
@@ -138,7 +149,27 @@ static bool NextSetting(FILE *f, char key[64], int *value) {
       int c;
       while ((c = fgetc(f)) != EOF && c != '\n') {}
     }
-    if (sscanf(line, " %63[A-Za-z] = %d", key, value) == 2) return true;
+    const char *p = line;
+    if ((unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB && (unsigned char)p[2] == 0xBF) p += 3;
+    while (*p == ' ' || *p == '\t') p++;
+    size_t n = 0;
+    while ((p[n] >= 'A' && p[n] <= 'Z') || (p[n] >= 'a' && p[n] <= 'z') || (n && p[n] >= '0' && p[n] <= '9')) {
+      if (n < 63) key[n] = p[n];
+      n++;
+    }
+    if (n == 0 || n >= 64) continue;
+    key[n] = '\0';
+    p += n;
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p != '=') continue;
+    p++;
+    while (*p == ' ' || *p == '\t') p++;
+    errno = 0;
+    char *end = NULL;
+    const long parsed = strtol(p, &end, 10);
+    if (end == p) continue;
+    *value = parsed < INT_MIN ? INT_MIN : parsed > INT_MAX ? INT_MAX : (int)parsed;
+    return true;
   }
   return false;
 }
@@ -168,7 +199,7 @@ void PascalConfig_Load(void) {
   }
   rewind(f);
   while (NextSetting(f, key, &value))
-    if (!PascalConfig_Set(key, value) && old) SetOld(&before, key, value);
+    if (!PascalConfig_Set(key, value) && !PascalControls_Restore(key, value) && old) SetOld(&before, key, value);
   if (old) EndOld(&before);
   fclose(f);
 }
@@ -186,15 +217,17 @@ static void ReportSaveFailure(void) {
   else fprintf(stderr, "[pascal] cannot write %s\n", PASCAL_CONFIG_FILE);
 }
 
+/* The controls are the player's, whatever the other settings are held for. */
+static void KeepControls(void) { s_held.before.pad_layout = g_pascal_config.pad_layout; }
+
 void PascalConfig_Hold(bool on) {
   if (on == s_held.on) return;
   if (on) s_held.before = g_pascal_config;
-  else g_pascal_config = s_held.before;
+  else KeepControls(), g_pascal_config = s_held.before;
   s_held.on = on;
 }
 
-void PascalConfig_Save(void) {
-  if (s_held.on) return;
+static void Write(void) {
   errno = 0;
   FILE *f = fopen(PASCAL_CONFIG_TEMP, "w");
   if (!f) {
@@ -205,6 +238,7 @@ void PascalConfig_Save(void) {
                        "docs/FEATURES.md lists them all.\n") >= 0;
   for (size_t i = 0; ok && i < SETTING_COUNT; i++)
     ok = fprintf(f, "%s = %d\n", kSettings[i].key, *kSettings[i].value) >= 0;
+  ok = ok && PascalControls_Write(f);
   ok = ok && fflush(f) == 0 && !ferror(f);
   if (fclose(f) != 0) ok = false;
   if (!ok || !ReplaceConfigFile(PASCAL_CONFIG_TEMP, PASCAL_CONFIG_FILE)) {
@@ -213,4 +247,18 @@ void PascalConfig_Save(void) {
     errno = saved_errno;
     ReportSaveFailure();
   }
+}
+
+void PascalConfig_Save(void) {
+  if (!s_held.on) {
+    Write();
+    s_new = false;
+    return;
+  }
+  if (s_new) return; /* there is no file yet, and a new player is still to be asked */
+  const PascalRuntimeConfig now = g_pascal_config;
+  KeepControls();
+  g_pascal_config = s_held.before;
+  Write();
+  g_pascal_config = now;
 }

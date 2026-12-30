@@ -65,6 +65,14 @@ pascal_correct(interp_bridge.c
         return;
     }
     slot = g_recomp_stack_top - 1;"
+"static void aot_resume_note_handback(uint32_t target_pc24, uint32_t site_pc24) {
+    if (aot_resume_on() && cpu_dispatch_pc_matches(target_pc24, site_pc24))
+        s_aot_resume_skip = target_pc24 & 0xFFFFFFu;
+}"
+"static void aot_resume_note_handback(uint32_t target_pc24, uint32_t site_pc24) {
+    s_aot_resume_skip = aot_resume_on() && cpu_dispatch_pc_matches(target_pc24, site_pc24)
+        ? target_pc24 & 0xFFFFFFu : 0xFFFFFFFFu;
+}"
 "static int bridge_idle_replay_allowed(const Interp816 *in, long period) {"
 "static uint64_t s_lle_master_deadline;
 /* Whether a timer interrupt can come before the end of the run. */
@@ -91,21 +99,28 @@ static int bridge_idle_replay_allowed(const Interp816 *in, long period) {"
 "                    idle_seen = 1;
 " ""
 "uint8_t cyc, open_bus; } idle_cost[64];"
-"uint8_t cyc, open_bus; __typeof__(s_last_insn) insn; } idle_cost[64];"
+"uint8_t cyc, open_bus, op, i_before; __typeof__(s_last_insn) insn; } idle_cost[64];"
 "            idle_cost[steps & 63].open_bus = cpu->open_bus;"
 "            idle_cost[steps & 63].open_bus = cpu->open_bus;
+            idle_cost[steps & 63].op = op;
+            idle_cost[steps & 63].i_before = i_before;
             idle_cost[steps & 63].insn = s_last_insn;"
 "                            uint64_t beam_event = idle_beam_event(g_snes);"
 "                            uint64_t beam_event = idle_beam_event(g_snes);
-                            uint32_t last_pc = 0;"
+                            uint32_t last_pc = 0;
+                            uint8_t last_mf = 0, last_xf = 0;"
 "                                cpu->master_cycles += idle_cost[e].master;"
 "                                s_last_insn = idle_cost[e].insn;
                                 s_last_insn.start = cpu->master_cycles;
                                 last_pc = at->pc;
-                                cpu->master_cycles += idle_cost[e].master;"
+                                last_mf = at->mf;
+                                last_xf = at->xf;
+                                cpu->master_cycles += idle_cost[e].master;
+                                if (irq_poll_sees_old_i(idle_cost[e].op))
+                                    interp_bridge_irq_poll_sampled(cpu, idle_cost[e].i_before);"
 "                            in.k = at->k; in.pc = (uint16_t)at->pc;"
 "                            if (last_pc && g_interp_bridge_pc_hook)
-                                g_interp_bridge_pc_hook(last_pc & 0xFFFFFFu, in.mf ? 1 : 0, in.xf ? 1 : 0);
+                                g_interp_bridge_pc_hook(last_pc & 0xFFFFFFu, last_mf ? 1 : 0, last_xf ? 1 : 0);
                             in.k = at->k; in.pc = (uint16_t)at->pc;"
 "lle_resume_set(at->pc, INTERP_RESUME_SITE_DEADLINE, in.sp);"
 "lle_resume_set(at->pc, g_snes->inIrq && !irq_poll_i(cpu, in.i)
@@ -152,10 +167,20 @@ endfunction()
 function(pascal_correct_host target)
     # Everything beyond the stock picture is opt-in here; the framework turns
     # its high-resolution Mode 7 on unless config.ini says otherwise.
+    #
+    # The keys of the host can be changed in the settings too (src/ui/controls.c).
+    # A comma parts them in config.ini, and a "#" begins a comment, so those two
+    # keys need names.
     pascal_correct_source(${target} ${SNESRECOMP_ROOT}/runner/src/desktop/config.c
 "  g_config.mode7 = SnesHdDefaultSettings();"
 "  g_config.mode7 = SnesHdDefaultSettings();
-  g_config.mode7.enabled = false;")
+  g_config.mode7.enabled = false;"
+"    if (key == SDLK_UNKNOWN) {
+      fprintf(stderr, \"Unknown key: '%s'\\n\", s);"
+"    extern int PascalControls_KeyNamed(const char *name);
+    if (key == SDLK_UNKNOWN) key = (SDL_Keycode)PascalControls_KeyNamed(s);
+    if (key == SDLK_UNKNOWN) {
+      fprintf(stderr, \"Unknown key: '%s'\\n\", s);")
     # The same for the console's limit on sprites per line.
     #
     # The next two corrections keep the music whole on a busy computer. The
@@ -165,7 +190,7 @@ function(pascal_correct_host target)
     # game is catching up, up to three pictures in a row are now left out.
     #
     # The next two pass the sound on to videos (src/ui/capture.c) and leave it on
-    # while the game is held for the book or the map (src/ui/music.c).
+    # while the game is held for the book, the map or the settings (src/ui/music.c).
     #
     # The next one is about Autosave in config.ini. The state it loads at the
     # start is from the last time the program was closed, and it holds the save
@@ -175,6 +200,15 @@ function(pascal_correct_host target)
     # Then a save in the game that the player has just said "Yes" to is finished
     # before the program ends.
     #
+    # The next ones are for the faster speeds (src/ui/speed.c). Up to three frames
+    # of the game then go by for each picture. Only the last one gets it, as in
+    # run-ahead, so the clock, the display and the work for a picture stay as they
+    # are.
+    #
+    # Then all that a controller can do besides the game's own buttons is looked
+    # up in src/ui/controls.c, so that the player can change it. The two that the
+    # host had by itself, Select with R and with R3, are there as well.
+    #
     # The last ones are about the keyboard. It did nothing while the controller
     # chosen for player 1 was not connected. Some keyboards report a "joystick"
     # for their volume keys, which does not count as one.
@@ -183,6 +217,12 @@ function(pascal_correct_host target)
   \"NoSpriteLimits = 1"
 "per scan line\\n\"
   \"NoSpriteLimits = 0"
+"    const char *anchor = strstr(src, \"NoSpriteLimits = 1\\n\");
+    if (anchor) {
+      size_t split = (size_t)(anchor - src) + strlen(\"NoSpriteLimits = 1\\n\");"
+"    const char *anchor = strstr(src, \"NoSpriteLimits = 0\\n\");
+    if (anchor) {
+      size_t split = (size_t)(anchor - src) + strlen(\"NoSpriteLimits = 0\\n\");"
 "    if (paced_realtime) {
       bool keep_debt = game->keep_pacing_debt && game->keep_pacing_debt();
       snes_host_clock_simulation_done_from_start(&video_clock, guest_start,
@@ -195,7 +235,7 @@ function(pascal_correct_host target)
       bool keep_debt = game->keep_pacing_debt && game->keep_pacing_debt();
       snes_host_clock_simulation_done_from_start(&video_clock, guest_start,
                                       MonotonicSeconds(), keep_debt,
-                                      RtlLastFramePeriods());
+                                      (periods_before + RtlLastFramePeriods()) / frames);
       catching_up = keep_debt && pictures_left_out < 3 &&
           snes_host_clock_simulation_due(&video_clock, MonotonicSeconds());
     }"
@@ -204,6 +244,48 @@ function(pascal_correct_host target)
 "    pictures_left_out = catching_up ? pictures_left_out + 1 : 0;
     if (!g_snes->disableRender && !catching_up &&
         (!paced_custom ||"
+"    g_audio_producer_active = paced_realtime && g_audio_device != 0;
+"
+"    g_audio_producer_active = paced_realtime && g_audio_device != 0;
+    extern int PascalSpeed_Now(void), PascalSpeed_Frames(void), PascalSpeed_ForHost(void);
+    extern void RtlApuShareTime(int halves);
+    const bool may_be_faster = !prepare_frame && !g_turbo;
+    const int frames = may_be_faster ? PascalSpeed_Frames() : 1;
+    double periods_before = 0;
+    RtlApuShareTime(may_be_faster ? PascalSpeed_Now() : 2);
+    for (int i = 1; i < frames; ++i) {
+      RtlRunFrame(lua_bridge_frame_start(inputs | GetActiveControllers() | debug_server_get_controller_active_mask()));
+      lua_bridge_frame_end();
+      ApplyScriptForcePokes();
+      snes_osd_note_frame();
+      const bool was_drawing = PpuSetPixelsRequested(false);
+      if (g_rtl_game_info && g_rtl_game_info->draw_ppu_frame) g_rtl_game_info->draw_ppu_frame();
+      PpuSetPixelsRequested(was_drawing);
+      snes_rewind_note_frame();
+      periods_before += RtlLastFramePeriods();
+      if (game->before_run_frame) game->before_run_frame();
+    }
+"
+"    snes_osd_set_turbo(g_turbo);"
+"    snes_osd_set_turbo(g_turbo ? 1 : PascalSpeed_ForHost());"
+"  int opened = snes_savestate_menu_poll_open(human);
+"
+"  (void)human;
+  int opened = snes_savestate_menu_poll_open(0);
+"
+"  PadGestureConfigure(&g_rewind_gesture, g_config.rewind_gesture, \"Select+R3\",
+                      \"rewind\", \"RewindGesture\");"
+"  if (g_config.rewind_gesture[0])
+    PadGestureConfigure(&g_rewind_gesture, g_config.rewind_gesture, \"Select+R3\",
+                        \"rewind\", \"RewindGesture\");"
+"static void RequestScreenshot(void) {
+  static double"
+"void SnesHostCommand(int command, bool pressed) {
+  if (!g_overlay_modal) HandleCommand((uint32)command, pressed);
+}
+
+static void RequestScreenshot(void) {
+  static double"
 "  RtlRenderAudio(samples, frames, 2);
   const int volume"
 "  RtlRenderAudio(samples, frames, 2);
@@ -223,7 +305,10 @@ function(pascal_correct_host target)
     if (!game->sram_read_allowed || game->sram_read_allowed()) RtlReadSram();
   }"
 "    bool resumed = RtlLoadSnapshot(args.resume_state);"
-"    PascalRun_Resuming(true);
+"    char own_resume[1024] = \"\";
+    const bool is_own_resume = snesrecomp_abspath(\"saves/resume.sav\", own_resume, sizeof(own_resume)) &&
+        strcmp(args.resume_state, own_resume) == 0;
+    PascalRun_Resuming(is_own_resume);
     bool resumed = RtlLoadSnapshot(args.resume_state);
     PascalRun_Resuming(false);"
 "  if (g_config.autosave && !g_netplay_session)
@@ -246,12 +331,35 @@ static bool KeyIsPadControl(int key) {"
 "  uint32 p1 = g_config.player_src[0] == 1
 "
 "  uint32 p1 = KeyboardPlaysFirst()
-")
+"
+"static uint32 GetActiveControllers(void) {
+  uint32 ctrl = g_script_controllers |
+                (g_config.player_src[0] == 1 ? 1u : 0u) |"
+"static uint32 GetActiveControllers(void) {
+  uint32 ctrl = g_script_controllers |
+                (KeyboardPlaysFirst() ? 1u : 0u) |")
     # Six frames of sound wait for the speakers instead of four (100 ms, not
     # 67), so that a short delay passes unheard. A guest snapshot is now 1.25 MB,
     # above the 1 MB ceiling that run-ahead sized its rollback buffer from.
     # In a Nuzlocke run no state can be loaded; the rewind below asks as well.
+    #
+    # In the settings the game's sound waits, and the mixer goes on for theirs.
+    #
+    # The rest is for the faster speeds: the sound chip, a computer of its own, gets
+    # so much less time for each frame. So the music keeps its tempo and its pitch.
+    # A share of 2 is the usual speed, 3 is one and a half times that, and so on.
+    # After each number that the game sends, it gets all of the time for 16 ms. The
+    # game does not wait for every answer: after a song it only counts to 32, and
+    # a chip that has not looked by then hangs, and the game with it. The longest
+    # that the chip took to look was 10867 cycles, and 16 ms are 16384.
+    # A state can be of a moment at which the two clocks were further apart. What
+    # run-ahead has to put back is kept here and not in RtlRollbackResidue, which
+    # is a part of the saved states.
     pascal_correct_source(${target} ${SNESRECOMP_ROOT}/runner/src/common_rtl.c
+"  rtl_audio_deliver(g_snes->apu->dsp, audio_buffer, samples);"
+"  extern bool PascalMusic_IsHeld(void);
+  if (PascalMusic_IsHeld()) memset(audio_buffer, 0, (size_t)samples * 2 * sizeof(int16));
+  else rtl_audio_deliver(g_snes->apu->dsp, audio_buffer, samples);"
 "#define RTL_AUDIO_TARGET_MS (2136.0 *"
 "#define RTL_AUDIO_TARGET_MS (3204.0 *"
 "  size_t base=(1u << 20)+sizeof(uint32)+sizeof(RtlRollbackResidue);"
@@ -261,14 +369,105 @@ static bool KeyIsPadControl(int key) {"
 "bool RtlLoadSnapshot(const char *filename) {
   extern bool PascalRun_MayGoBack(void);
   if (!PascalRun_MayGoBack()) return false;
+"
+"static int64_t rtl_apu_spc_cycle(int64_t half) {
+  int64_t c = half / 2 - s_apu_spc_offset;"
+"static int s_apu_share = 2;
+static int64_t s_apu_share_from, s_apu_share_to, s_apu_share_saved[2];
+static int64_t rtl_apu_shared(int64_t cycle) {
+  enum { kAnswered = 16384 };
+  const int64_t gone = cycle - s_apu_share_from;
+  return s_apu_share_to + (gone <= kAnswered ? gone : kAnswered + (gone - kAnswered) * 2 / s_apu_share);
+}
+static void rtl_apu_share_from(int64_t cycle) {
+  s_apu_share_to = rtl_apu_shared(cycle);
+  s_apu_share_from = cycle;
+}
+void RtlApuShareTime(int halves) {
+  if (halves == s_apu_share) return;
+  RtlApuLock();
+  rtl_apu_share_from((int64_t)(rtl_apu_half_ticks() / 2));
+  s_apu_share = halves;
+  RtlApuUnlock();
+}
+static void rtl_apu_share_after_load(void) {
+  RtlApuLock();
+  const int64_t now = (int64_t)(rtl_apu_half_ticks() / 2);
+  const int64_t ahead = now - s_apu_spc_offset - (int64_t)g_snes->apu->portClock;
+  s_apu_share_from = s_apu_share_to = now;
+  if (ahead > 65536) s_apu_spc_offset += ahead;
+  RtlApuUnlock();
+}
+static int64_t rtl_apu_spc_cycle(int64_t half) {
+  int64_t c = rtl_apu_shared(half / 2) - s_apu_spc_offset;"
+"    uint64_t target = rtl_apu_write_target();
+    s_apu_access_write = false;"
+"    if (s_apu_share > 2) rtl_apu_share_from((int64_t)(rtl_apu_half_ticks() / 2));
+    uint64_t target = rtl_apu_write_target();
+    s_apu_access_write = false;"
+"    g_rtl_game_info->on_state_loaded(hdr[1]);
+  ++s_state_generation;
+"
+"    g_rtl_game_info->on_state_loaded(hdr[1]);
+  if (!s_rollback_load) rtl_apu_share_after_load();
+  ++s_state_generation;
+"
+"  RtlApuLock();
+  rtl_rb_residue_capture(&residue);
+  RtlApuUnlock();
+  memcpy((uint8 *)data + used, &residue, sizeof(residue));
+  return used + sizeof(residue);
+"
+"  RtlApuLock();
+  rtl_rb_residue_capture(&residue);
+  s_apu_share_saved[0] = s_apu_share_from, s_apu_share_saved[1] = s_apu_share_to;
+  RtlApuUnlock();
+  memcpy((uint8 *)data + used, &residue, sizeof(residue));
+  return used + sizeof(residue);
+"
+"    s_state_generation = generation; }
+"
+"    s_state_generation = generation; }
+  s_apu_share_from = s_apu_share_saved[0], s_apu_share_to = s_apu_share_saved[1];
 ")
+    # The display says "2X" as it says "TURBO".
+    pascal_correct_source(${target} ${SNESRECOMP_ROOT}/runner/src/snes_osd.c
+"static int      s_turbo;"
+"static int      s_turbo;
+static const char *const kSpeeds[] = {\"\", \"  TURBO\", \"\", \"  1.5X\", \"  2X\", \"\", \"  3X\"};"
+"(int)(snes_osd_interpolated_fps() + 0.5f), s_turbo ? \"  TURBO\" : \"\");"
+"(int)(snes_osd_interpolated_fps() + 0.5f), kSpeeds[s_turbo]);"
+"\"%d FPS%s\", fps, s_turbo ? \"  TURBO\" : \"\");"
+"\"%d FPS%s\", fps, kSpeeds[s_turbo]);"
+"        snprintf(next, sizeof(next), \"TURBO\");"
+"        snprintf(next, sizeof(next), \"%s\", kSpeeds[s_turbo] + 2);"
+"void snes_osd_set_turbo(int on) {
+    on = on ? 1 : 0;"
+"void snes_osd_set_turbo(int on) {")
     pascal_correct_source(${target} ${SNESRECOMP_ROOT}/runner/src/snes_rewind.c
 "    if (s_count < 2) return 0;         /* nothing to go back to */
 "
 "    if (s_count < 2) return 0;         /* nothing to go back to */
     extern bool PascalRun_MayGoBack(void);
     if (!PascalRun_MayGoBack()) return 0;
-")
+"
+"void snes_rewind_close(void) { s_open = 0; s_sel = 0; }"
+"void snes_rewind_close(void) { s_open = 0; s_sel = 0; }
+
+void snes_rewind_clear(void) {
+    if (s_ring) {
+        for (int i = 0; i < s_depth; i++) {
+            s_ring[i].valid = 0;
+            s_ring[i].have_thumb = 0;
+        }
+    }
+    s_count = 0;
+    s_head = 0;
+    s_sel = 0;
+    s_open = 0;
+    s_frame_tick = 0;
+    s_have_live_thumb = 0;
+}")
     # A second window made the first one as small as itself, and once the player
     # had closed it, it never came back.
     pascal_correct_source(${target} ${SNESRECOMP_ROOT}/runner/src/desktop/secondary_views.c
@@ -296,12 +495,16 @@ function(pascal_correct_launcher target)
 #include \"imgui_internal.h\"
 
 static void pascal_swipe() {
-    static ImGuiWindow* window = nullptr;
+    static ImGuiID window_id = 0;
     const ImGuiContext& g = *ImGui::GetCurrentContext();
-    if (ImGui::IsMouseClicked(0))
-        for (window = g.HoveredWindow; window && window->ScrollMax.y <= 0;) window = window->ParentWindow;
-    if (!ImGui::IsMouseDown(0)) window = nullptr;
-    if (!window || g.ActiveId == ImGui::GetWindowScrollbarID(window, ImGuiAxis_Y)) return;
+    if (ImGui::IsMouseClicked(0)) {
+        ImGuiWindow* w = g.HoveredWindow;
+        while (w && w->ScrollMax.y <= 0) w = w->ParentWindow;
+        window_id = w ? w->ID : 0;
+    }
+    if (!ImGui::IsMouseDown(0)) window_id = 0;
+    ImGuiWindow* window = window_id ? ImGui::FindWindowByID(window_id) : nullptr;
+    if (!window || !window->WasActive || g.ActiveId == ImGui::GetWindowScrollbarID(window, ImGuiAxis_Y)) return;
     const ImVec2 way = ImGui::GetMouseDragDelta(0, g.IO.DisplaySize.y * .02f);
     if (std::abs(way.y) <= std::abs(way.x)) return;
     ImGui::ClearActiveID();
@@ -350,6 +553,14 @@ endfunction()
 # - cmd.exe takes the quotes off a path with a space and brackets, such as that
 #   of a second download, and never found the script. /S with quotes around the
 #   quotes keeps them.
+# - cmd.exe gives up a whole script when a program in a pipe cannot be started:
+#   the window closed at once and the log said nothing. env.bat of the build
+#   tools pipes the player's PATH, which fails with an ampersand in it or without
+#   the folder of Windows. It also has a dash beyond ASCII and Unix line ends, so
+#   with code page 932 (Japanese Windows) or 65001 (UTF-8) cmd.exe reads it from
+#   the wrong place. tools/windows_rebuild.py now sets these values and waits for
+#   the setup program, and the script runs nothing else. /K keeps the window open
+#   whatever else ends it.
 # - In a path with letters beyond ASCII, cmd.exe misreads the script, and
 #   cmake_path() of CMake 3.31 can end CMake, because it takes UTF-8 for the
 #   code page of the system. Say so before the player waits for the generator.
@@ -361,6 +572,51 @@ endfunction()
 #   objects are of another version, which Ninja does when its log is gone.
 function(pascal_correct_setup target)
     pascal_correct_source(${target} ${SNESRECOMP_ROOT}/host/snesrecomp_codegen_host.c
+[=[static void rmtree_path(const char* path) {
+    if (!path || !path[0] || !path_is_dir(path)) return;
+    char cmd[3000];
+#if defined(_WIN32)
+    snprintf(cmd, sizeof(cmd), "cmd.exe /C rmdir /S /Q \"%s\"", path);
+#else
+    snprintf(cmd, sizeof(cmd), "rm -rf \"%s\"", path);
+#endif
+    (void)system(cmd);
+}]=]
+[=[#if !defined(_WIN32)
+static void rmtree_posix(const char* path, int depth) {
+    if (!path || !path[0] || depth > 64) return;
+    struct stat st;
+    if (lstat(path, &st) != 0) return;
+    if (!S_ISDIR(st.st_mode)) {
+        unlink(path);
+        return;
+    }
+    DIR* dir = opendir(path);
+    if (dir) {
+        struct dirent* ent;
+        while ((ent = readdir(dir)) != NULL) {
+            if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0)
+                continue;
+            char child[1400];
+            if (join_path(child, sizeof(child), path, ent->d_name))
+                rmtree_posix(child, depth + 1);
+        }
+        closedir(dir);
+    }
+    rmdir(path);
+}
+#endif
+
+static void rmtree_path(const char* path) {
+    if (!path || !path[0] || !path_is_dir(path)) return;
+#if defined(_WIN32)
+    char cmd[3000];
+    snprintf(cmd, sizeof(cmd), "cmd.exe /C rmdir /S /Q \"%s\"", path);
+    (void)system(cmd);
+#else
+    rmtree_posix(path, 0);
+#endif
+}]=]
 [=[static int resolve_tools(char* why, size_t why_cap) {
     activate_toolchain();]=]
 [=[static int broken_pack_links(const char* root, char* why, size_t why_cap) {
@@ -514,11 +770,68 @@ static int host_ensure_toolchain_with_progress(
     size_t len = strcspn(p, "\r\n");
     return len == strlen(g_build_dir) && strncmp(p, g_build_dir, len) == 0;
 }]=]
-[=[static int run_cmake_configure_posix(RecompLauncherCPrepareProgressFn on_progress,
+[=[static void fix_future_mtimes_posix(void) {
+    char marker[1400];
+    if (!join_path(marker, sizeof(marker), g_build_dir, ".snesrecomp_now")) return;
+    mkdir_p(g_build_dir);
+    FILE* f = fopen(marker, "w");
+    if (!f) return;
+    fclose(f);
+    char cmd[4096];
+    snprintf(cmd, sizeof(cmd),
+             "find \"%s\" -path \"%s\" -prune -o -newer \"%s\" -type f -exec touch {} + 2>/dev/null",
+             g_project_root, g_build_dir, marker);
+    unsigned long code = 0;
+    if (run_cmdline_wait(cmd, &code) && code == 0)
+        step_log_line("checked for future-dated files (zip time zone)");
+    remove(marker);
+}
+
+static int run_cmake_configure_posix(RecompLauncherCPrepareProgressFn on_progress,
                                      void* progress_ctx, char* err_msg,
                                      size_t err_cap) {
     fix_future_mtimes_posix();]=]
-[=[static int run_cmake_configure_posix(RecompLauncherCPrepareProgressFn on_progress,
+[=[static void clamp_future_tree_posix(const char* path, const struct timespec* now, int depth) {
+    if (!path || !path[0] || depth > 64 || strcmp(path, g_build_dir) == 0) return;
+    struct stat st;
+    if (lstat(path, &st) != 0 || S_ISLNK(st.st_mode)) return;
+    if (S_ISDIR(st.st_mode)) {
+        DIR* dir = opendir(path);
+        if (!dir) return;
+        struct dirent* ent;
+        while ((ent = readdir(dir)) != NULL) {
+            if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0)
+                continue;
+            char child[1400];
+            if (join_path(child, sizeof(child), path, ent->d_name))
+                clamp_future_tree_posix(child, now, depth + 1);
+        }
+        closedir(dir);
+        return;
+    }
+    if (S_ISREG(st.st_mode) && st.st_mtime > now->tv_sec) {
+        const struct timespec times[2] = {*now, *now};
+        (void)utimensat(AT_FDCWD, path, times, 0);
+    }
+}
+
+static void fix_future_mtimes_posix(void) {
+    char marker[1400];
+    struct stat st;
+    if (!join_path(marker, sizeof(marker), g_build_dir, ".snesrecomp_now")) return;
+    mkdir_p(g_build_dir);
+    FILE* f = fopen(marker, "w");
+    if (!f) return;
+    fclose(f);
+    if (stat(marker, &st) == 0) {
+        struct timespec now = {st.st_mtime, 0};
+        clamp_future_tree_posix(g_project_root, &now, 0);
+        step_log_line("checked for future-dated files (zip time zone)");
+    }
+    remove(marker);
+}
+
+static int run_cmake_configure_posix(RecompLauncherCPrepareProgressFn on_progress,
                                      void* progress_ctx, char* err_msg,
                                      size_t err_cap) {
     {
@@ -563,14 +876,27 @@ static int host_ensure_toolchain_with_progress(
             "  exit /b 1\r\n"
             ")\r\n"]=]
 [=[            "\"%%PYTHON%%\" -I -B \"%%ROOT%%\\tools\\windows_rebuild.py\" --build \"%%BUILD_DIR%%\" "
-            "--cmake \"%%CMAKE%%\" --target \"%%TARGET%%\"\r\n"
+            "--cmake \"%%CMAKE%%\" --target \"%%TARGET%%\" --pack \"%%PACK%%\" --after %%PARENT_PID%%\r\n"
             "if not \"%%ERRORLEVEL%%\"==\"0\" (\r\n"
             "  echo.\r\n"
             "  pause\r\n"
-            "  exit /b 1\r\n"
+            "  exit 1\r\n"
             ")\r\n"]=]
+[=[            ":waitloop\r\n"
+            "tasklist /FI \"PID eq %%PARENT_PID%%\" 2>NUL | "
+            "findstr /I \"%%PARENT_PID%%\" >NUL\r\n"
+            "if not errorlevel 1 (\r\n"
+            "  ping -n 2 127.0.0.1 >NUL\r\n"
+            "  goto waitloop\r\n"
+            ")\r\n"
+            /* The pack's env.bat is its own statement of how to use it
+             * (PATH, CC/CXX, SDL3_DIR); calling it beats a second copy. */
+            "if exist \"%%PACK%%\\env.bat\" call \"%%PACK%%\\env.bat\"\r\n"]=]
+[=[            ">> \"%%BUILD_DIR%%\\snesrecomp_rebuild.log\" echo ==== rebuild ====\r\n"]=]
+[=[            "endlocal\r\n");]=]
+[=[            "exit 0\r\n");]=]
 [=[            snprintf(cmd, sizeof(cmd), "cmd.exe /C \"%s\"", exe);]=]
-[=[            snprintf(cmd, sizeof(cmd), "cmd.exe /D /S /C \"\"%s\"\"", exe);]=]
+[=[            snprintf(cmd, sizeof(cmd), "cmd.exe /D /S /K \"\"%s\"\"", exe);]=]
 [=[static int host_rebuild_game(const char* rom_path, char* out_exe_path,]=]
 [=[/* Whether build/NAME holds the same as SOURCE_REVISIONS in the project folder: 1 or 0, and -1 if there is none, as in
  * a folder that did not come from a package. */
@@ -580,29 +906,42 @@ static int has_these_revisions(const char* name) {
     FILE* f = fopen(path, "rb");
     if (!f) return -1;
     const size_t n = fread(here, 1, sizeof(here), f);
+    const int here_whole = feof(f) && !ferror(f);
     fclose(f);
+    if (!here_whole) return 0;
     if (!join_path(path, sizeof(path), g_build_dir, name) || !(f = fopen(path, "rb"))) return 0;
     const size_t m = fread(there, 1, sizeof(there), f);
+    const int there_whole = feof(f) && !ferror(f);
     fclose(f);
-    return n == m && !memcmp(here, there, n);
+    return there_whole && n == m && !memcmp(here, there, n);
 }
 
 static void forget_objects_of_another_version(void) {
-    static const char* const kStale[] = {"CMakeCache.txt", ".ninja_log", ".ninja_deps"};
-    char path[1400], text[4096];
+    static const char* const kStale[] = {
+        "CMakeCache.txt", ".ninja_log", ".ninja_deps", "compiled_revisions.txt"
+    };
+    char path[1400];
     if (has_these_revisions("compiled_revisions.txt")) return;
     for (size_t i = 0; i < sizeof(kStale) / sizeof(kStale[0]); ++i)
         if (join_path(path, sizeof(path), g_build_dir, kStale[i])) remove(path);
+}
+
+#if !defined(_WIN32)
+static void remember_compiled_revisions(void) {
+    char path[1400], text[4096];
     mkdir_p(g_build_dir);
     if (!join_path(path, sizeof(path), g_project_root, "SOURCE_REVISIONS")) return;
     FILE* f = fopen(path, "rb");
     if (!f) return;
     const size_t n = fread(text, 1, sizeof(text), f);
+    const int whole = feof(f) && !ferror(f);
     fclose(f);
+    if (!whole) return;
     if (!join_path(path, sizeof(path), g_build_dir, "compiled_revisions.txt") || !(f = fopen(path, "wb"))) return;
     fwrite(text, 1, n, f);
     fclose(f);
 }
+#endif
 
 static int host_rebuild_game(const char* rom_path, char* out_exe_path,]=]
 [=[        snprintf(err_msg, err_cap, "CMake build environment is not available.");
@@ -618,6 +957,13 @@ static int host_rebuild_game(const char* rom_path, char* out_exe_path,]=]
 
 #if defined(_WIN32)
     if (on_progress)]=]
+[=[    snprintf(out_exe_path, out_cap, "%s", g_exe_path);
+    if (on_progress)
+        on_progress(progress_ctx, 1.0f, "Build complete");]=]
+[=[    remember_compiled_revisions();
+    snprintf(out_exe_path, out_cap, "%s", g_exe_path);
+    if (on_progress)
+        on_progress(progress_ctx, 1.0f, "Build complete");]=]
 [=[    if (have_self && file_is_newer(self, g_exe_path)) {
         fprintf(stderr,
                 "snesrecomp-codegen: %s is newer than the rebuilt game in "

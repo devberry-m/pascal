@@ -396,6 +396,13 @@ static Standing StandingOf(const Entry *entry) {
       : kStanding_Hidden;
 }
 
+/* How long the first sentence is, without its period. */
+static int FirstSentence(const char *text) {
+  int n = 0;
+  while (text[n] && !(text[n] == '.' && (text[n + 1] == ' ' || !text[n + 1]))) n++;
+  return n;
+}
+
 static void Describe(const Entry *entry, bool done, bool english, PascalJournalEntry *out) {
   memset(out, 0, sizeof(*out));
   out->id = entry->id;
@@ -406,6 +413,10 @@ static void Describe(const Entry *entry, bool done, bool english, PascalJournalE
   if (!text) text = FirstLine(entry, kLine_Text);
   Expand(title ? title->text : "", english, out->title, sizeof(out->title));
   Expand(text ? text->text : "", english, out->text, sizeof(out->text));
+  /* Cut before the names go in: a player may have put a period into one. */
+  char first[sizeof(out->text)] = "";
+  if (text) snprintf(first, sizeof(first), "%.*s", FirstSentence(text->text), text->text);
+  Expand(first, english, out->goal, sizeof(out->goal));
   for (int i = 0; i < entry->line_count && !done; i++) {
     const Line *line = &s_lines[entry->first_line + i];
     if (line->kind == kLine_Place && out->place_count < kPascalJournalPlaces && LineHolds(line))

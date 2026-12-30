@@ -18,14 +18,21 @@
 #include "patches/demon_memory.h"
 #include "patches/game_state.h"
 #include "patches/gameplay.h"
+#include "patches/randomizer.h"
 #include "patches/roster.h"
 #include "patches/run.h"
+#include "patches/spell_fixes.h"
 #include "patches/tap.h"
 #include "patches/tasks.h"
+#include "remaster/classic.h"
 #include "remaster/log.h"
+#include "remaster/lower.h"
+#include "remaster/page.h"
 #include "remaster/remaster.h"
 #include "remaster/ui.h"
+#include "snes/ppu.h"
 #include "ui/narrate.h"
+#include "ui/overlay.h"
 #include "ui/script.h"
 
 /* The Terminal copies a save file over several frames and marks it last. The mark is always the same, so what an
@@ -81,6 +88,7 @@ void GameFinishSaving(void)
 void GameRunOneFrame(void)
 {
     static uint8_t before[kFilesSize];
+    if (RtlSpeculativeFrame()) PascalGameplay_BeforeFrame();
     const bool files = g_sram && g_sram_size >= kFilesSize;
     if (files) {
         memcpy(before, g_sram, kFilesSize);
@@ -96,6 +104,7 @@ void GameRunOneFrame(void)
 void GameDrawPpuFrame(void)
 {
     PascalLayers_DrawFrame();
+    if (!PpuPixelsRequested()) PascalOverlay_ObserveFrame();
 }
 
 /* What this port remembers about the moments before no longer holds. */
@@ -105,14 +114,21 @@ static void ForgetThePast(bool session_reset)
     PascalUi_ForgetAlignment();
     PascalUi_ForgetWindows();
     PascalUi_ForgetParty();
+    PascalUi_ForgetFusion();
+    PascalUi_ForgetFight();
+    PascalPage_Forget();
+    PascalClassic_Forget();
     PascalLog_Forget(session_reset);
     PascalRemaster_Forget(session_reset);
+    PascalLower_Forget();
     PascalSoften_Forget();
     PascalLayers_Forget();
     PascalNarrate_Forget();
     PascalWalk_Forget();
     PascalTap_Forget();
     PascalGameplay_Forget();
+    PascalSpells_Forget();
+    PascalRun_Forget(session_reset);
     PascalBattleNames_Forget();
     PascalRoster_Forget();
     PascalGameState_Forget();
@@ -180,6 +196,8 @@ static void RunRollback(PascalRollback *r)
     PascalWalk_Rollback(r);
     PascalTap_Rollback(r);
     PascalGameplay_Rollback(r);
+    PascalSpells_Rollback(r);
+    PascalRun_Rollback(r);
     PascalBattleNames_Rollback(r);
     PascalRoster_Rollback(r);
     PascalGameState_Rollback(r);
@@ -215,6 +233,7 @@ static void OnStateLoaded(uint32_t version)
     PascalTasks_Reset();
     ForgetThePast(false);
     PascalRun_StateLoaded();
+    PascalRandomizer_Update();
 }
 
 const RtlGameInfo kGameInfo = {

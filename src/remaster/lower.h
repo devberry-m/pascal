@@ -17,3 +17,4 @@ const uint32_t *PascalLower_Picture(int pixel_width, int pixel_height);
 unsigned PascalLower_Drawn(void);
 /* A tap on it, as parts of its width and height. */
 void PascalLower_Tap(float x, float y);
+void PascalLower_Forget(void);

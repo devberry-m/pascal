@@ -61,6 +61,15 @@ def write_atomic(path, data):
         raise
 
 
+def _is_rom_member(info):
+    if info.is_dir():
+        return False
+    parts = Path(info.filename).parts
+    if not parts or "__MACOSX" in parts or parts[-1].startswith("._"):
+        return False
+    return parts[-1].lower().endswith((".sfc", ".smc"))
+
+
 def read_image(path):
     """Return the raw image bytes from a bare file or a single-ROM zip."""
     if not zipfile.is_zipfile(path):
@@ -68,13 +77,16 @@ def read_image(path):
             raise RomError("file is too large to be a cartridge image")
         return path.read_bytes()
     with zipfile.ZipFile(path) as archive:
-        roms = [i for i in archive.infolist()
-                if i.filename.lower().endswith((".sfc", ".smc"))]
+        roms = [i for i in archive.infolist() if _is_rom_member(i)]
         if len(roms) != 1:
             raise RomError(f"expected one .sfc/.smc in the zip, found {len(roms)}")
         if roms[0].file_size > MAX_INPUT:
             raise RomError("zip member is too large to be a cartridge image")
-        return archive.read(roms[0])
+        with archive.open(roms[0]) as member:
+            data = member.read(MAX_INPUT + 1)
+        if len(data) > MAX_INPUT:
+            raise RomError("zip member is too large to be a cartridge image")
+        return data
 
 
 def strip_copier_header(data):

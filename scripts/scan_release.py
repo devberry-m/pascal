@@ -9,6 +9,7 @@ out because their authors publish them. --all also reads ignored files. With
 --rom, every file is searched for pieces of that ROM as well.
 """
 import argparse
+import io
 import os
 import re
 import subprocess
@@ -20,13 +21,25 @@ GAME_FILES = {
     '.sfc', '.smc', '.swc', '.fig', '.srm', '.spc', '.sav',
     '.pcm', '.wav', '.brr', '.vram', '.cgram', '.ipa',
 }
+NESTED_ARCHIVES = {'.zip', '.apk', '.snesmod', '.jar'}
+REPO_ROOT_DIRS = {
+    'src', 'recomp', 'assets', 'lib', 'libs', 'META-INF', 'res', 'mods',
+    'translations', 'docs', 'scripts', 'tools', 'tests', 'cmake', 'fonts',
+    'snesrecomp', 'recomp-ui', 'toolchain', 'android',
+}
 GENERATED_NAMES = {'source_reads.json', 'program_manifest.json'}
 GENERATED_START = b'/* Auto-generated '
 FOUND_IN_ROM = b'\n# Found in the ROM by '   # tools/find_routines.py
-GENERATED_SYMBOL = re.compile(rb'\0(?:bank_[0-9a-f]{2}_[0-9A-F]{4})_M[01]X[01]\0')
-EXECUTABLE = (b'\x7fELF', b'MZ', b'\xcf\xfa\xed\xfe', b'\xca\xfe\xba\xbe')
-HOME = re.compile(rb'(?:/home/|/Users/|[A-Za-z]:\\+Users\\+)(?!runner(?:admin)?\b)[A-Za-z0-9_.-]+')
+GENERATED_SYMBOL = re.compile(rb'\0_?(?:bank_[0-9A-Fa-f]{2}|Fn_[0-9A-Fa-f]{2})_[0-9A-F]{4}_M[01]X[01]\0')
+EXECUTABLE = (
+    b'\x7fELF', b'MZ',
+    b'\xcf\xfa\xed\xfe', b'\xce\xfa\xed\xfe', b'\xfe\xed\xfa\xcf', b'\xfe\xed\xfa\xce',
+    b'\xca\xfe\xba\xbe', b'\xbe\xba\xfe\xca', b'\xca\xfe\xba\xbf', b'\xbf\xba\xfe\xca',
+)
+HOME = re.compile(rb'(?:/home/|/Users/|[A-Za-z]:[/\\]+Users[/\\]+)(?!runner(?:admin)?\b)[A-Za-z0-9_.-]+')
+HOME_TEXT = re.compile(r'(?:/home/|/Users/|[A-Za-z]:[/\\]+Users[/\\]+)(?!runner(?:admin)?\b)[A-Za-z0-9_.-]+')
 EMAIL = re.compile(rb'[A-Za-z0-9_.+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}')
+EMAIL_TEXT = re.compile(r'[A-Za-z0-9_.+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}')
 TEXT_FILES = {
     '.txt', '.md', '.json', '.toml', '.cfg', '.csv', '.ini', '.lua',
     '.py', '.c', '.h', '.cpp', '.hpp', '.sh', '.yml', '.yaml', '.cmake',
@@ -65,14 +78,49 @@ def rom_pieces(rom):
     return pieces
 
 
+def _decode_text(path, data):
+    if data.startswith((b'\xff\xfe', b'\xfe\xff')):
+        try:
+            return data.decode('utf-16')
+        except UnicodeDecodeError:
+            return None
+    if b'\0' not in data:
+        return data.decode('utf-8', 'ignore')
+    if path.suffix.lower() in TEXT_FILES and len(data) % 2 == 0:
+        for enc in ('utf-16-le', 'utf-16-be'):
+            try:
+                decoded = data.decode(enc)
+            except UnicodeDecodeError:
+                continue
+            if '\0' not in decoded:
+                return decoded
+    return None
+
+
+def _find_home(data):
+    found = HOME.search(data)
+    if found:
+        return found[0].decode(errors='replace')
+    if b'\0' in data:
+        for offset in (0, 1):
+            chunk = data[offset:]
+            chunk = chunk[:len(chunk) - (len(chunk) % 2)]
+            if chunk:
+                wide = HOME_TEXT.search(chunk.decode('utf-16-le', 'ignore'))
+                if wide:
+                    return wide[0]
+    return None
+
+
 def problems(name, data, pieces, private):
-    path = Path(name)
-    own = not name.startswith(FRAMEWORK)
+    inner = name.rsplit('!/', 1)[-1]
+    path = Path(inner)
+    own = not inner.startswith(FRAMEWORK)
     if path.suffix.lower() in GAME_FILES or (own and path.suffix.lower() == '.ips'):
         yield 'game data by file type'
     if looks_like_rom(data):
         yield 'an SNES ROM'
-    if name.startswith(('src/gen/', 'src/gen.cfg/')) or name == 'recomp/funcs.h' or path.name in GENERATED_NAMES or (
+    if inner.startswith(('src/gen/', 'src/gen.cfg/')) or inner == 'recomp/funcs.h' or path.name in GENERATED_NAMES or (
             path.suffix in ('.c', '.h') and own and data.startswith(GENERATED_START)) or (
             path.suffix == '.cfg' and FOUND_IN_ROM in data):
         yield 'code generated from the ROM'
@@ -83,16 +131,18 @@ def problems(name, data, pieces, private):
         if text in data:
             yield 'the name, address or home folder of whoever is running this'
             break
-    if own:
-        found = HOME.search(data)
-        if found:
-            yield f'a personal path: {found[0].decode(errors="replace")}'
-        if not program and b'\0' not in data:
-            licence = re.search('licen[cs]e|ofl', path.name, re.I)
-            found = None if licence else next((e for e in EMAIL.findall(data) if b'noreply' not in e), None)
+    if own or (program and inner.startswith('snesrecomp/')):
+        found_home = _find_home(data)
+        if found_home:
+            yield f'a personal path: {found_home}'
+    if own and not program:
+        text = _decode_text(path, data)
+        if text is not None:
+            licence = re.search('licen[cs]e|ofl', path.name, re.I) or 'licenses' in path.parts[:-1]
+            found = None if licence else next((e for e in EMAIL_TEXT.findall(text) if 'noreply' not in e), None)
             if found:
-                yield f'an e-mail address: {found.decode()}'
-            if path.suffix.lower() in TEXT_FILES and KANA.search(data.decode('utf-8', 'ignore')):
+                yield f'an e-mail address: {found}'
+            if path.suffix.lower() in TEXT_FILES and KANA.search(text):
                 yield 'Japanese text, which may come from the game'
     if pieces and sum(data[i:i + SIZE] in pieces for i in range(0, len(data) - SIZE, STEP)) >= ENOUGH:
         yield 'bytes copied from the ROM'
@@ -145,7 +195,13 @@ def public_name(licence=Path(__file__).resolve().parent.parent / 'LICENSE'):
 def private_details(paths):
     public = public_name()
     home = Path.home()
-    private = set() if home.name.lower() in ('runner', 'runneradmin') else {os.fsencode(str(home) + os.sep)}
+    private = set()
+    if home.name.lower() not in ('runner', 'runneradmin'):
+        home_str = str(home)
+        for variant in {home_str, home_str + os.sep, home_str.replace('\\', '/'),
+                        home_str.replace('\\', '/') + '/'}:
+            private.add(os.fsencode(variant))
+            private.add(variant.encode('utf-16-le'))
     folders = {Path(__file__).resolve().parent.parent}
     for path in paths:
         resolved = path.resolve()
@@ -156,16 +212,33 @@ def private_details(paths):
                 value = raw.strip()
                 if len(value) > 5 and b'noreply' not in value and not (key == 'user.name' and value == public):
                     private.add(value)
+                    try:
+                        private.add(value.decode('utf-8').encode('utf-16-le'))
+                    except UnicodeDecodeError:
+                        pass
     return private
+
+
+def _archive_contents(archive, prefix='', depth=0):
+    entries = [e for e in archive.infolist() if not e.is_dir()]
+    strip_root = False
+    if not prefix and entries and all('/' in e.filename for e in entries):
+        roots = {e.filename.split('/', 1)[0] for e in entries}
+        strip_root = len(roots) == 1 and next(iter(roots)) not in REPO_ROOT_DIRS
+    for entry in entries:
+        rel = entry.filename.partition('/')[2] if strip_root else entry.filename
+        full_name = f'{prefix}!/{rel}' if prefix else rel
+        data = archive.read(entry)
+        yield full_name, data
+        if depth < 4 and Path(rel).suffix.lower() in NESTED_ARCHIVES and zipfile.is_zipfile(io.BytesIO(data)):
+            with zipfile.ZipFile(io.BytesIO(data)) as nested:
+                yield from _archive_contents(nested, full_name, depth + 1)
 
 
 def contents(target, everything):
     if target.is_file():
         with zipfile.ZipFile(target) as archive:
-            for entry in archive.infolist():
-                if not entry.is_dir():
-                    # Release zips hold one folder; name files from inside it.
-                    yield entry.filename.partition('/')[2] or entry.filename, archive.read(entry)
+            yield from _archive_contents(archive)
         return
     has_git = (target / '.git').exists()
     blobs = staged_blobs(target) if has_git else {}
@@ -188,6 +261,9 @@ def contents(target, everything):
             data = file.read_bytes()
             if data not in blobs.get(name, ()):
                 yield name, data
+                if file.suffix.lower() in NESTED_ARCHIVES and zipfile.is_zipfile(io.BytesIO(data)):
+                    with zipfile.ZipFile(io.BytesIO(data)) as nested:
+                        yield from _archive_contents(nested, name, 1)
 
 
 def main(argv=None):

@@ -2,12 +2,13 @@
 """The second half of the setup on Windows: configure and compile the game.
 
 A running program cannot be replaced there, so the setup program closes first.
-The script it leaves behind, build/recomp_deferred_rebuild.cmd, waits for that
-and then runs this file with the Python of the setup pack. Everything is shown
+The script it leaves behind, build/recomp_deferred_rebuild.cmd, runs this file
+with the Python of the setup pack, and this file waits until it is gone. Everything is shown
 and also written to build/snesrecomp_rebuild.log. The exit code is 0 only if
 the game was built, so that the window stays open after a failure.
 """
 import argparse
+import locale
 import os
 import shutil
 import subprocess
@@ -17,6 +18,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LOG = "snesrecomp_rebuild.log"
+REVISIONS = "SOURCE_REVISIONS"
+COMPILED_REVISIONS = "compiled_revisions.txt"
 SIGNS = ("error", "failed", "fatal", "no such file", "build stopped")
 MOST_ERRORS = 6
 
@@ -49,9 +52,66 @@ def is_configured(root, build):
 
 
 def forget_configuration(build):
-    for name in ("CMakeCache.txt", "build.ninja", "cmake_install.cmake"):
+    for name in ("CMakeCache.txt", "build.ninja", "cmake_install.cmake",
+                 ".ninja_deps", ".ninja_log", COMPILED_REVISIONS):
         (build / name).unlink(missing_ok=True)
     shutil.rmtree(build / "CMakeFiles", ignore_errors=True)
+
+
+def revisions_match(root, build):
+    source = root / REVISIONS
+    if not source.is_file():
+        return True
+    compiled = build / COMPILED_REVISIONS
+    try:
+        return compiled.is_file() and source.read_bytes() == compiled.read_bytes()
+    except OSError:
+        return False
+
+
+def remember_revisions(root, build):
+    source = root / REVISIONS
+    if source.is_file():
+        (build / COMPILED_REVISIONS).write_bytes(source.read_bytes())
+
+
+def use_pack(pack, environment):
+    """Let CMake find the compiler and libraries of the setup pack.
+
+    The pack says the same in its env.bat, but with some code pages and some
+    values of PATH that file ends cmd.exe without a word.
+    """
+    for name in ("PYTHONHOME", "PYTHONPATH"):
+        environment.pop(name, None)
+    environment["PYTHONNOUSERSITE"] = "1"
+    tools = pack / "bin"
+    environment["PATH"] = os.pathsep.join(
+        [str(tools), str(pack / "python")] + [part for part in [environment.get("PATH")] if part])
+    for name, tool in (("CC", "clang"), ("CXX", "clang++"), ("AR", "llvm-ar"),
+                       ("RANLIB", "llvm-ranlib"), ("RC", "llvm-windres")):
+        environment[name] = str(tools / f"{tool}.exe")
+    if not (tools / "llvm-windres.exe").is_file() and (tools / "windres.exe").is_file():
+        environment["RC"] = str(tools / "windres.exe")
+    environment["RETCOMM_TOOLCHAIN_DIR"] = str(pack)
+    environment["RETCOMM_PYTHON"] = str(pack / "python" / "python.exe")
+    if (pack / "deps/include/zlib.h").is_file():
+        environment["ZLIB_ROOT"] = str(pack / "deps")
+    sdl = pack / "deps" / "lib" / "cmake" / "SDL3"
+    if any((sdl / name).is_file() for name in ("SDL3Config.cmake", "SDL3-config.cmake")):
+        environment["SDL3_DIR"] = str(sdl)
+
+
+def wait_for_exit(process_id, seconds=60):
+    """Wait for the setup program. Not forever: Windows gives its number to another program later."""
+    if os.name != "nt":
+        return
+    import ctypes
+    kernel = ctypes.WinDLL("kernel32")
+    kernel.OpenProcess.restype = ctypes.c_void_p
+    handle = kernel.OpenProcess(0x00100000, False, process_id)  # SYNCHRONIZE
+    if handle:
+        kernel.WaitForSingleObject(ctypes.c_void_p(handle), seconds * 1000)
+        kernel.CloseHandle(ctypes.c_void_p(handle))
 
 
 def pull_back_future_files(root, build):
@@ -89,8 +149,12 @@ class Output:
             self.say(self.errors[-1])
             return False
         with process:
+            fallback = locale.getpreferredencoding(False) or "utf-8"
             for raw in process.stdout:
-                line = raw.decode("utf-8", errors="replace").rstrip()
+                try:
+                    line = raw.decode("utf-8").rstrip()
+                except UnicodeDecodeError:
+                    line = raw.decode(fallback, errors="replace").rstrip()
                 self.say(line)
                 # CMake's own reports begin with dashes: a test that failed is no error.
                 if not line.startswith("-- ") and any(sign in line.lower() for sign in SIGNS):
@@ -102,14 +166,18 @@ class Output:
 
 
 def rebuild(root, build, cmake, target, out):
-    if not is_configured(root, build):
+    root, build = Path(root).resolve(), Path(build).resolve()
+    if not is_configured(root, build) or not revisions_match(root, build):
         out.say("Configuring...")
         forget_configuration(build)
         pull_back_future_files(root, build)
         if not out.run([cmake, "-S", str(root), "-B", str(build), "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release"]):
             return False
     out.say("Building. This takes a few minutes...")
-    return out.run([cmake, "--build", str(build), "--parallel", "--target", target])
+    if not out.run([cmake, "--build", str(build), "--parallel", "--target", target]):
+        return False
+    remember_revisions(root, build)
+    return True
 
 
 def main():
@@ -117,13 +185,22 @@ def main():
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--cmake", required=True)
     parser.add_argument("--target", required=True)
+    parser.add_argument("--pack", help="folder of the setup pack's build tools")
+    parser.add_argument("--after", type=int, help="number of the program that has to close first")
     args = parser.parse_args()
     sys.stdout.reconfigure(errors="replace")
-    args.build.mkdir(parents=True, exist_ok=True)
-    path = args.build / LOG
+    build = args.build.resolve()
+    build.mkdir(parents=True, exist_ok=True)
+    path = build / LOG
     with open(path, "a", encoding="utf-8") as log:
         out = Output(log)
-        if rebuild(ROOT, args.build, args.cmake, args.target, out):
+        out.say(f"Version {(ROOT / 'VERSION').read_text(encoding='utf-8').strip()}")
+        pack = Path(args.pack).resolve() if args.pack else None
+        if pack and (pack / "bin").is_dir():
+            use_pack(pack, os.environ)
+        if args.after:
+            wait_for_exit(args.after)
+        if rebuild(ROOT, build, args.cmake, args.target, out):
             return 0
         print("\nThe game was not built.")
         for line in out.errors:

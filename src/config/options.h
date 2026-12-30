@@ -10,6 +10,7 @@ typedef enum PascalGroup {
   kPascalGroup_Intel,     /* what the original kept hidden */
   kPascalGroup_Challenge,
   kPascalGroup_Rules,
+  kPascalGroup_Controls,
   kPascalGroup_Accessibility,
   kPascalGroup_Language,
   kPascalGroupCount,

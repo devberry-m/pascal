@@ -19,6 +19,7 @@ typedef struct PascalJournalEntry {
   const char *chapter;
   char title[64];
   char text[400];      /* for a finished entry, what came of it */
+  char goal[200];      /* the first sentence of `text`, which says what to do, without its period */
   bool done;
   bool side;           /* can be left undone */
   bool current;        /* the one goal to show when there is room for only one */

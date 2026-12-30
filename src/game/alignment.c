@@ -102,7 +102,10 @@ int PascalAlignment_Value(void) {
   return value > kTop ? kTop : value;
 }
 
-int PascalAlignment_Tenths(void) { return PascalAlignment_Value() * 10 + ((Word(kFraction) * 10 + 0x8000) >> 16) % 10; }
+int PascalAlignment_Tenths(void) {
+  const int t = PascalAlignment_Value() * 10 + ((Word(kFraction) * 10 + 0x8000) >> 16);
+  return t > kTop * 10 ? kTop * 10 : t;
+}
 
 PascalLeaning PascalAlignment_Leaning(int value) {
   return value < kLawEnd ? kPascalLeaning_Law : value < kChaosStart ? kPascalLeaning_Neutral : kPascalLeaning_Chaos;
@@ -118,6 +121,7 @@ void PascalAlignment_ToNextSide(int *toward_law, int *toward_chaos) {
 bool PascalAlignment_Locked(void) { return LiveFlag(kFlag_Locked); }
 
 void PascalAlignment_Format(int tenths, char *out, int size) {
+  if (!out || size <= 0) return;
   const int size_of = tenths < 0 ? -tenths : tenths;
   const char *const sign = tenths < 0 ? "-" : "+";
   if (size_of % 10) snprintf(out, (size_t)size, "%s%d.%d", sign, size_of / 10, size_of % 10);
@@ -977,12 +981,14 @@ void PascalAlignment_TalkPreview(int groups[2]) {
   if (g_ram[kMoon] >> 4 == kFullMoon || g_ram[kFixedFight] & 1 || (Word(kTwoKinds) & 0xC000) == 0xC000 ||
       Word(kNoTalk) || Word(kRecords + kCondition) & kUnwell)
     return;
+  const bool two = Word(kTwoKinds) != 0;
+  const int slots = two ? kSlotsInGroup : 2 * kSlotsInGroup;
   ReadWorld(&w);
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < (two ? 2 : 1); i++) {
     const int base = kFoes + i * kFoeGroupSize, left = Word(kFoeCounts + 2 * i);
     if (left < 1 || left > kFoesInGroup) continue;
     int speaker = -1;
-    for (int s = 0; s < kSlotsInGroup; s++) {
+    for (int s = 0; s < slots; s++) {
       const int at = base + s * kRecordSize;
       if ((Word(at + kHead) & kHere) && !(Word(at + kCondition) & kGone)) {
         speaker = at;

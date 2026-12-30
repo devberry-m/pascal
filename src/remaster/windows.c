@@ -41,7 +41,7 @@ typedef struct Content {
 } Content;
 
 typedef struct BattleAction {
-  bool active, has_outcome, has_stale;
+  bool active, has_outcome, has_stale, english;
   unsigned version;
   int turn, actor, group, msg;
   char text[kPascalMaxEnglish];
@@ -52,7 +52,16 @@ typedef struct BattleAction {
 } BattleAction;
 
 static BattleAction s_action;
+static struct { char text[kPascalMaxEnglish]; int cursor, frame; bool list; } s_asked;
 static int TintNames(const char *text, bool header, PascalTint *tints, int most);
+
+static int Utf8Aligned(const char *text, int shown) {
+  if (shown <= 0) return 0;
+  const int full = (int)strlen(text);
+  if (shown >= full) return full;
+  while (shown > 0 && ((unsigned char)text[shown] & 0xC0) == 0x80) shown--;
+  return shown;
+}
 
 static bool IsBattleAction(int group, int msg) {
   if (group == 0) return msg == 0x29 || msg == 0x2A || msg == 0x3E || msg == 0x3F || (msg >= 0x99 && msg <= 0xC7);
@@ -100,7 +109,12 @@ static bool ReadBattleAction(const PascalPage *page, Content *c) {
   enum { kMode = 0x0400, kInBattle = 0x0040, kActing = 0x0518, kTurn = 0x0548,
          kMessage = 0x0A22, kGroup = 0x0A24, kSet = 0x0A26, kTalking = 0x0A3C };
   const unsigned version = PascalScript_Version();
-  if (s_action.version != version) memset(&s_action, 0, sizeof(s_action)), s_action.version = version;
+  const bool english = g_pascal_config.english != 0;
+  if (s_action.version != version || s_action.english != english) {
+    memset(&s_action, 0, sizeof(s_action));
+    s_action.version = version;
+    s_action.english = english;
+  }
   char line[kPascalMaxEnglish];
   int line_shown = 0;
   if (!(g_ram[kMode] & kInBattle) || page->cursor_line >= 0 ||
@@ -183,7 +197,6 @@ static void AddRow(Content *c, const PascalLine *line, const char *text, int len
  * moment: then it is where it was. */
 static int QuestionCursor(const PascalPage *page, const PascalLabel *m, int index, bool *list) {
   enum { kSkipped = 8 };
-  static struct { char text[sizeof(m->english)]; int cursor, frame; bool list; } s_asked;
   int cursor = page->cursor_line - index;
   if (cursor > 0 && cursor < m->rows) {
     snprintf(s_asked.text, sizeof(s_asked.text), "%s", m->english);
@@ -203,18 +216,21 @@ static void AddMessage(Content *c, const PascalPage *page, int index) {
   const PascalLabel *m = page->line[index].message;
   const int cursor = QuestionCursor(page, m, index, &c->list);
   const char *text = m->english;
+  const int shown = Utf8Aligned(text, m->shown);
   size_t used = strlen(c->message);
   /* A slow one that is not finished yet: the heading, and what is there of the lines below it. */
   if (page->coming == kPascalComing_List || page->coming == kPascalComing_Question) {
     const int first = index ? 0 : (int)strcspn(text, "\n");
     if (!index) {
       snprintf(c->message, sizeof(c->message), "%.*s", first, text);
-      c->shown = m->shown < first ? m->shown : first;
+      c->shown = Utf8Aligned(c->message, shown < first ? shown : first);
     }
-    for (int at = index ? 0 : first + 1; at < m->shown && page->coming == kPascalComing_List;) {
+    for (int at = index ? 0 : first + 1; at < shown && page->coming == kPascalComing_List;) {
       const int start = at + (int)strspn(text + at, " "), length = (int)strcspn(text + start, "\n");
-      if (start < m->shown)
-        AddRow(c, NULL, text + start, length < m->shown - start ? length : m->shown - start, false, -1);
+      if (start < shown) {
+        const int slice = length < shown - start ? Utf8Aligned(text + start, shown - start) : length;
+        AddRow(c, NULL, text + start, slice, false, -1);
+      }
       at = start + length + 1;
     }
     return;
@@ -222,7 +238,7 @@ static void AddMessage(Content *c, const PascalPage *page, int index) {
   if (used && used + 1 < sizeof(c->message)) c->message[used++] = '\n', c->message[used] = 0;
   if (cursor <= 0 || cursor >= m->rows) {
     snprintf(c->message + used, sizeof(c->message) - used, "%s", text);
-    c->shown = (int)used + m->shown;
+    c->shown = Utf8Aligned(c->message, (int)used + shown);
     for (int i = 0; i < page->line[index].count && m->shown >= (int)strlen(text); i++) {
       const PascalPiece *piece = &page->line[index].piece[i];
       if (!piece->figures || !piece->text) continue;
@@ -999,6 +1015,7 @@ static bool s_speech; /* the open window is one for speech: it stays there while
 
 void PascalUi_ForgetWindows(void) {
   memset(&s_action, 0, sizeof(s_action));
+  memset(&s_asked, 0, sizeof(s_asked));
   s_answers_width = 0;
   s_answers_ready = false;
   s_answer_rows = s_answer_frame = s_answer_waited = 0;

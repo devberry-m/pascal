@@ -21,7 +21,7 @@ enum {
 };
 /* WRAM. */
 enum {
-  kFlags = 0x07C0, kMoney = 0x0405, kMagnetite = 0x0409, kMoon = 0x040F, kBag = 0x0780, kBagSlots = 32,
+  kFlags = 0x07C0, kMoney = 0x0405, kMagnetite = 0x0409, kMoon = 0x040F, kBag = 0x0780, kBagSlots = 30,
   kRecords = 0x1000, kRecordSize = 0x60, kFirstOwn = 4, kOwnEnd = 16, kHeroine = 1, kFoes = 0x0600, kFoesEnd = 0x0900,
   kStatus = 0x02, kKind = 0x04, kLevel = 0x0A, kStats = 0x10, kAlignment = 0x1C, kStrengthBonus = 0x36,
   kBattleOn = 0x0400, kFixedFight = 0x052B, kTwoKinds = 0x0524, kFoesLeft = 0x0512, kNoTalk = 0x057A,
@@ -150,9 +150,9 @@ PascalTalk PascalTalk_JudgeEnemy(void) {
 enum { kSolverStates = 4096, kSolverOptions = 8192, kSolverOutcomes = 40000, kHashSize = 16384 }; /* a third to spare */
 enum { kSlice = 60000 }; /* steps for one call; about a millisecond */
 
-/* The flags of the story that talks use for themselves. EA is left out: it only doubles what the demon asks for. */
-static const uint8_t kTalkFlags[] = {0xE3, 0xE4, 0xE7, 0xE8, 0xE9};
-enum { kTalkFlagCount = sizeof(kTalkFlags), kFlag_E3 = 1, kFlag_E4 = 2, kFlag_E9 = 16 };
+/* The flags of the story that talks use for themselves. EA doubles the next money or magnetite demand. */
+static const uint8_t kTalkFlags[] = {0xE3, 0xE4, 0xE7, 0xE8, 0xE9, 0xEA};
+enum { kTalkFlagCount = sizeof(kTalkFlags), kFlag_E3 = 1, kFlag_E4 = 2, kFlag_E9 = 16, kFlag_EA = 32 };
 
 typedef struct State {
   uint16_t at;     /* the question in the script */
@@ -170,7 +170,8 @@ typedef struct Case {
   int stats[6];
   int demon, race, temper, voice, demon_level, demon_stats[6];
   int enemies;
-  bool two_kinds, heroine, full, money, magnetite, stone, orb;
+  uint8_t money[2], magnetite[2]; /* how many of the 4..7x rolls (normal, 0xEA-doubled) the party can pay */
+  bool two_kinds, heroine, full, stone, orb;
   bool gems[kGemKinds];
 } Case;
 
@@ -214,7 +215,7 @@ static void Jump(State *state, int word) {
  * only two of the flags still do anything but choose between two ways of losing. */
 static void Simplify(State *state) {
   enum { kBargain = 0x10, kThreat = 0x11 };
-  if (state->group == kBargain || state->group == kThreat) state->flags &= kFlag_E3 | kFlag_E4;
+  if (state->group == kBargain || state->group == kThreat) state->flags &= kFlag_E3 | kFlag_E4 | kFlag_EA;
   if (state->group != 1) state->other = 0; /* past the opening */
 }
 
@@ -298,8 +299,26 @@ static void Demand(const Walk *w, int depth) {
       }
       continue;
     }
-    const bool able = i == 0 ? s.facts.money : i == 1 ? s.facts.magnetite : i == 2 ? s.facts.stone : s.facts.orb;
-    next.state.demand = !able ? 0 : i < 2 ? kWorth_Money : i == 2 ? kWorth_Stone : kWorth_Orb;
+    if (i < 2) {
+      const bool doubled = (next.state.flags & kFlag_EA) != 0;
+      const int rolls = (i == 0 ? s.facts.money : s.facts.magnetite)[doubled];
+      next.state.flags &= (uint8_t)~kFlag_EA;
+      if (rolls > 0) {
+        Walk paid = next;
+        paid.odds *= rolls / 4.0;
+        paid.state.demand = kWorth_Money;
+        Follow(paid, depth + 1);
+      }
+      if (rolls < 4) {
+        Walk short_of = next;
+        short_of.odds *= (4 - rolls) / 4.0;
+        short_of.state.demand = 0;
+        Follow(short_of, depth + 1);
+      }
+      continue;
+    }
+    const bool able = i == 2 ? s.facts.stone : s.facts.orb;
+    next.state.demand = !able ? 0 : i == 2 ? kWorth_Stone : kWorth_Orb;
     Follow(next, depth + 1);
   }
 }
@@ -519,6 +538,16 @@ static bool InBag(int item) {
 static int Clamp(int value, int most) { return value > most ? most : value; }
 static bool Has(int purse, int amount) { return Word(purse + 2) || Word(purse) >= amount; }
 
+static uint8_t AffordableRolls(int purse, int base, bool doubled) {
+  uint8_t rolls = 0;
+  for (int m = 4; m <= 7; m++) {
+    int amount = base * m + 1;
+    if (doubled) amount = (amount * 2) & 0xFFFF;
+    rolls += Has(purse, amount);
+  }
+  return rolls;
+}
+
 static void ReadCase(int foe, int room, Case *c) {
   memset(c, 0, sizeof(*c)); /* compared as a whole */
   c->demon = Word(kRecords + foe + kKind);
@@ -534,8 +563,12 @@ static void ReadCase(int foe, int room, Case *c) {
   c->two_kinds = Word(kTwoKinds);
   c->heroine = Word(kRecords + kRecordSize) && !(Word(kRecords + kRecordSize + kStatus) & kHeroineOut);
   c->full = room <= 0;
-  /* It asks for 4 to 7 times this, and one more. */
-  c->money = Has(kMoney, d[0] * 8 * 7 + 1), c->magnetite = Has(kMagnetite, d[0] * 4 * 7 + 1);
+  /* It asks for 4 to 7 times this, plus one, doubled if flag 0xEA is set. */
+  const int money_base = d[0] ? d[0] * 8 : 1, mag_base = d[0] * 4;
+  for (int doubled = 0; doubled < 2; doubled++) {
+    c->money[doubled] = AffordableRolls(kMoney, money_base, doubled != 0);
+    c->magnetite[doubled] = AffordableRolls(kMagnetite, mag_base, doubled != 0);
+  }
   c->stone = InBag(kStone), c->orb = InBag(kOrb);
   for (int i = 0; i < kGemKinds; i++) c->gems[i] = InBag(kFirstGem + i);
 }

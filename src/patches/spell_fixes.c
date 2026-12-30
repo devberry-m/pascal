@@ -4,6 +4,7 @@
 
 #include "common_rtl.h"
 #include "game/battle.h"
+#include "game_rtl.h"
 #include "mod_hook.h"
 #include "mod_operand.h"
 #include "patches/arm.h"
@@ -35,12 +36,15 @@ static void SetWord(int at, int value) {
 
 /* ---- Accuracy and evasion ---- */
 
+static int s_hit_gap = -1;
+
 /* $01:D03F, where weapons and spells meet: A holds how far the target's evasion is above the attacker's accuracy. The
  * next instruction adds 24, and the more there is, the likelier the attack misses. */
 uint32 PascalHook_HitGap(CpuState *cpu, uint32 pc24) {
   enum { kUsual = 24 };
   (void)cpu, (void)pc24;
-  snes_mod_operand_set(0x01D040, (uint16)(kUsual + PascalBattle_StepGap(Word(kActing), Word(kTarget))));
+  s_hit_gap = (uint16)(kUsual + PascalBattle_StepGap(Word(kActing), Word(kTarget)));
+  snes_mod_operand_set(0x01D040, (uint16)s_hit_gap);
   return 0;
 }
 
@@ -213,6 +217,22 @@ void PascalSpells_Apply(bool fixed) {
   ARM(fixed, 0x01D03F, 0x01F450);
   ARM(fixed, 0x01EDF0, 0x01EE02, 0x01EE14, 0x01ED9C, 0x01EDB8, 0x01EDD4);
   ARM(fixed, 0x01ACD5, 0x019262, 0x019284, 0x01E9EF, 0x01EA19, 0x01EA31);
+  s_hit_gap = -1;
   PascalArm_Operand(false, 0x01D040, 0); /* the hook sets it for every attack */
   PascalArm_Operand(fixed, 0x01AC12, kSabbatmaon + 1); /* demons' spells from here on are not listed */
+}
+
+void PascalSpells_Forget(void) {
+  s_hit_gap = -1;
+  PascalArm_Operand(false, 0x01D040, 0);
+}
+
+void PascalSpells_Rollback(PascalRollback *r) {
+  int gap = s_hit_gap;
+  PascalRollback_Move(r, &gap, sizeof(gap));
+  if (r->in && r->ok) {
+    s_hit_gap = gap;
+    if (gap >= 0) snes_mod_operand_set(0x01D040, (uint16)gap);
+    else snes_mod_operand_clear(0x01D040);
+  }
 }

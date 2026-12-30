@@ -155,6 +155,17 @@ final class TouchPad extends View {
     }
 
     @Override
+    protected void onDetachedFromWindow() {
+        removeCallbacks(sender);
+        held = 0;
+        if (sent != 0) {
+            sent = 0;
+            GameActivity.touchButtons(0);
+        }
+        super.onDetachedFromWindow();
+    }
+
+    @Override
     public boolean onTouchEvent(MotionEvent event) {
         final int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {

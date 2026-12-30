@@ -2,6 +2,7 @@
 #include <stdbool.h>
 
 #include "config/options.h"
+#include "ui/controls.h"
 
 union SDL_Event;
 
@@ -12,6 +13,7 @@ typedef enum PascalPress {
   kPascalPress_Up, kPascalPress_Down, kPascalPress_Left, kPascalPress_Right,
   kPascalPress_Previous, kPascalPress_Next, /* group */
   kPascalPress_Accept, kPascalPress_Back,
+  kPascalPress_Remove, /* what is set in this place */
 } PascalPress;
 
 /* Where the cursor is. */
@@ -24,7 +26,7 @@ typedef enum PascalMenuPlace {
 typedef struct PascalMenuTarget {
   PascalMenuPlace place;
   int index; /* the group, row, card or button */
-  int by;
+  int by;    /* or, on a row with a key and a button, which of the two and 1 */
   bool around;
 } PascalMenuTarget;
 
@@ -37,6 +39,8 @@ typedef struct PascalMenuView {
   PascalMenuPlace place;
   PascalGroup group;
   int row;                    /* in the group */
+  PascalAction action;       /* the one in this row, or None if it is an option */
+  PascalDevice device;       /* and whether the cursor is on its key or its button */
   PascalPreset card;         /* the one looked at */
   int button;                 /* the one under the cursor, if it is there */
   int buttons;
@@ -47,12 +51,20 @@ typedef struct PascalMenuView {
 } PascalMenuView;
 
 bool PascalMenu_IsOpen(void);
+/* Also while the key that closed it is still held. */
+bool PascalMenu_HoldsGame(void);
 bool PascalMenu_Open(void);
 void PascalMenu_Close(void);
 void PascalMenu_View(PascalMenuView *out);
 /* One press while the menu is open. */
 void PascalMenu_Press(PascalPress press);
+/* The answer to PascalControls_Ask. */
+void PascalMenu_TakeKey(int key);
+void PascalMenu_TakeButton(int button);
 bool PascalMenu_HandleEvent(const union SDL_Event *event);
+/* The options of a group and, below those of the controls, a row for everything that has a key or a button. */
+int PascalMenu_Rows(PascalGroup group);
+PascalAction PascalMenu_ActionAt(PascalGroup group, int row);
 /* Host hook: nonzero asks the host to switch between paused and running. */
 int PascalMenu_PollPause(int paused);
 /* Reads out what the cursor is on. To be called for every picture that shows the menu. */

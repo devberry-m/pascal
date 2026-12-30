@@ -46,8 +46,9 @@ static int s_enemy_frame = -1, s_enemy_last;
 /* $03:910B, about to print that name. */
 uint32 PascalHook_PrintChosen(CpuState *cpu, uint32 pc24) {
   const int who = Word(kChosen);
+  const bool enemy = !(who & 0x8000) && s_chose_enemy;
   (void)cpu, (void)pc24;
-  if (!Again(&s_chosen_frame, &s_chosen_last, who)) Add(who, !(who & 0x8000) && s_chose_enemy);
+  if (!Again(&s_chosen_frame, &s_chosen_last, (who << 1) | (int)enemy)) Add(who, enemy);
   return 0;
 }
 

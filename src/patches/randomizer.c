@@ -116,12 +116,16 @@ static int SomeGear(int level) {
       if (s_items[i].gear && s_items[i].level >= level - below && s_items[i].level <= level + above)
         found[count++] = i;
   }
-  return found[Below(count)];
+  if (!count) {
+    for (int i = 0; i < kItems; i++)
+      if (s_items[i].gear) found[count++] = i;
+  }
+  return count ? found[Below(count)] : 0;
 }
 static int SomethingUsed(void) {
   int found[kItems], count = 0;
   for (int i = 0; i < kItems; i++) if (s_items[i].used) found[count++] = i;
-  return found[Below(count)];
+  return count ? found[Below(count)] : kFirstIncense;
 }
 static int SomeIncense(void) { return kFirstIncense + Below(kIncenses); }
 

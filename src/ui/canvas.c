@@ -19,7 +19,7 @@
 #endif
 
 static struct {
-  char path[64];
+  char path[256];
   unsigned char *data;
   stbtt_fontinfo info;
   float grow; /* makes fonts with small letters as large as the others */
@@ -44,6 +44,7 @@ static void Select(int slot) {
 }
 
 bool PascalFont_Use(const char *path) {
+  if (!path || strlen(path) >= sizeof(s_fonts[0].path)) return false;
   int slot = 0;
   while (slot < 4 && *s_fonts[slot].path && strcmp(s_fonts[slot].path, path)) slot++;
   if (slot == 4) return false;

@@ -1,5 +1,6 @@
 #include "script/app_text.h"
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,10 +21,11 @@ static const char kMap[] = "translations/ios.txt";
 
 /* ---- The program file ---- */
 
-enum { kMachO = 0xFEEDFACE, kHeaderSize = 28 }; /* for processors of 32 bits: there is no other */
+enum { kMachO = 0xFEEDFACE, kMachExecute = 2, kHeaderSize = 28 }; /* for processors of 32 bits: there is no other */
 
 static bool IsProgram(const uint8_t *data, size_t size) {
-  return size > kHeaderSize && PascalPlayerFile_Little(data, 4) == kMachO;
+  return size > kHeaderSize && PascalPlayerFile_Little(data, 4) == kMachO &&
+         PascalPlayerFile_Little(data + 12, 4) == kMachExecute;
 }
 
 /* Apps come from the store encrypted, and say so in their header. */
@@ -44,12 +46,17 @@ static bool IsEncrypted(const PascalPlayerFile *app) {
 static bool AreaMatches(const PascalPlayerFile *app, const char *row) {
   unsigned at, length;
   int used = 0;
-  if (sscanf(row, "area.%x.%x %n", &at, &length, &used) != 2 || at > app->size || length > app->size - at) return false;
+  if (sscanf(row, "area.%x.%x %n", &at, &length, &used) != 2 || used <= 0 || at > app->size ||
+      length > app->size - at)
+    return false;
+  const char *hex = row + used;
+  for (int i = 0; i < 64; i++)
+    if (!isxdigit((unsigned char)hex[i])) return false;
   uint8_t digest[32];
   sha256_compute(app->data + at, length, digest);
   for (int i = 0; i < 32; i++) {
     unsigned byte;
-    if (sscanf(row + used + 2 * i, "%2x", &byte) != 1 || byte != digest[i]) return false;
+    if (sscanf(hex + 2 * i, "%2x", &byte) != 1 || byte != digest[i]) return false;
   }
   return true;
 }
@@ -149,9 +156,9 @@ bool PascalAppText_Read(void (*take)(const char *key, char *const *page, int cou
     else fprintf(stderr, "[pascal] %s: %s is damaged\n", kMap, row);
   }
   if (!same) PascalPlayerFile_Refuse(kName, "another version of the app");
-  if (found) fprintf(stderr, "[pascal] script found: the iOS version's\n");
+  if (same && found) fprintf(stderr, "[pascal] script found: the iOS version's\n");
   for (int i = 0; i < kMaxPages; i++) free(pages.page[i]);
   if (f) fclose(f);
   free(app.data);
-  return found > 0;
+  return same && found > 0;
 }

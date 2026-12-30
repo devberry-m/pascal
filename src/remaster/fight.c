@@ -125,6 +125,11 @@ static float DrawFoes(PascalPaint *p, const PascalFoes *foes, bool brief, float 
 static PascalBattle s_now;
 static bool s_revealed; /* not before the game has said who it is */
 
+void PascalUi_ForgetFight(void) {
+  memset(&s_now, 0, sizeof(s_now));
+  s_revealed = false;
+}
+
 float PascalUi_FoesPage(PascalFrame *f, float x, float y, float w, bool brief, bool paint) {
   enum { kGap = 10, kLeastBeside = 340 };
   PascalPaint *p = &f->paint;
@@ -216,7 +221,9 @@ static float ForecastLine(PascalPaint *p, const PascalBattle *b, int id, int gro
     }
     if (c.ailment > kPascalAilment_None && c.ailment < kPascalAilment_Count)
       ADD("%s%s %d%%", c.most ? "  \xC2\xB7  " : "", PascalDescribe_Ailment(c.ailment), c.ailment_chance);
-    if (c.dims) ADD("Lowers accuracy and evasion");
+    if (c.dims)
+      ADD("%sLowers accuracy and evasion",
+          (c.most || (c.ailment > kPascalAilment_None && c.ailment < kPascalAilment_Count)) ? "  \xC2\xB7  " : "");
     if (c.hit_chance < 100) ADD("  \xC2\xB7  %d%% to hit", c.hit_chance);
     if (c.kills_percent >= 10) {
       const int tenths = (c.kills_percent + 5) / 10;
@@ -237,6 +244,7 @@ float PascalUi_Forecast(PascalPaint *p, float x, float y, float w, bool paint) {
     if (several && b.menu == kPascalMenu_Foes && g != b.target_group) continue;
     used += ForecastLine(p, &b, b.id, g, several, x, y + used, w, paint);
     if (b.other_id >= 0) used += ForecastLine(p, &b, b.other_id, g, several, x, y + used, w, paint);
+    if (b.third_id >= 0) used += ForecastLine(p, &b, b.third_id, g, several, x, y + used, w, paint);
   }
   return used;
 }

@@ -136,6 +136,8 @@ void PascalUi_Notices(PascalFrame *f);
 void PascalUi_ForgetAlignment(void);
 void PascalUi_ForgetWindows(void);
 void PascalUi_ForgetParty(void);
+void PascalUi_ForgetFusion(void);
+void PascalUi_ForgetFight(void);
 void PascalUi_Notify(const char *text, uint32_t color);
 /* Keeps a notice up for as long as this is called every frame; it gives way to others. */
 void PascalUi_NotifyWhile(const char *text, uint32_t color);

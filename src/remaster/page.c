@@ -31,6 +31,70 @@ static bool WaitsAt(int where) {
 static PascalPage s_page;
 static PascalTextLayer s_text, s_party, s_list;
 static bool s_english;
+static int s_files_chosen;
+static char s_what_heading[768];
+static bool s_what_has_heading;
+static int s_what_lines, s_what_since;
+static unsigned s_what_version;
+
+static void CopyPiece(PascalPiece *dst, const PascalPiece *src) {
+  *dst = *src;
+  if (src->text == src->latin) dst->text = dst->latin;
+}
+
+static void RebasePiece(PascalPiece *p, const PascalPiece *src, const PascalTextLayer *const from[3],
+                        const PascalTextLayer to[3]) {
+  if (src->text == src->latin) p->text = p->latin;
+  for (int i = 0; i < 3; i++) {
+    const char *f0 = (const char *)from[i], *f1 = f0 + sizeof(*from[i]);
+    if (p->cells && (const char *)p->cells >= f0 && (const char *)p->cells < f1)
+      p->cells = (const uint16_t *)((const char *)&to[i] + ((const char *)p->cells - f0));
+    if (p->text && p->text >= f0 && p->text < f1)
+      p->text = (const char *)&to[i] + (p->text - f0);
+  }
+}
+
+static void RebaseLine(PascalLine *dst, const PascalLine *src, const PascalTextLayer *const from[3],
+                       const PascalTextLayer to[3]) {
+  for (int i = 0; i < 3; i++) {
+    const char *f0 = (const char *)from[i], *f1 = f0 + sizeof(*from[i]);
+    if (dst->message && (const char *)dst->message >= f0 && (const char *)dst->message < f1)
+      dst->message = (const PascalLabel *)((const char *)&to[i] + ((const char *)dst->message - f0));
+  }
+  for (int k = 0; k < dst->count && k < kPascalPieces; k++) RebasePiece(&dst->piece[k], &src->piece[k], from, to);
+}
+
+void PascalPage_Copy(PascalPage *dst, PascalTextLayer layers_copy[3], const PascalPage *src) {
+  const PascalTextLayer *const from[3] = {&s_text, &s_party, &s_list};
+  layers_copy[0] = s_text;
+  layers_copy[1] = s_party;
+  layers_copy[2] = s_list;
+  *dst = *src;
+  for (int i = 0; i < dst->lines && i < kPascalLines; i++) RebaseLine(&dst->line[i], &src->line[i], from, layers_copy);
+  for (int i = 0; i < dst->sheet_lines && i < kPascalLines; i++)
+    RebaseLine(&dst->sheet[i], &src->sheet[i], from, layers_copy);
+  for (int i = 0; i < dst->buttons && i < kPascalButtons; i++)
+    RebasePiece(&dst->button[i], &src->button[i], from, layers_copy);
+  for (int i = 0; i < dst->signs && i < kPascalSigns; i++)
+    RebasePiece(&dst->sign[i], &src->sign[i], from, layers_copy);
+  for (int i = 0; i < kPascalMembers; i++) {
+    RebasePiece(&dst->member[i].name, &src->member[i].name, from, layers_copy);
+    RebasePiece(&dst->member[i].status, &src->member[i].status, from, layers_copy);
+  }
+  for (int f = 0; f < kPascalFiles; f++) {
+    RebasePiece(&dst->file[f].place, &src->file[f].place, from, layers_copy);
+    for (int k = 0; k < dst->file[f].people && k < kPascalPeople; k++)
+      RebasePiece(&dst->file[f].person[k], &src->file[f].person[k], from, layers_copy);
+  }
+}
+
+void PascalPage_Forget(void) {
+  s_files_chosen = 0;
+  s_what_heading[0] = 0;
+  s_what_has_heading = false;
+  s_what_lines = s_what_since = 0;
+  s_what_version = 0;
+}
 
 static char Letter(int tile) {
   static const struct { uint8_t tile; char letter; } kSigns[] = {
@@ -295,16 +359,14 @@ static void ReadParty(PascalPage *page, bool shown) {
     if (!line.count) continue;
     m->shown = true;
     m->line_y = line.y;
-    m->name = line.piece[0];
+    CopyPiece(&m->name, &line.piece[0]);
     if (!m->name.name) m->name.text = NULL;
     m->hp = Number(row, kHp, kHp + 2);
     m->most_hp = Number(row, kMostHp, kMostHp + 2);
     m->mp = Number(row, kMp, kMp + 2);
     ReadLine(l, kPascalParty, i, kStatus, kStatusEnd, &line);
-    if (line.count && line.piece[0].cells[line.piece[0].first] != kDots) {
-      m->status = line.piece[0];
-      if (m->status.text == line.piece[0].latin) m->status.text = m->status.latin;
-    }
+    if (line.count && line.piece[0].cells[line.piece[0].first] != kDots)
+      CopyPiece(&m->status, &line.piece[0]);
   }
 }
 
@@ -373,7 +435,6 @@ static bool HasFiles(const uint16_t *map) {
 static void ReadFiles(PascalPage *page) {
   enum { kBox = 10, kBoxEnd = 28, kLevel = 21, kCursor = 0x09F3, kFileAsked = 0x0E02, kBank = 0x1900, kAddress = 0x190C,
          kWait_File = 0x0F88D9, kWait_Sure = 0x0F8A2B };
-  static int chosen;
   PascalLine line;
   for (int i = 0; i < s_text.count; i++) {
     const int row = s_text.rows[i].map_row, f = row < kFileRow ? -1 : row < kFileRow + kFileRows ? 0 : 1;
@@ -386,20 +447,20 @@ static void ReadFiles(PascalPage *page) {
     PascalFile *file = &page->file[f];
     if (row == kFileRow + f * kFileRows) {
       ReadLine(&s_text, kPascalText, i, kBox, kBoxEnd, &line);
-      for (int k = 0; k < line.count; k++) if (line.piece[k].name) file->place = line.piece[k];
+      for (int k = 0; k < line.count; k++) if (line.piece[k].name) CopyPiece(&file->place, &line.piece[k]);
       continue;
     }
     ReadLine(&s_text, kPascalText, i, kBox + 1, kLevel, &line);
     if (line.count && !strcmp(line.piece[0].latin, "NO DATA")) file->no_data = true;
-    else if (line.count && file->people < kPascalPeople) file->person[file->people++] = line.piece[0];
+    else if (line.count && file->people < kPascalPeople) CopyPiece(&file->person[file->people++], &line.piece[0]);
   }
   page->file_answer = -1;
   for (int task = 0; task < 3; task++) {
     const int at = kAddress + 2 * task, wait = g_ram[at] | g_ram[at + 1] << 8 | g_ram[kBank + task] << 16;
-    if (wait == kWait_File) chosen = g_ram[kCursor] & 1;
-    if (wait == kWait_Sure) chosen = g_ram[kFileAsked] & 1, page->file_answer = g_ram[kCursor] & 1;
+    if (wait == kWait_File) s_files_chosen = g_ram[kCursor] & 1;
+    if (wait == kWait_Sure) s_files_chosen = g_ram[kFileAsked] & 1, page->file_answer = g_ram[kCursor] & 1;
   }
-  page->file_chosen = chosen;
+  page->file_chosen = s_files_chosen;
 }
 
 /* The game writes somebody's figures line by line, for a third of a second. */
@@ -464,29 +525,30 @@ static bool HasListRows(const PascalPage *page) {
 
 static PascalComing WhatComes(PascalPage *page) {
   enum { kLeaves = 6, kLongest = 24 }; /* pictures; a list may also turn to a shorter page */
-  static const char *heading;          /* of the last list, while its window is there */
-  static int lines, since;
-  static unsigned version;
   const char *now = LastHeading(page);
   const PascalComing follows = page->windows ? WhatFollows() : kPascalComing_Nothing;
-  const bool reset = version != PascalScript_Version();
-  version = PascalScript_Version();
-  if (!page->windows || reset || now != heading) heading = NULL, lines = 0;
+  const bool reset = s_what_version != PascalScript_Version();
+  s_what_version = PascalScript_Version();
+  if (!page->windows || reset || !now || !s_what_has_heading || strcmp(now, s_what_heading) != 0)
+    s_what_has_heading = false, s_what_heading[0] = 0, s_what_lines = 0;
   if (!page->windows) return kPascalComing_Nothing;
   if (page->cursor_line >= 0) {
-    if (follows) heading = now;
-    if (page->lines >= lines || snes_frame_counter < since || snes_frame_counter - since > kLeaves)
-      lines = page->lines, since = snes_frame_counter;
-    else if (heading) page->cursor_line = -1; /* the window has lost lines, and the cursor goes next */
-  } else if (heading && ((unsigned)(snes_frame_counter - since) > kLongest ||
-                         (page->buttons && !follows && !HasListRows(page)))) {
-    heading = NULL, lines = 0;
+    if (follows && now) {
+      snprintf(s_what_heading, sizeof(s_what_heading), "%s", now);
+      s_what_has_heading = true;
+    }
+    if (page->lines >= s_what_lines || snes_frame_counter < s_what_since || snes_frame_counter - s_what_since > kLeaves)
+      s_what_lines = page->lines, s_what_since = snes_frame_counter;
+    else if (s_what_has_heading) page->cursor_line = -1; /* the window has lost lines, and the cursor goes next */
+  } else if (s_what_has_heading && ((unsigned)(snes_frame_counter - s_what_since) > kLongest ||
+                                    (page->buttons && !follows && !HasListRows(page)))) {
+    s_what_has_heading = false, s_what_heading[0] = 0, s_what_lines = 0;
   }
   /* The bar of a list that has just gone lies over the party. A window that had it does not give it away. */
-  if (heading || (follows && !Chooses())) page->cursor_member = -1;
+  if (s_what_has_heading || (follows && !Chooses())) page->cursor_member = -1;
   if (page->waiting || page->cursor_line >= 0 || page->cursor_member >= 0 || page->cursor_sheet >= 0)
     return kPascalComing_Nothing;
-  return follows ? follows : heading ? kPascalComing_Rest : kPascalComing_Nothing;
+  return follows ? follows : s_what_has_heading ? kPascalComing_Rest : kPascalComing_Nothing;
 }
 
 enum { kStatusButton = 3 }; /* the last of the menu's four */
@@ -524,7 +586,9 @@ const PascalPage *PascalPage_Read(const PascalLayers *layers, bool english) {
   page->coming = WhatComes(page);
   /* Coming back to the list of whom to check, the game has all of its buttons there and marks none. */
   int shown, pages;
-  if (page->buttons == kStatusButton + 1 && page->chosen < 0 && PascalRoster_List(&shown, &pages))
-    page->button[0] = page->button[kStatusButton], page->button[0].chosen = true, page->buttons = 1, page->chosen = 0;
+  if (page->buttons == kStatusButton + 1 && page->chosen < 0 && PascalRoster_List(&shown, &pages)) {
+    CopyPiece(&page->button[0], &page->button[kStatusButton]);
+    page->button[0].chosen = true, page->buttons = 1, page->chosen = 0;
+  }
   return page;
 }

@@ -58,8 +58,8 @@ Talking to demons in 1992 has several hidden roadblocks: a demon will happily ta
 |---|---|
 | **Off** | Pure 1992 guesswork |
 | **Can join** | Tells you right when choosing **TALK** whether recruitment is possible, and if not, the exact reason (*level too low, opposite alignment, already in stock or COMP full*) without spoiling dialogue choices |
-| **Known** | Adds per-answer reaction tags and the overall probability of recruiting the demon if you follow optimal replies, **only for demons you already know** |
-| **All** | Shows eligibility, reply reactions and recruitment odds for every demon |
+| **Known demons** | Adds per-answer reaction tags and the overall probability of recruiting the demon if you follow optimal replies, **only for demons you already know** |
+| **All demons** | Shows eligibility, reply reactions and recruitment odds for every demon |
 
 *(Tip: **Can join** is a great middle ground if you enjoy figuring out demon personalities yourself without wasting turns on impossible recruits!)*
 
@@ -80,7 +80,7 @@ Talking to demons in 1992 has several hidden roadblocks: a demon will happily ta
   </tr>
 </table>
 
-`Intel › Fusion results` (`FusionResults`) · **Off** · **On** *(Enhanced & Experimental default)* · **Full details** *(requires English text)*
+`Intel › Fusion results` (`FusionResults`) · **Off** · **On** *(Enhanced & Experimental default)* · **Full details**
 
 - **No trial-and-error menu backing:** As you scroll ingredients for 2-demon, 3-demon or sword fusions in Jakyou Manor, Pascal displays the resulting demon beside every candidate, flagging results whose level is too high, duplicates you already carry, results of an incompatible alignment and the subtle `+0.1` Law or Chaos shift that fusing Law/Chaos demons gives the hero.
 - **Discovery-friendly:** With **On**, a resulting demon's elemental resistances stay hidden until you know that demon; **Full details** reveals resistances for unfamiliar results too.
@@ -109,11 +109,11 @@ Your hidden **Law / Neutral / Chaos** score governs which equipment you can wear
 
 <img src="images/quests.png" alt="The Database Quests tab listing completed, active and optional objectives with spoiler-light next-step locations" width="840">
 
-`Intel › Quest log` (`Journal`) · **Off** *(Original & Enhanced)* · **On** *(Experimental; requires English text)*
+`Intel › Quest log` (`Journal`) · **Off** *(Original & Enhanced)* · **On** *(Experimental)*
 
 Lost after taking a break from a 35-hour playthrough? Turning on **Quest log** populates the Database's **Quests** tab (`B`) with 68 main-story and optional side objectives derived live from your game flags, so it works seamlessly even on an existing save file:
 
-- **Gold diamond (`◆`):** Your active story step, also summarized in the top-left dungeon/city corner and highlighted on your maps.
+- **Gold diamond (`◆`):** Your active story step. What to do next is also shown in the top-left dungeon/city corner, and the place is highlighted on your maps.
 - **Blue outline (`◇`):** Available optional side quests.
 - **Green check (`✓`):** Completed milestones.
 
