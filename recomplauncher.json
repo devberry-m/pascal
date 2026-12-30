@@ -1,0 +1,338 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Pascal",
+  "repo": "devberry-m/pascal",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Your Japanese Shin Megami Tensei ROM for the Super Famicom",
+      "help": "The unpatched .sfc or .smc file, or a .zip with it.",
+      "formats": [{ "type": "file", "extensions": ["sfc", "smc", "zip"] }],
+      "dumps": [{ "name": "Shin Megami Tensei (Japan)", "size": 1572864, "crc32": "90de2c78" }]
+    }
+  ],
+  "prepare": {
+    "program": ["pascal.exe", "pascal"],
+    "args": ["--prepare", "--rom={input:game}"],
+    "label": "Building the game from your ROM",
+    "done": ["{data}/build/prepared.txt"],
+    "keeps_copy": true
+  },
+  "start": { "program": ["pascal.exe", "pascal"], "args": ["--play"], "opens": "game" },
+  "exit_codes": { "20": "The game has not been built from your ROM yet. Run Easy Setup again." },
+  "config": [
+    { "id": "main", "format": "ini", "file": [{ "path": "{data}/build/pascal.ini" }] },
+    {
+      "id": "window",
+      "format": "ini",
+      "file": [{ "path": "{data}/build/config.ini" }],
+      "new": {
+        "General/Autosave": "0",
+        "General/DisableFrameDelay": "0",
+        "Graphics/WindowSize": "Auto",
+        "Graphics/Fullscreen": "0",
+        "Graphics/WindowScale": "3",
+        "Graphics/NewRenderer": "1",
+        "Graphics/IgnoreAspectRatio": "0",
+        "Graphics/NoSpriteLimits": "0",
+        "Sound/EnableAudio": "1",
+        "Sound/Volume": "100",
+        "Sound/AudioFreq": "32000",
+        "Sound/AudioChannels": "2",
+        "Sound/AudioSamples": "512",
+        "KeyMap/WindowBigger": "Ctrl+Up",
+        "KeyMap/WindowSmaller": "Ctrl+Down"
+      }
+    }
+  ],
+  "settings": [
+    {
+      "id": "start-with",
+      "label": "Start With",
+      "group": "Display",
+      "in": "args",
+      "help": "Pascal's own launcher has the button setup, mods and other English scripts.",
+      "choices": [{ "label": "The game", "args": [] }, { "label": "Pascal's launcher", "args": ["--launcher"] }]
+    },
+    {
+      "id": "layout",
+      "label": "Screen Layout",
+      "help": "The picture and menus from 1992, a new interface for wide windows, or the old look on a wide window.",
+      "group": "Display",
+      "choices": [
+        { "label": "Original 4:3", "set": { "Remaster": "0" } },
+        { "label": "Widescreen", "set": { "Remaster": "1" } },
+        { "label": "Classic frame", "set": { "Remaster": "2" } },
+        { "label": "Classic scene", "set": { "Remaster": "3" } }
+      ],
+      "defaults": { "Remaster": "0" }
+    },
+    {
+      "id": "fullscreen",
+      "label": "Fullscreen",
+      "help": "Alt+Enter switches while you play.",
+      "group": "Display",
+      "in": "window",
+      "choices": [
+        { "label": "Off", "set": { "Graphics/Fullscreen": "0" } },
+        { "label": "On", "set": { "Graphics/Fullscreen": "1" } }
+      ],
+      "defaults": { "Graphics/Fullscreen": "0" }
+    },
+    {
+      "id": "scale",
+      "label": "Window Size",
+      "help": "How many times larger than the Super Famicom's picture the window is.",
+      "group": "Display",
+      "in": "window",
+      "choices": [
+        { "label": "1x", "set": { "Graphics/WindowScale": "1" } },
+        { "label": "2x", "set": { "Graphics/WindowScale": "2" } },
+        { "label": "3x", "set": { "Graphics/WindowScale": "3" } },
+        { "label": "4x", "set": { "Graphics/WindowScale": "4" } },
+        { "label": "5x", "set": { "Graphics/WindowScale": "5" } },
+        { "label": "6x", "set": { "Graphics/WindowScale": "6" } }
+      ],
+      "defaults": { "Graphics/WindowScale": "3" },
+      "when": { "Graphics/Fullscreen": "0" }
+    },
+    {
+      "id": "volume",
+      "label": "Volume",
+      "group": "Sound",
+      "in": "window",
+      "slider": { "key": "Sound/Volume", "min": 0, "max": 100, "step": 5, "format": "%d" },
+      "defaults": { "Sound/Volume": "100" }
+    },
+    {
+      "id": "language",
+      "label": "Language",
+      "help": "You can switch between Japanese and English at any time while you play.",
+      "group": "Language",
+      "choices": [
+        { "label": "Japanese (original)", "set": { "English": "0" } },
+        { "label": "English", "set": { "English": "1" } }
+      ],
+      "defaults": { "English": "1" }
+    },
+    {
+      "id": "message-speed",
+      "label": "Message Speed",
+      "help": "Text can appear at once and battle messages advance sooner. Story scenes keep their timing.",
+      "group": "Comfort",
+      "choices": [
+        { "label": "Original", "set": { "MessageSpeed": "0" } },
+        { "label": "Fast", "set": { "MessageSpeed": "1" } },
+        { "label": "Fastest", "set": { "MessageSpeed": "2" } }
+      ],
+      "defaults": { "MessageSpeed": "0" }
+    },
+    {
+      "id": "fast-steps",
+      "label": "Faster Walking",
+      "help": "Walk and turn twice as fast in dungeons.",
+      "group": "Comfort",
+      "choices": [{ "label": "Off", "set": { "FastSteps": "0" } }, { "label": "On", "set": { "FastSteps": "1" } }],
+      "defaults": { "FastSteps": "0" }
+    },
+    {
+      "id": "sort-items",
+      "label": "Auto-sort Items",
+      "help": "Keeps your items sorted by type.",
+      "group": "Comfort",
+      "choices": [{ "label": "Off", "set": { "SortItems": "0" } }, { "label": "On", "set": { "SortItems": "1" } }],
+      "defaults": { "SortItems": "0" }
+    },
+    {
+      "id": "area-map",
+      "label": "Area Map",
+      "help": "A map of the walls, doors and shops you have discovered.",
+      "group": "Comfort",
+      "choices": [
+        { "label": "Off", "set": { "AreaMap": "0" } },
+        { "label": "Full map", "set": { "AreaMap": "1" } },
+        { "label": "Full map and minimap", "set": { "AreaMap": "2" } }
+      ],
+      "defaults": { "AreaMap": "0" }
+    },
+    {
+      "id": "title-after-save",
+      "label": "After Saving",
+      "help": "Where you end up if you save and choose not to continue.",
+      "group": "Comfort",
+      "choices": [
+        { "label": "Original", "set": { "TitleAfterSave": "0" } },
+        { "label": "Title screen", "set": { "TitleAfterSave": "1" } }
+      ],
+      "defaults": { "TitleAfterSave": "0" }
+    },
+    {
+      "id": "difficulty",
+      "label": "Difficulty",
+      "help": "How strong enemies are. Rewards stay the same.",
+      "group": "Challenge",
+      "choices": [
+        { "label": "Easy", "set": { "Difficulty": "0" } },
+        { "label": "Normal", "set": { "Difficulty": "1" } },
+        { "label": "Hard", "set": { "Difficulty": "2" } },
+        { "label": "Merciless", "set": { "Difficulty": "3" } }
+      ],
+      "defaults": { "Difficulty": "1" }
+    },
+    {
+      "id": "level-cap",
+      "label": "Level Cap",
+      "help": "Characters at the cap get no experience from battles. The cap rises with the story.",
+      "group": "Challenge",
+      "choices": [{ "label": "Off", "set": { "LevelCap": "0" } }, { "label": "On", "set": { "LevelCap": "1" } }],
+      "defaults": { "LevelCap": "0" }
+    },
+    {
+      "id": "random-items",
+      "label": "Random Items",
+      "help": "Chests and demons hold different items in every playthrough. Key items and story items stay in place.",
+      "group": "Challenge",
+      "choices": [
+        { "label": "Off", "set": { "RandomItems": "0" } },
+        { "label": "Chests and drops", "set": { "RandomItems": "1" } },
+        { "label": "Chests, drops and shops", "set": { "RandomItems": "2" } }
+      ],
+      "defaults": { "RandomItems": "0" }
+    },
+    {
+      "id": "random-demons",
+      "label": "Random Demons",
+      "help": "Demons in random battles swap places with others of a similar level.",
+      "group": "Challenge",
+      "choices": [{ "label": "Off", "set": { "RandomDemons": "0" } }, { "label": "On", "set": { "RandomDemons": "1" } }],
+      "defaults": { "RandomDemons": "0" }
+    },
+    {
+      "id": "bug-fixes",
+      "label": "Bug Fixes",
+      "help": "Fixes the bugs from 1992, or keeps them.",
+      "group": "Rules",
+      "choices": [{ "label": "Off", "set": { "BugFixes": "0" } }, { "label": "On", "set": { "BugFixes": "1" } }],
+      "defaults": { "BugFixes": "0" }
+    },
+    {
+      "id": "spell-fixes",
+      "label": "Spell Fixes",
+      "help": "Makes the spells work that do nothing in the original.",
+      "group": "Rules",
+      "choices": [{ "label": "Off", "set": { "SpellFixes": "0" } }, { "label": "On", "set": { "SpellFixes": "1" } }],
+      "defaults": { "SpellFixes": "0" }
+    },
+    {
+      "id": "encounter-rate",
+      "label": "Encounter Rate",
+      "help": "How often random battles start, in percent. 0 turns them off. Story battles always happen.",
+      "group": "Rules",
+      "advanced": true,
+      "slider": { "key": "EncounterRate", "min": 0, "max": 200, "step": 25, "format": "%d" },
+      "defaults": { "EncounterRate": "100" }
+    },
+    {
+      "id": "magnetite-use",
+      "label": "Magnetite Use",
+      "help": "How much Magnetite your demons use as you walk, in percent.",
+      "group": "Rules",
+      "advanced": true,
+      "slider": { "key": "MagnetiteUse", "min": 0, "max": 200, "step": 25, "format": "%d" },
+      "defaults": { "MagnetiteUse": "100" }
+    },
+    {
+      "id": "experience",
+      "label": "Experience",
+      "help": "How much experience battles give, in percent.",
+      "group": "Rules",
+      "advanced": true,
+      "slider": { "key": "Experience", "min": 0, "max": 200, "step": 25, "format": "%d" },
+      "defaults": { "Experience": "100" }
+    },
+    {
+      "id": "money",
+      "label": "Money",
+      "help": "How much money battles give, in percent.",
+      "group": "Rules",
+      "advanced": true,
+      "slider": { "key": "Money", "min": 0, "max": 200, "step": 25, "format": "%d" },
+      "defaults": { "Money": "100" }
+    },
+    {
+      "id": "damage-taken",
+      "label": "Damage Taken",
+      "help": "How much damage your party takes, in percent, in addition to Difficulty.",
+      "group": "Rules",
+      "advanced": true,
+      "slider": { "key": "DamageTaken", "min": 0, "max": 200, "step": 25, "format": "%d" },
+      "defaults": { "DamageTaken": "100" }
+    },
+    {
+      "id": "damage-dealt",
+      "label": "Damage Dealt",
+      "help": "How much damage your party deals, in percent, in addition to Difficulty.",
+      "group": "Rules",
+      "advanced": true,
+      "slider": { "key": "DamageDealt", "min": 0, "max": 200, "step": 25, "format": "%d" },
+      "defaults": { "DamageDealt": "100" }
+    },
+    {
+      "id": "pad-layout",
+      "label": "Controller Layout",
+      "help": "Super Famicom: B or Circle confirms, A or Cross cancels.",
+      "group": "Controls",
+      "choices": [
+        { "label": "A confirms", "set": { "PadLayout": "0" } },
+        { "label": "Super Famicom", "set": { "PadLayout": "1" } }
+      ],
+      "defaults": { "PadLayout": "0" }
+    },
+    {
+      "id": "less-flashing",
+      "label": "Less Flashing",
+      "help": "Softens full-screen flashes.",
+      "group": "Accessibility",
+      "choices": [{ "label": "Off", "set": { "LessFlashing": "0" } }, { "label": "On", "set": { "LessFlashing": "1" } }],
+      "defaults": { "LessFlashing": "0" }
+    },
+    {
+      "id": "readable-font",
+      "label": "Readable Font",
+      "help": "Uses larger letters that are easier to tell apart.",
+      "group": "Accessibility",
+      "choices": [{ "label": "Off", "set": { "ReadableFont": "0" } }, { "label": "On", "set": { "ReadableFont": "1" } }],
+      "defaults": { "ReadableFont": "0" }
+    },
+    {
+      "id": "high-contrast",
+      "label": "High Contrast",
+      "help": "Shows white text on solid black panels.",
+      "group": "Accessibility",
+      "choices": [{ "label": "Off", "set": { "HighContrast": "0" } }, { "label": "On", "set": { "HighContrast": "1" } }],
+      "defaults": { "HighContrast": "0" }
+    },
+    {
+      "id": "speech",
+      "label": "Speech",
+      "help": "Reads menus and messages aloud.",
+      "group": "Accessibility",
+      "choices": [{ "label": "Off", "set": { "Speech": "0" } }, { "label": "On", "set": { "Speech": "1" } }],
+      "defaults": { "Speech": "0" }
+    }
+  ],
+  "saves": ["{data}/build/saves"],
+  "folders": {
+    "game": [{ "path": "{data}/build" }],
+    "saves": [{ "path": "{data}/build/saves" }],
+    "logs": [{ "path": "{data}/build/logs" }],
+    "mods": [{ "path": "{data}/build/mods" }]
+  },
+  "actions": [
+    { "id": "mods", "label": "Open Mods Folder", "open": "mods" },
+    { "id": "saves", "label": "Open Saves Folder", "open": "saves" }
+  ],
+  "system": { "linux": { "glibc": "2.35" }, "minimum": { "storage": "1.3 GB" } }
+}
