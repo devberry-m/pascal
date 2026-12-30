@@ -59,7 +59,8 @@ public final class GameActivity extends SDLActivity implements DisplayManager.Di
             unpack(folder);
         } catch (IOException | PackageManager.NameNotFoundException e) {
             Log.e(TAG, "The game's files could not be written", e);
-            Toast.makeText(this, "Pascal could not unpack its data files: check free storage.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Pascal could not unpack its files. Please check the free storage.", Toast.LENGTH_LONG).show();
+            super.onCreate(state); // Android ends an app that leaves this out, before the message can be seen.
             finish();
             return;
         }
