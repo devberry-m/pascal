@@ -72,6 +72,8 @@ static inline bool PascalConfig_IsClassic(void) { return g_pascal_config.remaste
 void PascalConfig_Load(void);
 /* Whether there was no file to load: the program runs for the first time. */
 bool PascalConfig_IsNew(void);
+/* Puts in what the player chose in RecompLauncher before the first start, over a preset. */
+void PascalConfig_UseEarly(void);
 void PascalConfig_Save(void);
 /* From true to false only the controls are saved, and then the other settings are again as they were at first. */
 void PascalConfig_Hold(bool on);

@@ -19,7 +19,7 @@
 PascalRuntimeConfig g_pascal_config = {.encounter_rate = 100, .magnetite_use = 100, .difficulty = 1,
                                       .damage_taken = 100, .damage_dealt = 100, .experience = 100, .money = 100,
                                       .menu_sounds = 1};
-static bool s_new = true;
+static bool s_new = true, s_early;
 static struct { bool on; PascalRuntimeConfig before; } s_held;
 
 static const struct {
@@ -174,6 +174,22 @@ static bool NextSetting(FILE *f, char key[64], int *value) {
   return false;
 }
 
+/* RecompLauncher can write settings before the program has run once: only those the player changed, without a preset. */
+static bool HasLauncher(void) {
+  const char *value = getenv("RECOMPLAUNCHER");
+  return value && *value && strcmp(value, "0");
+}
+
+void PascalConfig_UseEarly(void) {
+  FILE *f = s_early ? fopen(PASCAL_CONFIG_FILE, "r") : NULL;
+  char key[64];
+  int value;
+  if (!f) return;
+  while (NextSetting(f, key, &value))
+    if (!PascalConfig_Set(key, value)) PascalControls_Restore(key, value);
+  fclose(f);
+}
+
 void PascalConfig_Load(void) {
   FILE *f = fopen(PASCAL_CONFIG_FILE, "r");
   s_new = !f;
@@ -189,11 +205,12 @@ void PascalConfig_Load(void) {
       has_own = true;
     }
   }
-  const bool old = !has_ruleset && !has_own;
+  s_early = s_new = !has_ruleset && !has_own && HasLauncher();
+  const bool old = !has_ruleset && !has_own && !s_early;
   OldFile before = {0};
   if (old) {
     BeginOld();
-  } else {
+  } else if (!s_early) {
     const int clamped = preset < 0 ? 0 : preset >= kPascalPreset_Custom ? kPascalPreset_Custom - 1 : preset;
     PascalPreset_Use((PascalPreset)clamped); /* for what the file leaves out */
   }

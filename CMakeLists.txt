@@ -131,6 +131,9 @@ set(PASCAL_SOURCES
     src/ui/text_layer.c
     src/ui/window_icon.c
 )
+if(SNESRECOMP_SETUP_HOST)
+    list(APPEND PASCAL_SOURCES src/setup.c)
+endif()
 if(ANDROID)
     list(APPEND PASCAL_SOURCES src/ui/android.c) # in place of second_window.c
     # The app (android/) loads the game as a library.
@@ -247,7 +250,7 @@ pascal_correct_setup(pascal)
 # Tells the setup program of an update that the finished game is still the old one: see pascal_correct_setup.
 if(EXISTS "${CMAKE_SOURCE_DIR}/SOURCE_REVISIONS")
     add_custom_command(TARGET pascal POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy
-        "${CMAKE_SOURCE_DIR}/SOURCE_REVISIONS" "$<TARGET_FILE_DIR:pascal>/SOURCE_REVISIONS")
+        "${CMAKE_SOURCE_DIR}/SOURCE_REVISIONS" "$<TARGET_FILE_DIR:pascal>/SOURCE_REVISIONS" VERBATIM)
 endif()
 
 # Netplay is not built into this target.

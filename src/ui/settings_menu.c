@@ -165,6 +165,7 @@ static void Greet(void) {
   s_menu.greeting = true;
   s_menu.chosen = false;
   PascalScriptChoice_Set(1); /* the first after Japanese: Pascal's own is always there */
+  PascalConfig_UseEarly();
   Begin();
   ShowPresets();
 }
@@ -223,6 +224,7 @@ static void Choose(PascalPreset preset) {
   /* The player's own rules begin as the preset that is in force, for a new player as Enhanced. */
   if (preset == kPascalPreset_Custom && s_menu.greeting && !s_menu.chosen) PascalPreset_Use(kPascalPreset_Enhanced);
   if (preset != PascalPreset_Now()) PascalPreset_Use(preset);
+  if (s_menu.greeting) PascalConfig_UseEarly();
   s_menu.chosen = true;
   Keep();
 }

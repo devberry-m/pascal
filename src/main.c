@@ -11,6 +11,7 @@
 #include "game_rtl.h"
 #include "config/runtime_config.h"
 #include "patches/gameplay.h"
+#include "setup.h"
 #ifdef __ANDROID__
 #include "ui/android.h"
 #endif
@@ -115,6 +116,10 @@ int main(int argc, char **argv)
 {
 #ifdef __ANDROID__
     PascalAndroid_Start();
+#endif
+#ifdef SNESRECOMP_SETUP_HOST
+    const int code = PascalSetup_Run(argc, argv);
+    if (code >= 0) return code;
 #endif
     return snesrecomp_desktop_main(&kGameHost, argc, argv);
 }
