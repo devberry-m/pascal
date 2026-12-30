@@ -13,6 +13,10 @@
 > **Bring your own Japanese 1.0 cartridge dump.** Neither this repository nor any release download contains a ROM, extracted game assets, fan-patch binaries or ROM-derived generated code. All screenshots and animations show Pascal running with a user-supplied stock Japanese 1.0 ROM.
 
 <p align="center">
+  <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+</p>
+
+<p align="center">
   <a href="#quick-start-release-setup-packs"><b>Quick Start</b></a> ·
   <a href="#choose-your-preset"><b>Presets</b></a> ·
   <a href="#what-pascal-adds"><b>Features</b></a> ·
@@ -60,6 +64,8 @@ You do **not** need Git, Rust or a manual developer setup to play a release down
 2. **Start `pascal`** (`pascal.exe` on Windows) and select your clean, unpatched, unheadered **Japanese 1.0 ROM** (`.sfc` or `.smc`, `1,572,864` bytes). If your dump is inside a `.zip` or carries a 512-byte copier header (`1,573,376` bytes), unpack it or run `python3 tools/verify_rom.py` first (on Windows Setup Packs, `toolchain\python\python.exe tools\verify_rom.py`). See [Supported ROM](#supported-rom).
 3. **Click `Generate & rebuild…`.** Pascal translates your ROM into C and compiles your native executable into `build/` (once, typically **2–5 minutes**), then opens the launcher again.
 4. **Click `PLAY`, pick your preset and play.** On future launches, start `build/pascal` (`build\pascal.exe` on Windows) directly or click the top-level `pascal` again, which hands off to `build/` automatically.
+
+**With [RecompLauncher](https://recomplauncher.com)** you only pick your ROM, which may also be zipped. It builds the game, starts it directly and shows Pascal's main settings on the game's page. See [With RecompLauncher](docs/GETTING-STARTED.md#with-recomplauncher).
 
 > [!TIP]
 > **Only want a quick tour? Try the Demo Sandbox.** Click **Demo sandbox** on the first-start preset screen, or anytime under **`Esc`**, to jump straight into an isolated level-20 Neutral save at Tokyo's Shinjuku Terminal, with the Heroine recruited, a full party of demons, `¥50,000`, `6,000 MAG` and both Gotou and Thor still ahead. Your own saves and settings stay completely untouched. See **[Demo Sandbox](docs/GETTING-STARTED.md#try-it-right-away-the-demo-sandbox)**.

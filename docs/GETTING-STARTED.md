@@ -30,6 +30,22 @@ Your saves and settings are in `build/` and stay as they are. If you prefer a fr
 
 ---
 
+## With RecompLauncher
+
+[RecompLauncher](https://recomplauncher.com) can do the setup for you. Pick your ROM as `.sfc`, `.smc` or a `.zip` with
+it, and it builds the game and starts it directly from then on. After an update it builds the game again by itself, from
+a copy of the ROM that it keeps beside the game.
+
+- **Settings:** the most important ones are on the game's page. All of them are in the game under **`Esc`**. Pascal still asks
+  for a preset on the first start; what you set in RecompLauncher before that stays.
+- **Pascal's own launcher** has the button setup, mods and other English scripts. To open it first, choose
+  **Start With › Pascal's launcher**.
+- **Saves and settings** are in the game's folder under `recompdata/build/`, with the saves in `saves/`. To bring those of
+  an earlier Pascal folder along, copy `saves`, `pascal.ini`, `config.ini` and `keybinds.ini` from its `build/` to this one.
+- **On Windows**, the library folder needs a path with only plain English letters, as for the package itself.
+
+---
+
 ## On Android
 
 > [!NOTE]

@@ -455,6 +455,19 @@ The zip lands in `dist/`. `scripts/scan_release.py` checks it for game data,
 generated code and personal details, and a zip that fails is renamed. Run the
 scan without arguments to check the repository before you commit.
 
+The setup program also works without its window, which [RecompLauncher](https://recomplauncher.com) uses:
+
+```sh
+./pascal --prepare --rom=FILE   # build the game, with progress on the standard output
+./pascal --play [options]       # start the finished game directly, or its launcher with --launcher
+```
+
+`src/setup.c` has both, and `tools/prepare.py` does the building. It keeps a clean copy of the ROM beside the game and
+builds only if the package or the ROM is another one. If `RECOMPLAUNCHER_DATA` names a folder, the game with its saves,
+settings and logs goes to `build/` in there. With `RECOMPLAUNCHER=1`, nothing is downloaded or looked up online.
+`recomplauncher.json` tells RecompLauncher all this and which settings it can show. `tests/test_recomplauncher.py` holds
+it against the code.
+
 `--embed-toolchain` puts the build tools named by `RETCOMM_TOOLCHAIN_DIR` into the
 zip, as in the releases. The Linux pack of those tools holds the compiler six
 times under different names. `scripts/slim_toolchain.py` puts links in their
