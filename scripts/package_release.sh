@@ -83,7 +83,8 @@ rm -rf "$CLEAN_BUILD"
 mkdir -p "$CLEAN_BUILD"
 SLIM_TOOLCHAIN="dist/.toolchain-$$"
 STAGER="dist/.stage-$$.sh"
-trap 'rm -rf "$CLEAN_BUILD" "$SLIM_TOOLCHAIN" "$STAGER"' EXIT
+BUNDLER="dist/.bundle-$$.sh"
+trap 'rm -rf "$CLEAN_BUILD" "$SLIM_TOOLCHAIN" "$STAGER" "$BUNDLER"' EXIT
 
 "$PYTHON" - "$BUILD_DIR" "$CLEAN_BUILD" <<'PY'
 import os, shutil, subprocess, sys
@@ -174,33 +175,50 @@ fi
 # The README.txt that the framework writes names one amount of disk space for
 # every game and system. Name what the unpacked pack takes with the finished
 # game in it, by running a corrected copy; the submodule is not edited.
-"$PYTHON" - "$IMPL" "$STAGER" "$PLATFORM" <<'PY'
+# The same goes for its list of the DLLs that are part of Windows: WinHTTP,
+# which the achievements use, is not on it, and the packager looks for a copy.
+"$PYTHON" - "$IMPL" "$STAGER" "$PLATFORM" "$BUNDLER" <<'PY'
 import sys
+from pathlib import Path
 
-source, target, platform = sys.argv[1:]
-with open(source, encoding="utf-8", newline="") as f:
-    text = f.read()
+source, target, platform, bundler = sys.argv[1:]
+
+
+def correct(source, target, changes):
+    with open(source, encoding="utf-8", newline="") as f:
+        text = f.read()
+    for old, new, times in changes:
+        if text.count(old) != times:
+            sys.exit(f"package_release.sh: {source} has changed, look at this correction again: {old}")
+        text = text.replace(old, new)
+    with open(target, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text.replace("\r\n", "\n"))
+
+
 changes = [(
     'SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"',
     'SCRIPT_DIR="${PWD}/snesrecomp/tools/ci"',
+    1,
+), (
+    '"${SCRIPT_DIR}/bundle_runtime_libs.sh"',
+    f'"${{PWD}}/{bundler}"',
+    2,
 )]
 if platform.startswith(("linux-", "windows-")):
     changes.append((
         "Requirements: about 2 GB of disk during the build.",
         "Requirements: about 1.3 GB of disk, with the build tools and the finished game.",
+        1,
     ))
 if platform.startswith("linux-"):
     changes.append((
         'linux-*) echo "Linux: glibc 2.35 or newer (Ubuntu 22.04+, SteamOS 3.x)." ;;',
         'linux-*) echo "Linux: glibc 2.35 or newer (Ubuntu 22.04+, SteamOS 3.x)."; '
         'echo "Unpack on a normal Linux drive (not exFAT or FAT): toolchain/ uses links." ;;',
+        1,
     ))
-for old, new in changes:
-    if text.count(old) != 1:
-        sys.exit(f"package_release.sh: {source} has changed, look at this correction again: {old}")
-    text = text.replace(old, new)
-with open(target, "w", encoding="utf-8", newline="\n") as f:
-    f.write(text.replace("\r\n", "\n"))
+correct(source, target, changes)
+correct(Path(source).with_name("bundle_runtime_libs.sh"), bundler, [("|WINMM|", "|WINMM|WINHTTP|", 1)])
 PY
 
 bash "$STAGER" \
