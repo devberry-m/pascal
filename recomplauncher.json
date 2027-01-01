@@ -120,7 +120,7 @@
     {
       "id": "message-speed",
       "label": "Message Speed",
-      "help": "Text can appear at once and battle messages advance sooner. Story scenes keep their timing.",
+      "help": "Text can appear at once and battle messages advance sooner. Fastest also leaves out the pauses after \"...\" in the story.",
       "group": "Comfort",
       "choices": [
         { "label": "Original", "set": { "MessageSpeed": "0" } },

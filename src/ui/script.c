@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "common_rtl.h"
+#include "config/runtime_config.h"
 #include "game_rtl.h"
 #include "script/app_text.h"
 #include "script/pages.h"
@@ -784,10 +785,17 @@ typedef struct Choice {
   Match match;
   bool current, whole;
   bool unsure; /* too little is typed to tell which piece it is */
+  size_t shared; /* so much of the English is the same in all that it may be */
 } Choice;
 
+static size_t Shared(const char *a, const char *b) {
+  size_t n = 0;
+  while (a[n] && a[n] == b[n]) n++;
+  return n;
+}
+
 static void Consider(Choice *best, const Match *m) {
-  const Choice next = {*m, IsCurrent(m->piece), m->matched == m->piece->length, false};
+  const Choice next = {*m, IsCurrent(m->piece), m->matched == m->piece->length, false, SIZE_MAX};
   if (best->match.piece) {
     if (m->matched != best->match.matched) {
       if (m->matched < best->match.matched) return;
@@ -796,7 +804,11 @@ static void Consider(Choice *best, const Match *m) {
     } else if (next.whole != best->whole) {
       if (best->whole) return;
     } else {
-      if (!next.whole && !next.current) best->unsure = true;
+      if (!next.whole && !next.current) {
+        const size_t shared = Shared(English(best->match.piece->english), English(m->piece->english));
+        best->unsure = true;
+        if (shared < best->shared) best->shared = shared;
+      }
       return;
     }
   }
@@ -944,11 +956,15 @@ void PascalScript_Rollback(PascalRollback *r) {
   }
 }
 
-/* Appends a page of the piece's English, or all of it if that is -1, with its inserts filled in. */
-static size_t Expand(const Match *m, int page, char *out, size_t room) {
+/* Appends a page of the piece's English, or all of it if that is -1, with its inserts filled in. *common: where the
+ * first `shared` bytes of the English end in it. */
+static size_t Expand(const Match *m, int page, char *out, size_t room, size_t shared, size_t *common) {
   size_t n = 0;
+  *common = 0;
   int used[kInsertCount] = {0}, at_page = 0;
-  for (const char *s = English(m->piece->english); *s && n + 1 < room;) {
+  const char *const english = English(m->piece->english);
+  for (const char *s = english; *s && n + 1 < room;) {
+    if ((size_t)(s - english) <= shared) *common = n;
     if (*s == '\f' && page >= 0) {
       if (at_page++ == page) break;
       n = 0, s++;
@@ -975,6 +991,49 @@ static size_t Expand(const Match *m, int page, char *out, size_t room) {
     s = close + 1;
   }
   out[n] = 0;
+  return n;
+}
+
+/* The game holds its text for a moment after every "...", see PascalHook_HoldMessage. */
+enum { kDots = 3, kMaxPauses = 24 };
+
+/* Where the pauses are in the piece, or in its English. */
+static int PausesIn(const Piece *piece, size_t *at) {
+  const uint16_t dot = Cell(0x93);
+  int count = 0, run = 0;
+  for (int i = 0; i < piece->length; i++) {
+    run = piece->pattern[i] == dot ? run + 1 : 0;
+    if (run == kDots && count < kMaxPauses) at[count++] = (size_t)i + 1, run = 0;
+  }
+  return count;
+}
+
+static int PausesInEnglish(const char *text, size_t *at) {
+  int count = 0, run = 0;
+  for (size_t i = 0; text[i]; i++) {
+    run = text[i] == '.' ? run + 1 : 0;
+    if (run == kDots && count < kMaxPauses) at[count++] = i + 1, run = 0;
+  }
+  return count;
+}
+
+/* How much of the English goes with what is typed so far. With as many pauses in both, each comes at its own "...",
+ * and not in the middle of a word. Text that comes line by line never stops within a word. */
+static size_t TypedEnglish(const Match *m, const char *text, size_t length) {
+  size_t from[kMaxPauses], to[kMaxPauses], start = 0, begin = 0, end = (size_t)m->piece->length, stop = length;
+  const size_t typed = (size_t)m->matched;
+  const int count = PausesIn(m->piece, from);
+  if (count && count == PausesInEnglish(text, to))
+    for (int i = 0; i < count; i++) {
+      if (typed < from[i]) {
+        end = from[i], stop = to[i];
+        break;
+      }
+      start = from[i], begin = to[i];
+    }
+  size_t n = end > start ? begin + (stop - begin) * (typed - start) / (end - start) : begin;
+  if (g_pascal_config.message_speed && n < length && !strchr(" \n", text[n]))
+    while (n > begin && !strchr(" \n", text[n - 1])) n--;
   return n;
 }
 
@@ -1064,11 +1123,12 @@ static int TranslateDialogue(const PascalTextRow *rows, int count, int row, bool
       if (whole && paged < kPascalMaxPaged) label->paged[paged++] = (int)(piece - s_pieces) + 1;
       if (page) n = 0; /* what came before was on the first page */
     }
-    size_t typed = 0;
+    size_t typed = 0, common = 0;
     const size_t length = original ? ExpandOriginal(&best, label->english + n, sizeof(label->english) - n, &typed)
-        : Expand(&best, page, label->english + n, sizeof(label->english) - n);
+        : Expand(&best, page, label->english + n, sizeof(label->english) - n, choice.shared, &common);
     if (!length && n > before) label->english[n = before] = 0;
-    if (!original) typed = whole ? length : choice.unsure ? 0 : length * best.matched / best.piece->length;
+    if (!original) typed = whole ? length : TypedEnglish(&best, label->english + n, length);
+    if (!original && !whole && choice.unsure && typed > common) typed = common;
     label->shown = (int)(n + typed);
     n += length;
     if (best.last > last) last = best.last;

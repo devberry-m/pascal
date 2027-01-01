@@ -279,6 +279,11 @@ itself. Afterwards its clock is put back, so that both sides still agree on when
 something is said. The game then goes on picture by picture as it would have without
 the pause.
 
+Most "..." in the story are a phrase of their own at `$08:8062`: three dots and a wait of
+30 frames. On Fastest the hook at `$03:A99A` cuts that wait to one frame. `TypedEnglish`
+in `src/ui/script.c` lines the pauses up: if the English has as many "..." as the
+original, it stops at the same one.
+
 ## Screenshots and videos
 
 `src/ui/capture.c` takes the finished picture from the overlay, before its own

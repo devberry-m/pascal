@@ -62,8 +62,8 @@ Found under **`Esc` › Comfort**:
 
 - **Message speed (`MessageSpeed`: `Original` · `Fast` · `Fastest`):**
   - *Fast* displays text without typewriter lag, opens menus snappily and trims dead air between battle lines.
-  - *Fastest* advances combat outcome lines as rapidly as possible.
-  - Story cutscenes always keep their original pacing so music cues and visual fades never desync.
+  - *Fastest* advances combat outcome lines as rapidly as possible. It also leaves out the half second that the original waits after most "..." in the story.
+  - All other timing in story scenes stays as it was, so music cues and visual fades never desync.
 - **Faster walking (`FastSteps`: `Off` · `On`):** Doubles forward walking and 90-degree turning speed inside first-person dungeons without altering overworld Tokyo movement.
 - **Quick healing (`QuickHeal`, hotkey `D` or `Left Stick Click L3`, wide screen):** While standing or walking outside combat, one press cures curable ailments first and then heals wounded party members using your party's **most MP-efficient healing spells**. It never wastes items, never revives `DEAD`/`DYING` allies and explains clearly if nobody has MP or wounds are too minor to justify a spell.
 - **Auto-sort items (`SortItems`: `Off` · `On`):** Automatically keeps your inventory neatly grouped in the game's canonical equipment and consumable order.

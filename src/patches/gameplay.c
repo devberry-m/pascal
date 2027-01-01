@@ -34,7 +34,7 @@ enum {
   kChance = 0x00E0,        /* encounter roll: multiplier, then base */
   kParty = 0x0700,         /* six 16-bit offsets into the characters */
   kItems = 0x0780,         /* 30 pairs of item number and quantity */
-  kMessageGroup = 0x0A24, kMessageBank = 0x0A26,
+  kMessageIndex = 0x0A22, kMessageGroup = 0x0A24, kMessageBank = 0x0A26,
   kRandom = 0x0ED5,
   kIncrement = 0x0F5D,     /* copy of VMAIN */
   kDemonCost = 0x104A,     /* Magnetite tenths per step, by character offset */
@@ -161,6 +161,9 @@ uint32 PascalHook_MenuText(CpuState *cpu, uint32 pc24) {
 uint32 PascalHook_HoldMessage(CpuState *cpu, uint32 pc24) {
   if (g_ram[kMessageBank] != 3 || g_ram[kMessageGroup] != 1) return 0;
   const int stock = (pc24 & 0xFFFF) == 0x89C5 ? 7 : (cpu->A - 1) & 0xFF;
+  enum { kPhrase_Dots = 0x0B };
+  const bool dots = g_ram[kMessageBank] == 0 && g_ram[kMessageGroup] == 0 && g_ram[kMessageIndex] == kPhrase_Dots;
+  if (dots && g_pascal_config.message_speed == 2) cpu->Y = 1;
   const int frames = stock >> g_pascal_config.message_speed;
   cpu->Y = (uint16)(frames ? frames : 1);
   return 0;

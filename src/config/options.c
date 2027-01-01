@@ -50,7 +50,7 @@ static const PascalOption kOptions[] = {
   {kPascalGroup_Comfort, "MessageSpeed", "Message speed", {0, 1, 1}, kNeed_Nothing, {"Original", "Fast", "Fastest"},
    {"Text appears at its original speed.",
     "Text appears instantly, menus open faster and battle messages advance sooner. Story scenes keep their timing.",
-    "Like Fast, but battle messages advance as soon as possible. Story scenes keep their timing."}},
+    "Like Fast, but battle messages advance as soon as possible, and there are no pauses after \"...\" in the story."}},
   {kPascalGroup_Comfort, "FastSteps", "Faster walking", {0, 0, 1}, kNeed_Nothing, SWITCH,
    {"Walk and turn twice as fast in dungeons."}},
   {kPascalGroup_Comfort, "QuickHeal", "Quick healing", {0, 1, 1}, kNeed_Wide, SWITCH,
