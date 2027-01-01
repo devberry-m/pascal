@@ -57,6 +57,10 @@ class RecompLauncher(unittest.TestCase):
                     self.assertEqual([choice["set"] for choice in setting["choices"]],
                                      [{key: str(i)} for i in range(len(values))])
 
+    def test_it_names_retroachievements_only_with_the_code_for_it(self):
+        build = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+        self.assertIs(FILE["retroachievements"], bool(re.search(r"set\(RL_ACH_RETROACHIEVEMENTS ON\b", build)))
+
     def test_every_setting_has_a_group_and_a_name_of_its_own(self):
         names = [setting["id"] for setting in FILE["settings"]]
         self.assertEqual(len(names), len(set(names)))

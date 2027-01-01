@@ -16,6 +16,7 @@
 #include "ui/music.h"
 #include "ui/sandbox.h"
 #include "ui/script_choice.h"
+#include "ui/sign_in.h"
 #include "ui/sounds.h"
 #include "ui/speech.h"
 
@@ -99,7 +100,12 @@ static const char *ButtonAbout(Button button) {
 }
 
 int PascalMenu_Rows(PascalGroup group) {
-  return PascalOptions_Count(group) + (group == kPascalGroup_Controls ? kPascalAction_Shown : 0);
+  return PascalOptions_Count(group) + (group == kPascalGroup_Controls ? kPascalAction_Shown
+                                       : group == kPascalGroup_Achievements ? PascalAchievements_Count() : 0);
+}
+
+const PascalAchievement *PascalMenu_AchievementAt(PascalGroup group, int row) {
+  return group == kPascalGroup_Achievements ? PascalAchievements_At(row - PascalOptions_Count(group)) : NULL;
 }
 
 PascalAction PascalMenu_ActionAt(PascalGroup group, int row) {
@@ -113,7 +119,13 @@ static PascalAction ActionHere(void) {
       : kPascalAction_None;
 }
 
+static int Limit(int value, int least, int most) { return value < least ? least : value > most ? most : value; }
+
+/* The list of achievements gets shorter when RetroAchievements has to sign the player out. */
+static void StayInList(void) { s_menu.row = Limit(s_menu.row, 0, PascalMenu_Rows(s_menu.group) - 1); }
+
 void PascalMenu_View(PascalMenuView *out) {
+  StayInList();
   Button buttons[kPascalMenuButtons];
   *out = (PascalMenuView){.presets = s_menu.presets, .begun = !s_menu.greeting,
                           .chosen = !s_menu.greeting || s_menu.chosen, .place = s_menu.place,
@@ -121,9 +133,9 @@ void PascalMenu_View(PascalMenuView *out) {
                           .device = s_menu.device, .card = s_menu.card, .button = s_menu.button,
                           .buttons = Buttons(buttons), .sandbox = PascalSandbox_IsOn()};
   for (int i = 0; i < out->buttons; i++) out->names[i] = ButtonName(buttons[i]);
-  if (!s_menu.presets && s_menu.place == kPascalMenuPlace_Rows && out->action == kPascalAction_None && Asked() &&
-      s_menu.asked_for == kButton_Row)
-    out->question = PascalOption_Question(PascalOptions_At(s_menu.group, s_menu.row));
+  const PascalOption *option = PascalOptions_At(s_menu.group, s_menu.row);
+  if (!s_menu.presets && s_menu.place == kPascalMenuPlace_Rows && option && Asked() && s_menu.asked_for == kButton_Row)
+    out->question = PascalOption_Question(option);
   if ((s_menu.place == kPascalMenuPlace_Buttons || s_menu.place == kPascalMenuPlace_CardButtons) &&
       s_menu.button < out->buttons)
     out->about = ButtonAbout(buttons[s_menu.button]);
@@ -157,6 +169,7 @@ bool PascalMenu_Open(void) {
   ShowSettings();
   s_menu.row = 0;
   PascalControls_Read();
+  PascalAchievements_Read();
   return true;
 }
 
@@ -172,6 +185,7 @@ static void Greet(void) {
 
 static void Leave(void) {
   PascalControls_StopAsking();
+  PascalSignIn_Stop();
   s_menu.open = s_menu.greeting = false;
   s_menu.leaving = true;
   PascalConfig_Save();
@@ -216,7 +230,7 @@ static bool IsSure(const PascalOption *option) {
 }
 
 static void Step(const PascalOption *option, int by, bool around) {
-  if ((!around && !PascalOption_CanStep(option, by)) || !IsSure(option)) return;
+  if (!option || (!around && !PascalOption_CanStep(option, by)) || !IsSure(option)) return;
   if (PascalOption_Step(option, by, around)) Keep();
 }
 
@@ -258,8 +272,6 @@ static void Run(Button button) {
 
 /* ---- Input ---- */
 
-static int Limit(int value, int least, int most) { return value < least ? least : value > most ? most : value; }
-
 static void Turn(int by) {
   s_menu.group = (PascalGroup)((s_menu.group + by + kPascalGroupCount) % kPascalGroupCount);
   s_menu.row = 0;
@@ -274,6 +286,7 @@ static void PressInAction(PascalAction action, PascalPress press, int across) {
 }
 
 static void PressInSettings(PascalPress press, int across, int down) {
+  StayInList();
   const int last = PascalMenu_Rows(s_menu.group) - 1;
   const PascalAction action = ActionHere();
   const PascalOption *option = PascalOptions_At(s_menu.group, s_menu.row);
@@ -330,6 +343,7 @@ typedef struct Moment {
   PascalRuntimeConfig config;
   int value;
   bool asks;
+  PascalSignInField field;
 } Moment;
 
 static void Look(Moment *out) {
@@ -339,6 +353,7 @@ static void Look(Moment *out) {
   memcpy(&out->config, &g_pascal_config, sizeof(g_pascal_config));
   out->value = action != kPascalAction_None ? PascalControls_Get(action, s_menu.device) : 0;
   out->asks = PascalControls_Asks();
+  out->field = PascalSignIn_Field();
 }
 
 /* As in the game's menus, where a choice that is not possible sounds like going back. */
@@ -349,6 +364,11 @@ static void Sound(const Moment *before, PascalSound done, PascalSound refused) {
 }
 
 static void DoPress(PascalPress press) {
+  if (PascalSignIn_Field()) { /* only controllers get here, see PascalSignIn_HandleEvent */
+    if (press == kPascalPress_Accept) PascalSignIn_Enter();
+    else if (press == kPascalPress_Back) PascalSignIn_Stop();
+    return;
+  }
   const int across = press == kPascalPress_Left ? -1 : press == kPascalPress_Right;
   const int down = press == kPascalPress_Up ? -1 : press == kPascalPress_Down;
   if (press != kPascalPress_Accept) s_menu.asked = false;
@@ -381,6 +401,7 @@ static void DoClick(const PascalMenuTarget *t) {
                      t->index == (t->place == kPascalMenuPlace_Rows ? s_menu.row : s_menu.button);
   Button buttons[kPascalMenuButtons];
   if (!again) s_menu.asked = false;
+  PascalSignIn_Stop();
   PascalControls_StopAsking();
   PascalControls_ForgetNote();
   s_menu.place = t->place;
@@ -429,6 +450,7 @@ static void Turned(float by) {
   Moment before;
   if (s_menu.presets || by == 0) return;
   Look(&before);
+  PascalSignIn_Stop();
   PascalControls_StopAsking();
   PascalControls_ForgetNote();
   s_menu.asked = false;
@@ -515,6 +537,8 @@ static int PollPause(int paused) {
   PascalBook_Poll(); /* before a button opens the book, for it is still held */
   PascalMenuPad_Poll();
   PascalMusic_Update(paused);
+  if (paused) PascalAchievements_Idle();
+  PascalSignIn_Poll();
   spoken |= s_menu.open;
   if (s_menu.restart) Restart();
   if (s_menu.leaving && !PascalBook_KeysHeld()) s_menu.leaving = false;
@@ -557,8 +581,14 @@ static void DescribeAction(const PascalMenuView *v, char *out, size_t size) {
                 : PascalControls_Help(v->action));
 }
 
+/* Not the letters of the password. */
+static void DescribeSignIn(char *out, size_t size) {
+  if (PascalSignIn_Field() == kPascalSignIn_Name) snprintf(out, size, "User name. %s", PascalSignIn_Name());
+  else snprintf(out, size, "Password. %d letters", PascalSignIn_PasswordLength());
+}
+
 void PascalMenu_Speak(void) {
-  char text[512];
+  char text[768];
   PascalMenuView v;
   PascalMenu_View(&v);
   switch (v.place) {
@@ -572,12 +602,23 @@ void PascalMenu_Speak(void) {
         DescribeAction(&v, text, sizeof(text));
         break;
       }
+      const PascalAchievement *a = v.place == kPascalMenuPlace_Rows ? PascalMenu_AchievementAt(v.group, v.row) : NULL;
+      if (PascalSignIn_Field()) {
+        DescribeSignIn(text, sizeof(text));
+        break;
+      }
+      if (a) {
+        snprintf(text, sizeof(text), "%s, %s, %d points. %s %s", a->title, a->unlocked ? "unlocked" : "locked",
+                 a->points, a->about, a->progress);
+        break;
+      }
       const PascalOption *o = v.place == kPascalMenuPlace_Language ? PascalOptions_At(kPascalGroup_Language, 0)
           : PascalOptions_At(v.group, v.row);
       const char *blocked = PascalOption_Blocked(o);
       if (v.question) snprintf(text, sizeof(text), "%s Select again to confirm.", v.question);
-      else snprintf(text, sizeof(text), "%s, %s. %s", PascalOption_Label(o), blocked ? blocked : PascalOption_Value(o),
-                    PascalOption_Help(o));
+      else snprintf(text, sizeof(text), "%s, %s. %s %s", PascalOption_Label(o),
+                    blocked ? blocked : PascalOption_Value(o), PascalOption_Help(o),
+                    v.group == kPascalGroup_Achievements && !v.row ? PascalAchievements_Status() : "");
       break;
     }
   }

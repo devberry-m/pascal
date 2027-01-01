@@ -21,6 +21,7 @@
     "keeps_copy": true
   },
   "start": { "program": ["pascal.exe", "pascal"], "args": ["--play"], "opens": "game" },
+  "retroachievements": true,
   "exit_codes": { "20": "The game has not been built from your ROM yet. Run Easy Setup again." },
   "config": [
     { "id": "main", "format": "ini", "file": [{ "path": "{data}/build/pascal.ini" }] },

@@ -9,6 +9,7 @@
 #include "config.h"
 #include "config/runtime_config.h"
 #include "desktop/sdl_compat.h"
+#include "game/difficulty.h"
 #include "game/places.h"
 #include "game_rtl.h"
 #include "mod_hook.h"
@@ -32,7 +33,9 @@ typedef struct Run {
   uint8_t pending;       /* one bit per story item held for a full bag */
 } Run;
 _Static_assert(sizeof(Run) == 0x38, "the run fills what the game leaves free");
-enum { kFlag_Nuzlocke = 1, kFlag_Left = 4 };
+/* The last two are notes: that the whole playthrough so far was on Hard or Merciless, and with random items and demons.
+ * RecompLauncher's list for Pascal has rules about the mark, the flags and lost, so they have to stay where they are. */
+enum { kFlag_Nuzlocke = 1, kFlag_Left = 4, kFlag_Hard = 8, kFlag_Random = 16, kNotes = kFlag_Hard | kFlag_Random };
 static const uint8_t kMark[2] = {'R', 1};
 
 /* In a save file of 0x1000 bytes. */
@@ -135,7 +138,7 @@ static void WriteThrough(void) {
     uint8_t *file = File(i);
     if (!file) continue;
     Run *saved = (Run *)(file + kFileRun);
-    saved->flags = Now()->flags;
+    saved->flags = (uint8_t)((saved->flags & kNotes) | (Now()->flags & ~kNotes));
     saved->lost = Now()->lost;
     memcpy(saved->last, Now()->last, sizeof(saved->last));
   }
@@ -324,6 +327,18 @@ void PascalRun_BeginNuzlocke(void) {
   PascalUi_Notify("Nuzlocke run started", PascalTheme_Gold());
 }
 
+/* A note can only be made before the story begins. Once its setting is turned down it is gone for good. */
+static void TakeNotes(void) {
+  const PascalRuntimeConfig *c = &g_pascal_config;
+  const int notes = (c->difficulty > kPascalDifficulty_Normal ? kFlag_Hard : 0) |
+                    (c->randomizer && c->random_demons ? kFlag_Random : 0);
+  if (notes && PascalRun_AtStart()) {
+    PascalRun_Take();
+    Now()->flags |= (uint8_t)notes;
+  }
+  if (Is(Now())) Now()->flags &= (uint8_t)(notes | ~kNotes);
+}
+
 void PascalRun_Update(void) {
   const bool on = PascalRun_IsOn();
   if (!on) {
@@ -333,6 +348,7 @@ void PascalRun_Update(void) {
   const bool fresh = !s_was_on && !s_loaded_file;
   s_was_on = true;
   if (fresh && g_pascal_config.nuzlocke) PascalRun_BeginNuzlocke();
+  TakeNotes();
 }
 
 /* ---- Loading ---- */
@@ -368,6 +384,7 @@ void PascalRun_Rollback(PascalRollback *r) {
 static bool s_resuming;
 
 void PascalRun_Resuming(bool on) { s_resuming = on; }
+bool PascalRun_IsResuming(void) { return s_resuming; }
 
 /* A state also holds the save files, as they were when it was made. */
 static uint8_t s_files[kFiles][kFileSize];

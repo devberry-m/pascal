@@ -9,6 +9,7 @@
 #include "ui/controls.h"
 #include "ui/menu_pad.h"
 #include "ui/second_window.h"
+#include "ui/sign_in.h"
 
 /* The pages are laid out on 1920 by 1080 units, which go to the middle of windows of another shape. */
 enum { kWidth = 1920, kHeight = 1080, kHead = 112, kText = 30, kRow = 56 };
@@ -120,6 +121,9 @@ static void GroupNotes(PascalPaint *p, PascalGroup group, float x, float y, floa
         "Presets do not change these. You can change them at any time, except Nuzlocke run.",
     [kPascalGroup_Rules] =
         "Enhanced and Experimental turn both fixes on. Every preset starts with the percentages at 100%.",
+    [kPascalGroup_Achievements] =
+        "RecompLauncher's own achievements for Pascal need no account here. If you start the game from there, it shows "
+        "them itself.",
     [kPascalGroup_Accessibility] = "Presets do not change these.",
     [kPascalGroup_Language] = "Presets do not change this."};
   if (!kNotes[group] && group != kPascalGroup_Intel) return;
@@ -159,13 +163,14 @@ static void Rows(PascalPaint *p, const PascalMenuView *v, float x, float y, floa
   GroupNotes(p, v->group, x + 26, line + 20, w - 52);
 }
 
-/* ---- The list of what has a key and a button ---- */
+/* ---- Longer lists: what has a key and a button, and the achievements ---- */
 
-enum { kCell = 236, kKeysAt = 440, kButtonsAt = 684, kLines = 12, kMostLines = 80 };
+enum { kCell = 236, kKeysAt = 440, kButtonsAt = 684, kLines = 12, kMostLines = 512 };
 
-static void HeadingRow(PascalPaint *p, const char *text, float x, float line, float w) {
+static void HeadingRow(PascalPaint *p, PascalGroup group, const char *text, float x, float line, float w) {
   PascalPaint_Fill(p, x + 26, line + kRow - 4, w - 66, PascalPaint_Dot(p, 1), PascalTheme_Edge());
   PascalPaint_Text(p, kPascalFace_Strong, 28, x + 26, line + 12, kPascalAlign_Left, PascalTheme_Gold(), text);
+  if (group != kPascalGroup_Controls) return;
   PascalPaint_Text(p, kPascalFace_Text, 24, x + kKeysAt + kCell / 2.0f, line + 16, kPascalAlign_Center,
                    PascalTheme_Dim(), "Keyboard");
   PascalPaint_Text(p, kPascalFace_Text, 24, x + kButtonsAt + kCell / 2.0f, line + 16, kPascalAlign_Center,
@@ -194,17 +199,40 @@ static void ActionRow(PascalPaint *p, const PascalMenuView *v, int i, float x, f
   }
 }
 
-/* Longer than the page. The heading of the first row that is shown stays at the top. */
-static void Actions(PascalPaint *p, const PascalMenuView *v, float x, float y, float w, float h) {
+static void AchievementRow(PascalPaint *p, const PascalMenuView *v, int i, float x, float line, float w) {
+  const PascalAchievement *a = PascalMenu_AchievementAt(v->group, i);
+  const bool here = v->place == kPascalMenuPlace_Rows && i == v->row;
+  const uint32_t ink = here ? PascalTheme_Text() : PascalTheme_Dim();
+  char points[16];
+  if (here) PascalUi_Cursor(p, x + 12, line, w - 40, kRow);
+  Spot(x + 12, line, w - 40, kRow, (PascalMenuTarget){kPascalMenuPlace_Rows, i, 0, false});
+  PascalUi_Cup(p, x + 24, line + 10, 36, a->unlocked ? PascalTheme_Gold() : (PascalTheme_Dim() & 0xFFFFFF) | 0x70000000);
+  PascalPaint_TextFit(p, kPascalFace_Text, kText, x + 76, line + 9, w - 330, kPascalAlign_Left,
+                      a->unlocked || here ? PascalTheme_Text() : PascalTheme_Dim(), a->title);
+  snprintf(points, sizeof(points), "%d", a->points);
+  PascalPaint_Text(p, kPascalFace_Strong, kText, x + w - 48, line + 9, kPascalAlign_Right,
+                   a->unlocked ? PascalTheme_Gold() : ink, points);
+  if (*a->progress) PascalPaint_Text(p, kPascalFace_Text, 26, x + w - 130, line + 12, kPascalAlign_Right, ink,
+                                     a->progress);
+}
+
+/* What the row belongs to, or NULL for an option. */
+static const char *HeadingOf(PascalGroup group, int row) {
+  const PascalAchievement *a = PascalMenu_AchievementAt(group, row);
+  const PascalAction action = PascalMenu_ActionAt(group, row);
+  return a ? a->group : action == kPascalAction_None ? NULL : PascalControls_Heading(action);
+}
+
+/* The heading of the first row that is shown stays at the top. */
+static void LongList(PascalPaint *p, const PascalMenuView *v, float x, float y, float w, float h) {
   static int first;
   struct { int row; const char *heading; } lines[kMostLines];
   const char *heading = NULL;
   int count = 0, cursor = 0;
   PascalUi_Box(p, kPascalBox_Inset, x, y, w, h, PascalTheme_Edge());
   for (int i = 0; i < PascalMenu_Rows(v->group) && count + 1 < kMostLines; i++) {
-    const PascalAction action = PascalMenu_ActionAt(v->group, i);
-    const char *next = action == kPascalAction_None ? NULL : PascalControls_Heading(action);
-    if (next) heading = next, lines[count].row = -1, lines[count++].heading = heading;
+    const char *next = HeadingOf(v->group, i);
+    if (next && (!heading || strcmp(next, heading))) heading = next, lines[count].row = -1, lines[count++].heading = heading;
     if (i == v->row) cursor = count;
     lines[count].row = i, lines[count++].heading = heading;
   }
@@ -214,9 +242,10 @@ static void Actions(PascalPaint *p, const PascalMenuView *v, float x, float y, f
   if (first < 0) first = 0;
   for (int i = first; i < first + kLines && i < count; i++) {
     const float line = y + 12 + (float)(i - first) * kRow;
-    const bool action = lines[i].row >= 0 && PascalMenu_ActionAt(v->group, lines[i].row) != kPascalAction_None;
-    if (lines[i].row < 0 || (i == first && action)) HeadingRow(p, lines[i].heading, x, line, w);
-    else if (action) ActionRow(p, v, lines[i].row, x, line, w);
+    const bool option = lines[i].row >= 0 && PascalOptions_At(v->group, lines[i].row);
+    if (lines[i].row < 0 || (i == first && !option)) HeadingRow(p, v->group, lines[i].heading, x, line, w);
+    else if (!option && v->group == kPascalGroup_Achievements) AchievementRow(p, v, lines[i].row, x, line, w);
+    else if (!option) ActionRow(p, v, lines[i].row, x, line, w);
     else OptionRow(p, v, lines[i].row, x, line, w - 16);
   }
   /* The bar at the right; a click on it goes there. */
@@ -264,29 +293,81 @@ static void AboutButton(PascalPaint *p, const PascalMenuView *v, float x, float 
   PascalPaint_Paragraph(p, kPascalFace_Text, 28, x + 26, y + 64, w - 52, PascalTheme_Text(), v->about, -1, true);
 }
 
+/* ---- Achievements ---- */
+
+static float Field(PascalPaint *p, const char *label, const char *text, bool here, float x, float y, float w) {
+  PascalPaint_Text(p, kPascalFace_Text, 26, x, y, kPascalAlign_Left, PascalTheme_Dim(), label);
+  PascalUi_Box(p, here ? kPascalBox_Chosen : kPascalBox_Button, x, y + 36, w, 56, PascalTheme_Edge());
+  const float end = PascalPaint_TextFit(p, kPascalFace_Text, kText, x + 18, y + 46, w - 48, kPascalAlign_Left,
+                                        PascalTheme_Text(), text);
+  if (here) PascalPaint_Fill(p, x + 22 + end, y + 46, 3, 36, PascalTheme_Text());
+  return 108;
+}
+
+static void SignIn(PascalPaint *p, float x, float y, float w) {
+  enum { kMostDots = 40 };
+  const bool password = PascalSignIn_Field() == kPascalSignIn_Password;
+  const int length = PascalSignIn_PasswordLength();
+  char dots[kMostDots + 1] = "";
+  for (int i = 0; i < length && i < kMostDots; i++) dots[i] = '*', dots[i + 1] = 0;
+  y += Field(p, "RetroAchievements user name", PascalSignIn_Name(), !password, x, y, w);
+  y += Field(p, "Password", dots, password, x, y, w);
+  PascalPaint_Paragraph(p, kPascalFace_Text, 26, x, y + 4, w, PascalTheme_Dim(), password
+                        ? "Enter: Sign in    Esc: Cancel" : "Enter: Next    Esc: Cancel", -1, true);
+}
+
+static void AboutAchievement(PascalPaint *p, const PascalAchievement *a, float x, float y, float w) {
+  char text[96];
+  y += PascalPaint_Paragraph(p, kPascalFace_Strong, 32, x, y, w, PascalTheme_Gold(), a->title, -1, true) + 6;
+  y += PascalPaint_Paragraph(p, kPascalFace_Text, 28, x, y, w, PascalTheme_Text(), a->about, -1, true) + 12;
+  snprintf(text, sizeof(text), "%d points    %s%s%s", a->points, a->unlocked ? "Unlocked" : "Locked",
+           *a->progress ? "    " : "", a->progress);
+  PascalPaint_Text(p, kPascalFace_Text, 28, x, y, kPascalAlign_Left, a->unlocked ? PascalTheme_Good()
+                   : PascalTheme_Dim(), text);
+}
+
+static void Credit(PascalPaint *p, float x, float bottom, float w) {
+  PascalPaint_TextFit(p, kPascalFace_Text, 24, x, bottom - 44, w, kPascalAlign_Left, PascalTheme_Dim(),
+                      "RetroAchievements support powered by RetroAchievements (retroachievements.org)");
+}
+
 static void Details(PascalPaint *p, const PascalMenuView *v, const PascalPreview *preview, float x, float y, float w,
                     float h) {
   /* From the tabs or the buttons nothing in the list is chosen yet, or it is the row that was left. */
   const PascalAction action = PascalMenu_ActionAt(v->group, v->row);
   const PascalOption *o = action == kPascalAction_None ? PascalOptions_At(v->group, v->row) : NULL;
+  const PascalAchievement *achievement = PascalMenu_AchievementAt(v->group, v->row);
   const char *blocked = o ? PascalOption_Blocked(o) : NULL;
+  const float top = y;
   PascalUi_Box(p, kPascalBox_Inset, x, y, w, h, PascalTheme_Edge());
-  if (preview->pixels) {
+  if (preview->pixels && v->group != kPascalGroup_Achievements) { /* nothing there changes the picture */
     const float pw = (float)preview->width / p->scale, ph = (float)preview->height / p->scale;
     PascalPaint_Sprite(p, preview->pixels, preview->width, preview->width, preview->height, x + (w - pw) / 2,
                        y + 12 + (kPascalPreviewHeight - ph) / 2, pw, ph, 1);
     y += kPascalPreviewHeight + 12;
   }
   y += 16;
+  if (v->group == kPascalGroup_Achievements) Credit(p, x + 26, top + h, w - 52);
+  if (achievement) {
+    AboutAchievement(p, achievement, x + 26, y, w - 52);
+    return;
+  }
   PascalPaint_Text(p, kPascalFace_Strong, 32, x + 26, y, kPascalAlign_Left, PascalTheme_Gold(),
                    o ? PascalOption_Label(o) : PascalControls_Label(action));
   if (blocked) PascalPaint_Text(p, kPascalFace_Text, 28, x + w - 26, y + 3, kPascalAlign_Right, PascalTheme_Bad(),
                                 blocked);
   y += 48;
+  if (PascalSignIn_Field()) {
+    SignIn(p, x + 26, y, w - 52);
+    return;
+  }
   if (!PascalControls_Asks()) /* what to press now takes its place */
     y += PascalPaint_Paragraph(p, kPascalFace_Text, 28, x + 26, y, w - 52, PascalTheme_Text(), v->question ? v->question
                                : o ? PascalOption_Help(o) : PascalControls_Help(action), -1, true) + 12;
   if (v->action != kPascalAction_None) AboutAction(p, v, x + 26, y, w - 52);
+  if (v->group == kPascalGroup_Achievements && !v->question)
+    PascalPaint_Paragraph(p, kPascalFace_Text, 28, x + 26, y, w - 52, PascalTheme_Gold(), PascalAchievements_Status(),
+                          -1, true);
 }
 
 static void Settings(PascalPaint *p, const PascalMenuView *v, const PascalPreview *preview) {
@@ -307,14 +388,15 @@ static void Settings(PascalPaint *p, const PascalMenuView *v, const PascalPrevie
                             now == kPascalPreset_Custom ? PascalTheme_Gold() : PascalTheme_Text(),
                             PascalPreset_Name(now)) + 12;
   PascalPaint_Text(p, kPascalFace_Text, kText, right, s_top + 38, kPascalAlign_Right, PascalTheme_Dim(), "Preset:");
+  enum { kTab = (kWidth - 72) / kPascalGroupCount };
   for (int i = 0; i < kPascalGroupCount; i++) {
-    const float x = s_left + 40 + (float)i * 231;
+    const float x = s_left + 40 + (float)i * kTab;
     const bool here = i == (int)v->group;
-    Button(p, x, s_top + 142, 223, here, here && v->place == kPascalMenuPlace_Groups,
+    Button(p, x, s_top + 142, kTab - 8, here, here && v->place == kPascalMenuPlace_Groups,
            PascalOptions_GroupName((PascalGroup)i));
-    Spot(x, s_top + 142, 223, 60, (PascalMenuTarget){kPascalMenuPlace_Groups, i, 0, false});
+    Spot(x, s_top + 142, kTab - 8, 60, (PascalMenuTarget){kPascalMenuPlace_Groups, i, 0, false});
   }
-  if (v->group == kPascalGroup_Controls) Actions(p, v, s_left + 40, s_top + 232, 960, 706);
+  if (PascalMenu_Rows(v->group) > PascalOptions_Count(v->group)) LongList(p, v, s_left + 40, s_top + 232, 960, 706);
   else Rows(p, v, s_left + 40, s_top + 232, 960, 706);
   if (v->about) AboutButton(p, v, s_left + 1036, s_top + 232, 844, 706);
   else Details(p, v, preview, s_left + 1036, s_top + 232, 844, 706);

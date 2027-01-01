@@ -201,6 +201,32 @@ there and one in `runtime_config.c`, which reads and writes `pascal.ini`. A pres
 only fills in values. The rest of the program looks at the values and never asks
 which preset is on.
 
+## Achievements
+
+`src/ui/achievements.c` is the only part that talks to the Recomp Achievements library in `libs/recomp-achievements`. The
+library reads the console's memory once per frame and looks after both kinds: RecompLauncher's, over the channel named in
+`RL_SESSION`, and those of RetroAchievements, in casual mode.
+
+- Addresses up to `$01FFFF` are the console's memory, those from `$020000` the battery save. RetroAchievements knows the
+  game by the hash of the ROM. It is made from the copy in `src/script/patch_file.c`, which random items and demons do
+  not touch.
+- `Obstacle()` decides whether RetroAchievements count. It compares every option in the groups Challenge and Rules with
+  its value in the Original preset, so a new option there is covered without another line.
+- A loaded state clears what the rules have counted so far. The library is told apart whether a state was loaded by the
+  player, which makes RecompLauncher's unlocks Casual, or by Pascal when it goes on where you left off.
+- Most achievements in RecompLauncher's list are rules about the game's memory. `src/ui/deeds.c` tells the launcher by
+  name of the few that no rule can express: how many kinds of demons were ever with the player, all twelve jewels in the
+  bag, a building walked in full and a boss beaten before it could act. What a loaded save has already is sent as earned earlier.
+- `src/patches/run.c` notes in the save whether a playthrough was on Hard or Merciless, or random, from its start. The
+  note is made before the first battle and is gone once the setting is turned down. The list reads it at `$072A`.
+- `src/ui/presence.c` writes the line about where the player is. `src/ui/discord.c` can show it as a status on Discord,
+  through the socket or pipe that the Discord program opens on the same computer. The number of Pascal's application at
+  Discord is `PASCAL_DISCORD_APPLICATION` in `CMakeLists.txt`. If you leave it empty the setting is not there.
+- The library's own code sends the requests on Windows (WinHTTP) and Linux (libcurl, loaded after signing in). On
+  Android `GameActivity.ask` does.
+- On Linux and macOS the token is written with access for the user alone. On Android it lies in the app's private folder,
+  on Windows beside `pascal.ini` with the rights of that folder.
+
 ## The Demo Sandbox
 
 `src/game/sandbox_save.c` is one save file of the game, 4 KB of which most is zero. It
@@ -253,6 +279,11 @@ The game opens a menu line by line. Its window grows for three frames per line a
 each text waits for two or three more. With Message speed on Fast, hooks at
 `$00:BAA6`, `$00:BB08`, `$0F:9350`, `$02:FCFE` and `$01:81AA` leave those waits out.
 
+Most "..." in the story are a phrase of their own at `$08:8062`: three dots and a wait of
+30 frames. On Fastest the hook at `$03:A99A` cuts that wait to one frame. `TypedEnglish`
+in `src/ui/script.c` lines the pauses up: if the English has as many "..." as the
+original, it stops at the same one.
+
 Which text is on its way stands at `$0A22` (number), `$0A24` (group) and `$0A26`
 (bank). In group 0 of bank 3 some texts are only ever the heading of a list, so
 `page.c` knows from the first frame that a list is coming. Until its cursor is there,
@@ -278,11 +309,6 @@ the time that has passed, and the game's processor none. The chip plays its song
 itself. Afterwards its clock is put back, so that both sides still agree on when
 something is said. The game then goes on picture by picture as it would have without
 the pause.
-
-Most "..." in the story are a phrase of their own at `$08:8062`: three dots and a wait of
-30 frames. On Fastest the hook at `$03:A99A` cuts that wait to one frame. `TypedEnglish`
-in `src/ui/script.c` lines the pauses up: if the English has as many "..." as the
-original, it stops at the same one.
 
 ## Screenshots and videos
 
@@ -391,6 +417,7 @@ with Pascal's own.
 | `src/game/` | What the game's own tables and scripts say: items, demons and their pictures, fights, fusion, talks, places |
 | `src/remaster/` | The wide screen, the Classic screens, the second screen and the pages of the settings on both screens |
 | `android/` | The Android app around the game |
+| `libs/recomp-achievements/` | The Recomp Achievements library, unchanged, under its own licence |
 | `src/gfx/` | HD sprite replacement, and the picture in separate layers |
 | `docs/` | The feature guide, this page and their pictures |
 | `translations/` | Pascal's own English, keyed by ROM address, and where the iOS version has its texts |

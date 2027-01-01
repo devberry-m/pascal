@@ -17,12 +17,14 @@ void PascalRun_Rollback(struct PascalRollback *r);
  * on as a standard game. Only a state with which the program goes on where it was closed or restarted is the run
  * itself. The framework says so, see cmake/patch_framework.cmake. */
 void PascalRun_Resuming(bool on);
+bool PascalRun_IsResuming(void);
 void PascalRun_StateComes(void);
 void PascalRun_StateLoaded(void);
 /* Once a frame: writes to the disk what a loss has changed. */
 void PascalRun_Store(void);
 void PascalRun_FlushStore(void);
-/* Once a frame. A new game that begins while the setting for it is on becomes a Nuzlocke run here. */
+/* Once a frame. A new game that begins while the setting for it is on becomes a Nuzlocke run here. Also notes in the
+ * save whether the playthrough was Hard or random from its start. */
 void PascalRun_Update(void);
 
 /* There is a hero with a name. */

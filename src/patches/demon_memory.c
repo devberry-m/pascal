@@ -8,6 +8,7 @@
 #include "patches/game_state.h"
 #include "patches/run.h"
 #include "snes/saveload.h"
+#include "ui/achievements.h"
 
 /* A save file is 0x1000 bytes. The game writes the first 0xE00 and a mark in the last eight. */
 enum { kFree = 0x0E00, kFreeSize = 0x01F8, kFile = 0x0E02 /* where the file being saved or loaded begins */ };
@@ -133,6 +134,7 @@ uint32 PascalHook_Loaded(CpuState *cpu, uint32 pc24) {
   const uint8_t *slot = Slot();
   if (slot) Take(slot);
   PascalRun_Loaded();
+  PascalAchievements_SaveLoaded();
   return 0;
 }
 

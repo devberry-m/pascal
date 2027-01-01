@@ -14,7 +14,7 @@ Welcome to the player manual for **Pascal**, a native static-recompilation PC po
 | **[2. Wide-Screen UI, Maps & Database](WIDESCREEN-AND-MAPS.md)** | The **16:9 wide-screen layout**, active-turn party cards, portrait **Status & Equipment** sheets (`C`/`V` & `L`/`R`), informative **Shops**, self-drawing **Dungeon & Tokyo Maps**, the 5-tab **Database** (`B`), **Demonic Compendium** sorting and **Point-and-Go Auto-Walk** |
 | **[3. Combat Intel, Negotiation & Fusion](INTEL-AND-FUSION.md)** | Spoiler-free **Enemy Info (`Known`)** stored in SRAM, **Damage Forecast**, **Demon Negotiation (`Talk`)** eligibility & join odds, **Cathedral of Shadows & Stock Fusion Previews** (with 1992 freeze warnings), **Alignment** hints and the 68-entry **Quest log** |
 | **[4. Translations & Script Patches](TRANSLATIONS.md)** | Switching Japanese ↔ English mid-sentence with **`T`**, comparing all five script options (**Japanese**, **Pascal AI**, **Official iOS**, **Aeon Genesis**, **Orden**) and attaching `.ips` / `.ipa` files under **Mods** |
-| **[5. Broken Spells, Comfort & Accessibility](GAMEPLAY-AND-ACCESSIBILITY.md)** | Repairs for 1992's broken magic (**`Sukukaja`**, **`Sukunda`**, **`Fog Breath`**, **`Sabbatmaon`** and signed **`Tarunda`/`Rakunda`** countering), **Quick Healing (`D`)**, **Screenshots (`I`) & 60 fps MP4 Video (`O`)**, 4:3 overlays & **4× HD Sprites** and **Accessibility** (*Atkinson Hyperlegible*, *High Contrast*, *Less Flashing*, *Speech*) |
+| **[5. Broken Spells, Comfort & Accessibility](GAMEPLAY-AND-ACCESSIBILITY.md)** | Repairs for 1992's broken magic (**`Sukukaja`**, **`Sukunda`**, **`Fog Breath`**, **`Sabbatmaon`** and signed **`Tarunda`/`Rakunda`** countering), **Achievements**, **Quick Healing (`D`)**, **Screenshots (`I`) & 60 fps MP4 Video (`O`)**, 4:3 overlays & **4× HD Sprites** and **Accessibility** (*Atkinson Hyperlegible*, *High Contrast*, *Less Flashing*, *Speech*) |
 | **[6. Challenge Mode](CHALLENGE-MODE.md)** | **Easy**, **Hard** and **Merciless** difficulties with smarter enemies and new boss attacks, **Nuzlocke** runs, a **Randomizer** for items and demons, a level cap and other rules, and sliders for damage, experience, money, encounters and Magnetite |
 | **[Technical Notes](TECHNICAL.md)** | Architecture, 10,000+ interpreter equivalence checks, 65C816 task hooks, SRAM memory layout and Setup Pack packaging |
 
@@ -55,6 +55,7 @@ See **[Translations & Script Patches](TRANSLATIONS.md)** for setup steps, automa
   - **Windows** builds have been tested under Wine on Linux. **macOS** packages have not been tried on a Mac yet.
   - **Android** was played on one tablet, on an **AYN Thor Pro** with both screens and in the emulator.
   - Of physical controllers, an 8BitDo was tested.
+  - **RetroAchievements** and the **Discord status** have been used with real accounts on Linux. On Windows (under Wine) both were only tested with a stand-in, and so were RetroAchievements on Android (in the emulator) and **RecompLauncher**'s achievements.
 - **AI usage &amp; credits:** Most of Pascal's code was written with AI tools (**Claude Opus 5.6**, **Gemini Carbon** and **GPT-6.3 Astra**), directed and playtested by **devberry-m**, and the bundled `Pascal (AI)` script is an AI translation from the 1992 Japanese ROM. For full acknowledgments, including **Atlus**, **RetroPortingToolKit/snesrecomp**, **mstan/recomp-ui**, **snesrev**, **LakeSnes**, **spannerisms/smt1dasm**, **guilhermeheats/KyuuyakuTen**, **Aeon Genesis**, **Orden**, **Braille Institute** and all open-source libraries, see **[Credits, Acknowledgments & License](../README.md#credits-acknowledgments--license)**.
 
 See **[What Has Been Checked](TECHNICAL.md#what-has-been-checked)** for the complete verification matrix.
@@ -112,6 +113,7 @@ The **Screen** column says where a setting works: `wide` is only Widescreen, `or
 | `MagnetiteUse` | 0 to 200 | 100 | both | Rules › Magnetite use |
 | `SpellFixes` | 0, 1 | 0 / 1 / 1 | both | Rules › Spell fixes |
 | `BugFixes` | 0, 1 | 0 / 1 / 1 | both | Rules › Bug fixes |
+| `DiscordStatus` | 0, 1 |  | both | Achievements › Discord status |
 | `PadLayout` | 0 A confirms, 1 Super Famicom |  | both | Controls › Controller layout |
 | `LessFlashing` | 0, 1 |  | both | Accessibility › Less flashing |
 | `ReadableFont` | 0, 1 |  | both | Accessibility › Readable font |

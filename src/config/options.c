@@ -7,9 +7,11 @@
 #include "game/difficulty.h"
 #include "patches/run.h"
 #include "script/file.h"
+#include "ui/achievements.h"
 #include "ui/controls.h"
 #include "ui/script.h"
 #include "ui/script_choice.h"
+#include "ui/sign_in.h"
 
 /* What has to be so for an option to matter. */
 typedef enum Need { kNeed_Nothing, kNeed_Wide, kNeed_Original, kNeed_WideAndMap } Need;
@@ -31,7 +33,8 @@ struct PascalOption {
 
 static const char kScriptKey[] = "Script", kNuzlockeKey[] = "Nuzlocke", kDifficultyKey[] = "Difficulty",
                   kCapKey[] = "LevelCap", kItemsKey[] = "RandomItems", kDemonsKey[] = "RandomDemons",
-                  kLayoutKey[] = "PadLayout", kResetKey[] = "ResetControls";
+                  kLayoutKey[] = "PadLayout", kResetKey[] = "ResetControls",
+                  kAccountKey[] = "Account", kFairKey[] = "OriginalRules";
 
 static const PascalOption kOptions[] = {
   {kPascalGroup_Display, "Remaster", "Screen layout", {0, 1, 1}, kNeed_Nothing,
@@ -164,6 +167,20 @@ static const PascalOption kOptions[] = {
     "Fixes turn order, wards, revivals, shops, money, alignment and fusion. If your bag is full, story items wait until "
     "you have room."}},
 
+  {kPascalGroup_Achievements, kAccountKey, "RetroAchievements", ALONE, kNeed_Nothing, {NULL},
+   {"Sign in with your account to earn the achievements of retroachievements.org for the 1992 game, in casual mode. "
+    "Pascal sends your password there once and does not keep it.",
+    "The achievements of retroachievements.org for the 1992 game, in casual mode. Select this to sign out."}},
+  {kPascalGroup_Achievements, kFairKey, "Original rules", ALONE, kNeed_Nothing, {NULL},
+   {"RetroAchievements only count while everything in Challenge and Rules is as it was in 1992. Screen, comfort, "
+    "translation and controls are up to you.",
+    "RetroAchievements only count while everything in Challenge and Rules is as it was in 1992. Select this to change "
+    "back: "}},
+#if defined(PASCAL_DISCORD_APPLICATION) && !defined(__ANDROID__)
+  {kPascalGroup_Achievements, "DiscordStatus", "Discord status", ALONE, kNeed_Nothing, SWITCH,
+   {"Shows your friends on Discord where you are, your level and the moon. Needs the Discord app on this computer."}},
+#endif
+
   {kPascalGroup_Controls, kLayoutKey, "Controller layout", ALONE, kNeed_Nothing, {"A confirms", "Super Famicom"},
    {"A or Cross confirms. B or Circle cancels.",
     "Buttons are placed as on a Super Famicom controller: B or Circle confirms, A or Cross cancels."}},
@@ -184,7 +201,7 @@ enum { kOptionCount = sizeof(kOptions) / sizeof(*kOptions) };
 
 const char *PascalOptions_GroupName(PascalGroup group) {
   static const char *const kNames[kPascalGroupCount] = {"Display", "Comfort", "Intel", "Challenge", "Rules",
-                                                        "Controls", "Accessibility", "Language"};
+                                                        "Achievements", "Controls", "Accessibility", "Language"};
   return kNames[group];
 }
 
@@ -203,9 +220,12 @@ int PascalOptions_Count(PascalGroup group) {
 /* ---- One option ---- */
 
 static bool IsScript(const PascalOption *o) { return o->key == kScriptKey; }
-/* Not a setting, but something to do. */
+/* Not settings, but something to do. */
 static bool IsReset(const PascalOption *o) { return o->key == kResetKey; }
-static bool IsPercent(const PascalOption *o) { return !o->values[0] && !IsScript(o) && !IsReset(o); }
+static bool IsAccount(const PascalOption *o) { return o->key == kAccountKey; }
+static bool IsFair(const PascalOption *o) { return o->key == kFairKey; }
+static bool IsDeed(const PascalOption *o) { return IsReset(o) || IsAccount(o) || IsFair(o); }
+static bool IsPercent(const PascalOption *o) { return !o->values[0] && !IsScript(o) && !IsDeed(o); }
 
 static int Stored(const PascalOption *o) {
   const int *value = PascalConfig_Find(o->key);
@@ -217,6 +237,39 @@ static bool IsRun(const PascalOption *o) { return o->key == kNuzlockeKey && Pasc
 
 static int Now(const PascalOption *o) {
   return IsScript(o) ? PascalScriptChoice_Get() : IsRun(o) ? PascalRun_IsNuzlocke() : Stored(o);
+}
+
+/* What a rule was in 1992. */
+static int Original(const PascalOption *o) {
+  const int rule = o->rule[kPascalPreset_Original];
+  return rule != kFree ? rule : o->key == kDifficultyKey ? kPascalDifficulty_Normal : 0;
+}
+
+static bool IsOtherRule(const PascalOption *o) {
+  return (o->group == kPascalGroup_Challenge || o->group == kPascalGroup_Rules) && Now(o) != Original(o);
+}
+
+int PascalOptions_OtherRules(char *names, size_t size) {
+  int count = 0;
+  size_t used = 0;
+  names[0] = 0;
+  for (int i = 0; i < kOptionCount; i++) {
+    if (!IsOtherRule(&kOptions[i])) continue;
+    if (used < size) used += (size_t)snprintf(names + used, size - used, "%s%s", count ? ", " : "", kOptions[i].label);
+    count++;
+  }
+  return count;
+}
+
+bool PascalOptions_Easier(void) {
+  const PascalRuntimeConfig *c = &g_pascal_config;
+  return c->difficulty < kPascalDifficulty_Normal || c->damage_taken < 100 || c->damage_dealt > 100 ||
+         c->experience > 100 || c->money > 100 || c->encounter_rate < 100 || c->magnetite_use < 100;
+}
+
+static void RestoreRules(void) {
+  for (int i = 0; i < kOptionCount; i++)
+    if (IsOtherRule(&kOptions[i])) PascalConfig_Set(kOptions[i].key, Original(&kOptions[i]));
 }
 
 /* The value after one step, held to what there is. */
@@ -240,6 +293,14 @@ const char *PascalOption_Label(const PascalOption *o) { return o->label; }
 
 const char *PascalOption_Value(const PascalOption *o) {
   static char percent[24];
+  if (IsAccount(o)) return PascalAchievements_Account();
+  if (IsFair(o)) {
+    char names[8];
+    const int others = PascalOptions_OtherRules(names, sizeof(names));
+    if (!others) return "In force";
+    snprintf(percent, sizeof(percent), "%d changed", others);
+    return percent;
+  }
   if (IsReset(o)) {
     if (!PascalControls_Changes()) return "Nothing changed";
     snprintf(percent, sizeof(percent), "%d changed", PascalControls_Changes());
@@ -286,6 +347,14 @@ static const char *HelpOf(const PascalOption *o) {
     snprintf(text, sizeof(text), "%s Current cap: %d", o->help[0], PascalDifficulty_LevelCap());
     return text;
   }
+  if (IsAccount(o)) return o->help[PascalAchievements_IsSignedIn()];
+  if (IsFair(o)) {
+    static char text[512];
+    char names[256];
+    if (!PascalOptions_OtherRules(names, sizeof(names))) return o->help[0];
+    snprintf(text, sizeof(text), "%s%s.", o->help[1], names);
+    return text;
+  }
   /* An option that is blocked still says what it would do. */
   const int now = Now(o), shown = PascalOption_Blocked(o) && !now ? 1 : now;
   const char *help = o->help[1] ? o->help[shown] : o->help[0];
@@ -305,6 +374,7 @@ const char *PascalOption_Blocked(const PascalOption *o) {
     if (PascalRun_WasNuzlocke()) return "This run has ended";
     if (!PascalRun_AtStart()) return "New games only";
   }
+  if (IsFair(o) && PascalRun_IsNuzlocke()) return "Nuzlocke run";
   switch (o->need) {
     case kNeed_Wide: return PascalConfig_IsWide() ? NULL : kWide;
     case kNeed_Original: return PascalConfig_IsWide() ? "Not for Widescreen" : NULL;
@@ -315,14 +385,18 @@ const char *PascalOption_Blocked(const PascalOption *o) {
 }
 
 bool PascalOption_CanStep(const PascalOption *o, int by) {
-  return !IsReset(o) && !PascalOption_Blocked(o) && After(o, by, false) != Now(o);
+  return !IsDeed(o) && !PascalOption_Blocked(o) && After(o, by, false) != Now(o);
 }
 
 bool PascalOption_Step(const PascalOption *o, int by, bool around) {
   if (PascalOption_Blocked(o)) return false;
-  if (IsReset(o)) {
-    if (!around) return false;
-    PascalControls_Reset();
+  if (IsDeed(o)) {
+    char names[8];
+    if (!around || (IsFair(o) && !PascalOptions_OtherRules(names, sizeof(names)))) return false;
+    if (IsReset(o)) PascalControls_Reset();
+    else if (IsFair(o)) RestoreRules();
+    else if (PascalAchievements_IsSignedIn()) PascalAchievements_SignOut();
+    else PascalSignIn_Ask();
     return true;
   }
   const int now = Now(o), next = After(o, by, around);
@@ -337,12 +411,25 @@ bool PascalOption_Step(const PascalOption *o, int by, bool around) {
 
 const char *PascalOption_Question(const PascalOption *o) {
   if (IsReset(o)) return PascalControls_Changes() ? "Restore the default keys, buttons and controller layout?" : NULL;
+  if (IsAccount(o)) return PascalAchievements_IsSignedIn() ? "Sign out of RetroAchievements on this device?" : NULL;
+  if (IsFair(o)) {
+    static char text[320];
+    char names[256];
+    if (!PascalOptions_OtherRules(names, sizeof(names))) return NULL;
+    snprintf(text, sizeof(text), "Set these back to the original rules? %s.", names);
+    return text;
+  }
   return IsRun(o) && PascalRun_IsNuzlocke()
       ? "Turn this Nuzlocke run into a standard game? This also changes its saves, and you cannot undo it." : NULL;
 }
 
 bool PascalOption_IsOff(const PascalOption *o) {
   if (IsReset(o)) return !PascalControls_Changes();
+  if (IsAccount(o)) return !PascalAchievements_IsSignedIn();
+  if (IsFair(o)) {
+    char names[8];
+    return PascalOptions_OtherRules(names, sizeof(names)) != 0;
+  }
   if (o->key == kDifficultyKey) return Now(o) == kPascalDifficulty_Normal;
   return !IsScript(o) && !IsPercent(o) && !Now(o);
 }

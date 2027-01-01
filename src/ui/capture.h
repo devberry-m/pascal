@@ -9,8 +9,10 @@ struct SnesDesktopPresentSurface;
 /* Whether a finished picture has to pass through PascalCapture_Picture. */
 bool PascalCapture_Busy(void);
 /* Saves what was asked for, then puts messages over the picture: they are not in what is saved. `whole`: the picture
- * fills the window; if not it is the game's own, with pixels that are not square. */
-void PascalCapture_Picture(struct SnesDesktopPresentSurface *picture, bool whole, int window_width, int window_height);
+ * fills the window; if not it is the game's own, with pixels that are not square. `taken`: so much of it at the top has
+ * something else already. */
+void PascalCapture_Picture(struct SnesDesktopPresentSurface *picture, bool whole, int taken, int window_width,
+                           int window_height);
 /* A picture, or the start or end of a video, with the next picture that is shown. */
 void PascalCapture_Shot(void);
 void PascalCapture_Video(void);

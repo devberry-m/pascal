@@ -2,6 +2,7 @@
 #include <stdbool.h>
 
 #include "config/options.h"
+#include "ui/achievements.h"
 #include "ui/controls.h"
 
 union SDL_Event;
@@ -62,9 +63,11 @@ void PascalMenu_Press(PascalPress press);
 void PascalMenu_TakeKey(int key);
 void PascalMenu_TakeButton(int button);
 bool PascalMenu_HandleEvent(const union SDL_Event *event);
-/* The options of a group and, below those of the controls, a row for everything that has a key or a button. */
+/* The options of a group and, below those of the controls, a row for everything that has a key or a button, or below
+ * those of the achievements the list. */
 int PascalMenu_Rows(PascalGroup group);
 PascalAction PascalMenu_ActionAt(PascalGroup group, int row);
+const PascalAchievement *PascalMenu_AchievementAt(PascalGroup group, int row); /* or NULL */
 /* Host hook: nonzero asks the host to switch between paused and running. */
 int PascalMenu_PollPause(int paused);
 /* Reads out what the cursor is on. To be called for every picture that shows the menu. */

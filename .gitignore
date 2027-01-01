@@ -24,6 +24,7 @@ gen/
 
 # Written by the launcher or runtime; may name paths on this machine
 /rom.cfg
+/retroachievements.json
 /rom_probe.json
 /config.ini
 /input.ini

@@ -3,6 +3,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "common_rtl.h"
@@ -23,12 +24,14 @@
 #include "remaster/remaster.h"
 #include "sdl_compat.h"
 #include "snes/ppu.h"
+#include "ui/achievements.h"
 #include "ui/canvas.h"
 #include "ui/narrate.h"
 #include "ui/panels.h"
 #include "ui/script_choice.h"
 #include "ui/second_window.h"
 #include "ui/settings_menu.h"
+#include "ui/sign_in.h"
 #include "ui/speed.h"
 #include "ui/text.h"
 #include "ui/text_layer.h"
@@ -300,6 +303,24 @@ void PascalOverlay_ObserveFrame(void) {
     PascalTextLayer_Read(&box, 2, kPascalFieldHeight, true, true, true);
 }
 
+/* On a copy: the picture can be one that is kept and shown again. */
+static void AddToast(SnesDesktopPresentSurface *picture, const PascalToast *toast, float over) {
+  static uint32_t *shown;
+  static size_t room;
+  const size_t width = (size_t)picture->width, size = width * (size_t)picture->height;
+  if (size > room) {
+    uint32_t *more = realloc(shown, size * sizeof(*more));
+    if (!more) return;
+    shown = more, room = size;
+  }
+  for (size_t y = 0; y < (size_t)picture->height; y++)
+    memcpy(shown + y * width, (const uint8_t *)picture->pixels + y * picture->pitch, width * sizeof(*shown));
+  picture->pixels = (void *)shown, picture->pitch = width * sizeof(*shown);
+  PascalPaint paint;
+  PascalPaint_On(&paint, shown, picture->width, picture->height);
+  PascalUi_Toast(&paint, toast, over);
+}
+
 /* For the first seconds, or the logos would be over before anybody has read it. */
 static void TellSaveTrouble(void) {
   enum { kPictures = 900 };
@@ -320,7 +341,9 @@ int PascalOverlay_Present(const uint8_t *field, int field_width, int field_heigh
   const bool spec = !menu && !book && PascalLayers_EnterSpeculativePresent();
   s_menu_fills = menu && PresentMenu(field, field_width, field_height, drawable_width, drawable_height, out);
   bool drawn = s_menu_fills || PresentGame(field, field_width, field_height, drawable_width, drawable_height, out);
-  if (!PascalCapture_Busy()) {
+  float over = 0;
+  const PascalToast *toast = menu || book ? NULL : PascalAchievements_Toast(&over);
+  if (!PascalCapture_Busy() && !toast) {
     if (spec) PascalLayers_LeaveSpeculativePresent();
     return drawn;
   }
@@ -331,7 +354,9 @@ int PascalOverlay_Present(const uint8_t *field, int field_width, int field_heigh
                                                   .pitch = (size_t)canvas.width * sizeof(uint32_t)};
   }
   if (spec) PascalLayers_LeaveSpeculativePresent();
-  if (drawn) PascalCapture_Picture(out, s_menu_fills || Fills(), drawable_width, drawable_height);
+  if (drawn && toast) AddToast(out, toast, over);
+  if (drawn && PascalCapture_Busy())
+    PascalCapture_Picture(out, s_menu_fills || Fills(), toast ? PascalUi_ToastEnd() : 0, drawable_width, drawable_height);
   return drawn;
 }
 
@@ -405,7 +430,7 @@ static bool Answer(const union SDL_Event *event) {
 }
 
 int PascalOverlay_HandleEvent(const union SDL_Event *event) {
-  if (Answer(event)) return 1;
+  if (Answer(event) || PascalSignIn_HandleEvent(event)) return 1;
   if (PascalSecond_HandleEvent(event)) return 1;
   const bool pages = PascalMenu_IsOpen() || PascalBook_IsOpen(), down = event->type == SDL_KEYDOWN;
   const PascalAction action = down ? PascalControls_ForKey(PascalControls_KeyOf(event), pages) : kPascalAction_None;

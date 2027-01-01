@@ -58,6 +58,7 @@ typedef struct PascalRuntimeConfig {
   int talk_hints;     /* kPascalTalkHints_* */
   int auto_walk;      /* the party walks to a place chosen on the map */
   int journal;        /* the goal of the moment, here and on maps */
+  int discord_status; /* friends on Discord see where the player is */
 } PascalRuntimeConfig;
 
 extern PascalRuntimeConfig g_pascal_config;

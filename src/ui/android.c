@@ -263,6 +263,62 @@ static void SetChoosing(bool on) {
   (*env)->DeleteLocalRef(env, activity);
 }
 
+/* ---- Requests to a server, for achievements ---- */
+
+typedef void (*Done)(void *token, int status, const char *body, size_t length);
+typedef struct Request { Done done; void *token; } Request;
+
+static void Finish(Request *request, int status, const char *body, size_t length) {
+  request->done(request->token, status, body, length);
+  free(request);
+}
+
+JNIEXPORT void JNICALL Java_pascal_GameActivity_answered(JNIEnv *env, jclass self, jlong request, jint status,
+                                                         jbyteArray body) {
+  (void)self;
+  const jsize length = body ? (*env)->GetArrayLength(env, body) : 0;
+  jbyte *bytes = length ? (*env)->GetByteArrayElements(env, body, NULL) : NULL;
+  Finish((Request *)(intptr_t)request, bytes || !length ? status : -1, (const char *)bytes, bytes ? (size_t)length : 0);
+  if (bytes) (*env)->ReleaseByteArrayElements(env, body, bytes, JNI_ABORT);
+}
+
+/* As bytes: a jstring is not made for any UTF-8. */
+static jbyteArray Bytes(JNIEnv *env, const char *text) {
+  if (!text) return NULL;
+  const jsize length = (jsize)strlen(text);
+  jbyteArray bytes = (*env)->NewByteArray(env, length);
+  if (bytes) (*env)->SetByteArrayRegion(env, bytes, 0, length, (const jbyte *)text);
+  return bytes;
+}
+
+void PascalAndroid_Request(const char *url, const char *post, const char *type, const char *agent, Done done,
+                           void *token, void *unused) {
+  (void)unused;
+  Request *request = malloc(sizeof(*request));
+  JNIEnv *env = SDL_GetAndroidJNIEnv();
+  jobject activity = env ? SDL_GetAndroidActivity() : NULL;
+  bool sent = false;
+  if (!request) {
+    done(token, -1, NULL, 0);
+    return;
+  }
+  *request = (Request){done, token};
+  if (activity && !(*env)->PushLocalFrame(env, 8)) {
+    jclass class = (*env)->GetObjectClass(env, activity);
+    jmethodID ask = (*env)->GetStaticMethodID(env, class, "ask", "(J[B[B[B[B)V");
+    if (ask) {
+      jvalue with[5] = {{.j = (jlong)(intptr_t)request}, {.l = Bytes(env, url)}, {.l = Bytes(env, post)},
+                        {.l = Bytes(env, type)}, {.l = Bytes(env, agent)}};
+      (*env)->CallStaticVoidMethodA(env, class, ask, with);
+      sent = !(*env)->ExceptionCheck(env);
+    }
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+    (*env)->PopLocalFrame(env, NULL);
+  }
+  if (activity) (*env)->DeleteLocalRef(env, activity);
+  if (!sent) Finish(request, -1, NULL, 0);
+}
+
 /* Tells the app what to show beside the picture. */
 static void Show(int buttons, bool lower) {
   static int shown = -1;

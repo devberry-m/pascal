@@ -116,7 +116,7 @@ Presets are convenient starting profiles. Nothing is permanently tied to a save 
 
 Press **`Esc`** on the keyboard, or the **Guide** button or **Right Stick Click (`R3`)** on a controller, to open Pascal's settings at any moment.
 
-- **Eight organized tabs** (*Display · Comfort · Intel · Challenge · Rules · Controls · Accessibility · Language*): switch tabs with **`Q` / `E`**, **shoulder buttons (`L` / `R`)** or the **mouse**.
+- **Nine organized tabs** (*Display · Comfort · Intel · Challenge · Rules · Achievements · Controls · Accessibility · Language*): switch tabs with **`Q` / `E`**, **shoulder buttons (`L` / `R`)** or the **mouse**.
 - **Live game preview:** A live miniature view of your current scene updates immediately as you flip options so you can see layout, font, contrast and HUD changes before closing the menu.
 - **Clear explanations:** If an option doesn't apply in your current view (for example, wide-screen panels while you're on the Original screen or one of the Classic ones, or the options of those screens while you're on the wide one), it grays out and tells you why. Any setting you've customized away from your base preset carries a subtle marker.
 - **Restart game:** Press twice within three seconds to warm-reset back to the title screen without closing the window (unsaved progress since your last terminal save is discarded, just like resetting the console).

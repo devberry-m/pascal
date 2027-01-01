@@ -75,6 +75,7 @@ static const struct {
   {"TalkHints", &g_pascal_config.talk_hints, 3},
   {"AutoWalk", &g_pascal_config.auto_walk, 1},
   {"Journal", &g_pascal_config.journal, 1},
+  {"DiscordStatus", &g_pascal_config.discord_status, 1},
 };
 #define SETTING_COUNT (sizeof(kSettings) / sizeof(kSettings[0]))
 
@@ -234,13 +235,16 @@ static void ReportSaveFailure(void) {
   else fprintf(stderr, "[pascal] cannot write %s\n", PASCAL_CONFIG_FILE);
 }
 
-/* The controls are the player's, whatever the other settings are held for. */
-static void KeepControls(void) { s_held.before.pad_layout = g_pascal_config.pad_layout; }
+/* These are the player's, whatever the other settings are held for: the controls, and what others may see. */
+static void KeepOwn(void) {
+  s_held.before.pad_layout = g_pascal_config.pad_layout;
+  s_held.before.discord_status = g_pascal_config.discord_status;
+}
 
 void PascalConfig_Hold(bool on) {
   if (on == s_held.on) return;
   if (on) s_held.before = g_pascal_config;
-  else KeepControls(), g_pascal_config = s_held.before;
+  else KeepOwn(), g_pascal_config = s_held.before;
   s_held.on = on;
 }
 
@@ -274,7 +278,7 @@ void PascalConfig_Save(void) {
   }
   if (s_new) return; /* there is no file yet, and a new player is still to be asked */
   const PascalRuntimeConfig now = g_pascal_config;
-  KeepControls();
+  KeepOwn();
   g_pascal_config = s_held.before;
   Write();
   g_pascal_config = now;

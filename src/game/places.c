@@ -326,6 +326,22 @@ bool PascalPlaces_AreaVisited(int area) {
   return false;
 }
 
+bool PascalPlaces_WalkedAll(void) {
+  enum { kPlaces = 64, kLeast = 60 };
+  int squares[kPlaces] = {0};
+  bool missing[kPlaces] = {false};
+  for (int y = 0; y < kPascalMapHeight; y++)
+    for (int x = 0; x < kPascalMapWidth; x++) {
+      const int kind = Look(x, y) & 15, place = Block(x, y) & 0x3F;
+      if (!PascalPlaces_Used(x, y) || kind == kSquare_Hole || kind == kSquare_Warp) continue;
+      squares[place]++;
+      if (!PascalPlaces_Visited(x, y)) missing[place] = true;
+    }
+  for (int i = 0; i < kPlaces; i++)
+    if (squares[i] >= kLeast && !missing[i]) return true;
+  return false;
+}
+
 /* ---- What an event does ---- */
 
 /* Events are small programs, mostly text. This follows one with the marks of the story as they are

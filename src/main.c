@@ -15,11 +15,13 @@
 #ifdef __ANDROID__
 #include "ui/android.h"
 #endif
+#include "ui/achievements.h"
 #include "ui/capture.h"
 #include "ui/menu_pad.h"
 #include "ui/overlay.h"
 #include "ui/second_window.h"
 #include "ui/settings_menu.h"
+#include "ui/sign_in.h"
 #include "ui/window_icon.h"
 #ifdef RECOMP_LAUNCHER
 #include "recomp_launcher.h"
@@ -62,6 +64,7 @@ static void Attach(struct SDL_Window *window)
     PascalWindowIcon_Set(window);
     PascalMenuPad_Attach(window);
     PascalSecond_Attach(window);
+    PascalSignIn_Attach(window);
 }
 
 static void Shutdown(void)
@@ -70,6 +73,7 @@ static void Shutdown(void)
     PascalAndroid_Stop();
 #endif
     PascalCapture_Quit();
+    PascalAchievements_Quit();
 }
 
 #ifdef RECOMP_LAUNCHER

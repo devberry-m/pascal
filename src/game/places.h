@@ -63,6 +63,9 @@ bool PascalPlaces_AreaBounds(int area, int *left, int *top, int *right, int *bot
 int PascalPlaces_Floors(int area, int *areas, int max);
 /* True once the party has been on any square of the area. */
 bool PascalPlaces_AreaVisited(int area);
+/* True once the party has walked every square of a place, on all its floors. Small places do not count, and holes and
+ * warps, which nobody sees before stepping on them, may be left out. */
+bool PascalPlaces_WalkedAll(void);
 
 /* ---- What is on a square ---- */
 

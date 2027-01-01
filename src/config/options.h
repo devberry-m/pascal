@@ -1,5 +1,6 @@
 #pragma once
 #include <stdbool.h>
+#include <stddef.h>
 
 /* What the settings menu offers: every option with its texts, and what each preset sets it to. A preset only fills
  * in values. Afterwards every option is the player's own again. */
@@ -10,6 +11,7 @@ typedef enum PascalGroup {
   kPascalGroup_Intel,     /* what the original kept hidden */
   kPascalGroup_Challenge,
   kPascalGroup_Rules,
+  kPascalGroup_Achievements,
   kPascalGroup_Controls,
   kPascalGroup_Accessibility,
   kPascalGroup_Language,
@@ -30,6 +32,11 @@ const char *PascalOptions_GroupName(PascalGroup group);
 /* The option in a row of a group, or NULL past the last one. */
 const PascalOption *PascalOptions_At(PascalGroup group, int row);
 int PascalOptions_Count(PascalGroup group);
+/* The options of Challenge and Rules that are not as in 1992, by name, and how many. For a game that has begun, a
+ * Nuzlocke run is one of them, whatever the setting for the next one says. */
+int PascalOptions_OtherRules(char *names, size_t size);
+/* Whether a setting makes the game easier than it was in 1992. */
+bool PascalOptions_Easier(void);
 /* Whom a Nuzlocke run has cost so far, or NULL. */
 const char *PascalOptions_Losses(void);
 

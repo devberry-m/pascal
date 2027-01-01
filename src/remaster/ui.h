@@ -147,6 +147,12 @@ uint32_t PascalUi_ChangeColor(int tenths);
 /* A small label that ends at `right`. Returns its width. */
 float PascalUi_Chip(PascalPaint *p, float right, float y, uint32_t color, const char *text);
 
+/* trophy.c: `over` is the part of its time that has passed. */
+struct PascalToast;
+void PascalUi_Toast(PascalPaint *p, const struct PascalToast *toast, float over);
+int PascalUi_ToastEnd(void); /* its lower edge */
+void PascalUi_Cup(PascalPaint *p, float x, float y, float size, uint32_t color);
+
 /* Law on the left, chaos on the right, a mark for the value from 0 to 255. */
 void PascalUi_AlignmentGauge(PascalPaint *p, float x, float y, float w, float h, int value);
 /* What is known of a thing: its name, a sentence and a line of facts. Returns the height; draws

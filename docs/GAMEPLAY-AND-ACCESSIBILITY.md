@@ -56,6 +56,43 @@ Four difficulties, Nuzlocke runs, a randomizer, a level cap and more live under 
 
 ---
 
+## Achievements (`Esc` › Achievements)
+
+Pascal knows two kinds of achievements. They are separate, and you can have both at once.
+
+### RetroAchievements
+
+Sign in with your [RetroAchievements](https://retroachievements.org) account under **`Esc` › Achievements › RetroAchievements** to earn the site's achievements for the 1992 game. The page then lists all of them with their points and your progress, and a box at the top of the screen tells you when you unlock one.
+
+- **Casual mode only.** Hardcore is not offered, so save states and rewind are allowed.
+- **Original rules only.** The set was made for the game as it was in 1992. Achievements count while everything under **Challenge** and **Rules** is as in the original. They pause in a Nuzlocke run, in the Demo Sandbox and with mods that change the game.
+- **The *Enhanced* and *Experimental* presets turn on Spell fixes and Bug fixes,** so achievements pause there until you turn both off. **Original rules** on the same page does that in one step, after asking.
+- **Everything else is up to you:** screen layout, maps, comfort, intel, accessibility, controls and the translation.
+- **Your password** is sent to RetroAchievements once and is not kept. Pascal keeps the token it gets back in `retroachievements.json`, beside `pascal.ini` (on Android in the app's private folder). Do not share that file. Signing out deletes it.
+- Without signing in, Pascal never contacts RetroAchievements.
+
+If an achievement misbehaves, please report it to [Pascal](https://github.com/devberry-m/pascal/issues) and not to RetroAchievements.
+
+### RecompLauncher
+
+If you start Pascal from [RecompLauncher](https://recomplauncher.com), its own achievements for Pascal work with any preset and need no account in the game. RecompLauncher shows them itself.
+
+An unlock there is *Ranked* or *Casual*. It is Casual for the rest of the session after you load a save state or rewind. It is also Casual with mods that change the game and while a setting makes the game easier than in 1992: Difficulty on Easy, less damage taken, more damage dealt, more experience or money, fewer encounters or a lower use of Magnetite. Harder settings, the fixes and the randomizer stay Ranked.
+
+Three of the achievements ask for a whole playthrough: on Hard or Merciless, as a Nuzlocke run or with Random items and Random demons. Turn the setting on before you begin a new game and leave it on until the ending. If you turn it down on the way, that playthrough no longer counts for the achievement. You may switch between Hard and Merciless.
+
+RecompLauncher also gets a short line about where you are, such as "Shibuya, level 23, full moon". It never says which side you are on.
+
+### Discord status
+
+**`Esc` › Achievements › Discord status** shows your friends on Discord that you are playing, with the same kind of line: where you are, your level and the moon. It is off until you turn it on (`DiscordStatus` in `pascal.ini`).
+
+- It needs the Discord program on the same computer. Discord in a browser cannot show it, and the Android app does not have it.
+- Pascal only talks to the Discord program on your computer and never signs in to your account.
+- The status goes away when you turn the setting off or close the game.
+
+---
+
 ## Comfort & Quality-of-Life Options
 
 Found under **`Esc` › Comfort**:

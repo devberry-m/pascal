@@ -23,6 +23,7 @@
 #include "patches/spell_fixes.h"
 #include "patches/tap.h"
 #include "snes/ppu.h"
+#include "ui/achievements.h"
 #include "ui/script.h"
 
 /* The game's own state is all these hooks draw on, so that loading a save
@@ -157,13 +158,14 @@ uint32 PascalHook_MenuText(CpuState *cpu, uint32 pc24) {
 
 /* $03:89C5 and $03:A99A, about to hold a message for Y frames: always 7, or one
  * less than the byte in A. Only battle messages are shortened: story scenes
- * time music and pictures this way. */
+ * time music and pictures this way. The half second after every "..." is a
+ * phrase of its own, $08:8062, and times nothing else: Fastest leaves it out. */
 uint32 PascalHook_HoldMessage(CpuState *cpu, uint32 pc24) {
-  if (g_ram[kMessageBank] != 3 || g_ram[kMessageGroup] != 1) return 0;
-  const int stock = (pc24 & 0xFFFF) == 0x89C5 ? 7 : (cpu->A - 1) & 0xFF;
   enum { kPhrase_Dots = 0x0B };
   const bool dots = g_ram[kMessageBank] == 0 && g_ram[kMessageGroup] == 0 && g_ram[kMessageIndex] == kPhrase_Dots;
   if (dots && g_pascal_config.message_speed == 2) cpu->Y = 1;
+  if (g_ram[kMessageBank] != 3 || g_ram[kMessageGroup] != 1) return 0;
+  const int stock = (pc24 & 0xFFFF) == 0x89C5 ? 7 : (cpu->A - 1) & 0xFF;
   const int frames = stock >> g_pascal_config.message_speed;
   cpu->Y = (uint16)(frames ? frames : 1);
   return 0;
@@ -272,6 +274,7 @@ bool PascalGameplay_IsLeaving(void) {
 }
 
 void PascalGameplay_BeforeFrame(void) {
+  PascalAchievements_Frame(); /* looks at what the last frame left */
   static PascalRuntimeConfig applied;
   static bool started;
   const PascalRuntimeConfig *c = &g_pascal_config;

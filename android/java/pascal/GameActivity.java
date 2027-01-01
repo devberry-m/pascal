@@ -16,10 +16,14 @@ import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.widget.Toast;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -182,6 +186,56 @@ public final class GameActivity extends SDLActivity implements DisplayManager.Di
             lowerWanted = lowerScreen;
             placeLower();
         });
+    }
+
+    // ---- Requests to a server, for achievements ----
+
+    static native void answered(long request, int status, byte[] body);
+
+    /** Called by the game. The answer comes from a thread of its own; a status of -1 means there was none. */
+    @SuppressWarnings("unused")
+    private static void ask(long request, byte[] url, byte[] post, byte[] type, byte[] agent) {
+        new Thread(() -> {
+            int status = -1;
+            byte[] body = null;
+            HttpURLConnection server = null;
+            try {
+                server = (HttpURLConnection) new URL(text(url)).openConnection();
+                server.setConnectTimeout(15000);
+                server.setReadTimeout(30000);
+                server.setRequestProperty("User-Agent", text(agent));
+                if (post != null) {
+                    server.setDoOutput(true); // which makes it a POST
+                    if (type != null) server.setRequestProperty("Content-Type", text(type));
+                    server.setFixedLengthStreamingMode(post.length);
+                    try (OutputStream out = server.getOutputStream()) {
+                        out.write(post);
+                    }
+                }
+                int answer = server.getResponseCode();
+                body = readAll(answer < 400 ? server.getInputStream() : server.getErrorStream());
+                status = answer;
+            } catch (IOException | RuntimeException e) {
+                Log.w(TAG, "No answer from the server: " + e.getClass().getSimpleName()); // the address can hold a token
+            } finally {
+                if (server != null) server.disconnect();
+            }
+            answered(request, status, body);
+        }, "Request").start();
+    }
+
+    private static String text(byte[] bytes) {
+        return new String(bytes, StandardCharsets.UTF_8);
+    }
+
+    private static byte[] readAll(InputStream from) throws IOException {
+        ByteArrayOutputStream all = new ByteArrayOutputStream();
+        if (from == null) return new byte[0];
+        byte[] buffer = new byte[16384];
+        try (InputStream in = from) {
+            for (int n; (n = in.read(buffer)) > 0; ) all.write(buffer, 0, n);
+        }
+        return all.toByteArray();
     }
 
     // ---- The lower screen ----

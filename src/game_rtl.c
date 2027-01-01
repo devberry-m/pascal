@@ -31,6 +31,7 @@
 #include "remaster/remaster.h"
 #include "remaster/ui.h"
 #include "snes/ppu.h"
+#include "ui/achievements.h"
 #include "ui/narrate.h"
 #include "ui/overlay.h"
 #include "ui/script.h"
@@ -140,6 +141,7 @@ void GameSessionReset(void)
     PascalTasks_Reset();
     PascalMemory_Clear();
     ForgetThePast(true);
+    PascalAchievements_Restarted();
 }
 
 /* The framework's part, then ours. */
@@ -233,6 +235,7 @@ static void OnStateLoaded(uint32_t version)
     PascalTasks_Reset();
     ForgetThePast(false);
     PascalRun_StateLoaded();
+    PascalAchievements_StateLoaded(PascalRun_IsResuming());
     PascalRandomizer_Update();
 }
 

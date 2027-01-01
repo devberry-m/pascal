@@ -4,6 +4,8 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- For achievements only: RetroAchievements after signing in, and RecompLauncher on this device. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="Pascal"
         android:icon="@mipmap/icon"

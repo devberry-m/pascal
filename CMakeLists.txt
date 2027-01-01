@@ -104,16 +104,20 @@ set(PASCAL_SOURCES
     src/remaster/options.c
     src/remaster/skin.c
     src/remaster/status.c
+    src/remaster/trophy.c
     src/remaster/windows.c
     src/script/app_text.c
     src/script/file.c
     src/script/pages.c
     src/script/patch_file.c
     src/script/patch_text.c
+    src/ui/achievements.c
     src/ui/automap.c
     src/ui/canvas.c
     src/ui/capture.c
     src/ui/controls.c
+    src/ui/deeds.c
+    src/ui/discord.c
     src/ui/music.c
     src/ui/sounds.c
     src/ui/menufont.c
@@ -121,10 +125,12 @@ set(PASCAL_SOURCES
     src/ui/name_hint.c
     src/ui/narrate.c
     src/ui/overlay.c
+    src/ui/presence.c
     src/ui/sandbox.c
     src/ui/script.c
     src/ui/script_choice.c
     src/ui/settings_menu.c
+    src/ui/sign_in.c
     src/ui/speech.c
     src/ui/speed.c
     src/ui/stat_preview.c
@@ -196,10 +202,23 @@ target_include_directories(pascal PRIVATE
     ${CMAKE_SOURCE_DIR}/recomp
 )
 target_link_libraries(pascal PRIVATE ${SNESRECOMP_RUNNER_LIBRARIES})
+
+# Achievements of RecompLauncher and of RetroAchievements, see src/ui/achievements.c. Under a license of its own.
+set(RL_ACH_RETROACHIEVEMENTS ON CACHE BOOL "RetroAchievements, in casual mode" FORCE)
+add_subdirectory(libs/recomp-achievements/sdk EXCLUDE_FROM_ALL)
+target_link_libraries(pascal PRIVATE rl_achievements)
 target_compile_definitions(pascal PRIVATE
     SNES_GAME_VERSION="${SNESRECOMP_BUILD_VERSION}"
     SNES_GAME_TITLE="Pascal"
 )
+# The number of Pascal's application at Discord, https://discord.com/developers/applications. It is no secret. If
+# it is empty there is no Discord status, see src/ui/discord.h. Not a cache entry: an old build folder would keep the old one.
+if(NOT DEFINED PASCAL_DISCORD_APPLICATION)
+    set(PASCAL_DISCORD_APPLICATION "1588409128869691425")
+endif()
+if(PASCAL_DISCORD_APPLICATION)
+    target_compile_definitions(pascal PRIVATE PASCAL_DISCORD_APPLICATION="${PASCAL_DISCORD_APPLICATION}")
+endif()
 snesrecomp_target_sdl(pascal)
 
 # The desktop host: launcher flow, ROM resolution, config.ini + [KeyMap],

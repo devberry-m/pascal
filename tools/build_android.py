@@ -22,7 +22,8 @@ CORES = 'snesrecomp/external/shared-cores/*'
 NOTICES = ('snesrecomp/THIRD_PARTY_ATTRIBUTION.md', 'snesrecomp/LICENSE', 'snesrecomp/PERMISSIONS.md',
            f'{CORES}/LICENSE', f'{CORES}/LICENSE-*', f'{CORES}/LICENSES/*', f'{CORES}/licenses/*',
            'snesrecomp/third_party/psxrecomp_color_lut/*', 'snesrecomp/tools/release/licenses/static/*.txt',
-           'recomp-ui/src/third_party/imgui/LICENSE.txt')
+           'recomp-ui/src/third_party/imgui/LICENSE.txt', 'libs/recomp-achievements/LICENSE',
+           'libs/recomp-achievements/sdk/third_party/*/LICENSE')
 
 
 def newest(folder):
