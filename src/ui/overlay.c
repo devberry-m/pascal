@@ -9,6 +9,7 @@
 #include "config/runtime_config.h"
 #include "patches/auto_walk.h"
 #include "patches/game_state.h"
+#include "patches/save_file.h"
 #include "patches/gameplay.h"
 #include "game/places.h"
 #include "gfx/hd_sprites.h"
@@ -299,10 +300,19 @@ void PascalOverlay_ObserveFrame(void) {
     PascalTextLayer_Read(&box, 2, kPascalFieldHeight, true, true, true);
 }
 
+/* For the first seconds, or the logos would be over before anybody has read it. */
+static void TellSaveTrouble(void) {
+  enum { kPictures = 900 };
+  static int told;
+  const char *trouble = PascalSaveFile_Trouble();
+  if (trouble && told < kPictures) told++, PascalUi_NotifyWhile(trouble, PascalTheme_Bad());
+}
+
 int PascalOverlay_Present(const uint8_t *field, int field_width, int field_height,
                           int drawable_width, int drawable_height,
                           SnesDesktopPresentSurface *out) {
   const bool menu = PascalMenu_IsOpen(), book = PascalBook_IsOpen();
+  TellSaveTrouble();
   PascalScriptChoice_Apply();
   if (!menu && !book) PascalNarrate_Update(); /* the database speaks for itself */
   /* The menu can switch to the wide layout while the game stands still. */

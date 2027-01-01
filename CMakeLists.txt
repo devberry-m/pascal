@@ -76,6 +76,7 @@ set(PASCAL_SOURCES
     src/patches/randomizer.c
     src/patches/roster.c
     src/patches/run.c
+    src/patches/save_file.c
     src/patches/spell_fixes.c
     src/patches/bug_fixes.c
     src/patches/tap.c

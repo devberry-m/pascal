@@ -353,6 +353,9 @@ static bool KeyIsPadControl(int key) {"
     # In a Nuzlocke run no state can be loaded; the rewind below asks as well.
     #
     # In the settings the game's sound waits, and the mixer goes on for theirs.
+    # The battery save is read and written by src/patches/save_file.c. Here one
+    # that could not be opened counted as empty and was written over at the end,
+    # and every end of the program made the backup a copy of the save.
     #
     # The rest is for the faster speeds: the sound chip, a computer of its own, gets
     # so much less time for each frame. So the music keeps its tempo and its pitch.
@@ -373,6 +376,23 @@ static bool KeyIsPadControl(int key) {"
 "#define RTL_AUDIO_TARGET_MS (3204.0 *"
 "  size_t base=(1u << 20)+sizeof(uint32)+sizeof(RtlRollbackResidue);"
 "  size_t base=(2u << 20)+sizeof(uint32)+sizeof(RtlRollbackResidue);"
+"  FILE *f = fopen(path, \"rb\");
+  if (f) {
+    if (fread(g_sram, 1, g_sram_size, f) != g_sram_size)
+      fprintf(stderr, \"Error reading %s\\n\", path);
+    fclose(f);
+  }
+}
+
+int RtlWriteSramImage("
+"  extern void PascalSaveFile_Read(const char *path, uint8 *bytes, size_t size);
+  PascalSaveFile_Read(path, g_sram, (size_t)g_sram_size);
+}
+
+int RtlWriteSramImage("
+"  return RtlWriteSramImage(path, g_sram, (size_t)g_sram_size);"
+"  extern int PascalSaveFile_Write(const char *path, const uint8 *bytes, size_t size);
+  return PascalSaveFile_Write(path, g_sram, (size_t)g_sram_size);"
 "bool RtlLoadSnapshot(const char *filename) {
 "
 "bool RtlLoadSnapshot(const char *filename) {

@@ -46,6 +46,7 @@ See **[Translations & Script Patches](TRANSLATIONS.md)** for setup steps, automa
 
 - **Original 1992 bugs preserved when *Spell fixes* is off:** `Sukukaja`, `Sukunda` and `Fog Breath` have no effect, `Sabbatmaon` cannot be cast and `Tarunda`/`Rakunda` fail against buffed targets (fixed in *Enhanced* and *Experimental*; see **[Broken Spells](GAMEPLAY-AND-ACCESSIBILITY.md#fixing-1992s-broken-spells-rules--spell-fixes)**). With *Bug fixes* off, certain three-demon fusions can freeze the game. *Fusion results* warns you in red. Turn *Bug fixes* on to correct these fusions.
 - **Minor visual edge cases:** As noted in **[Translations](TRANSLATIONS.md#thoughtful-touches--known-limits)**, Japanese tiles appear for a single frame after confirming a character name and at the start of one boss fight; on the classic 4:3 screen, closing a list briefly overlaps party names for ~0.1 seconds; and the main hero's status sheet uses a `PLACEHOLDER` townsman sprite because the 1992 ROM contains no full-body protagonist portrait.
+- **Blocked save file:** If another program keeps `save.srm` open for as long as you play, Pascal cannot write your new save when you close the game. Your old save and its backup stay as they were.
 - **Reports welcome:** These parts have had automated tests, but little or no playing by people so far:
   - The bundled **Pascal (AI)** English script has not been proofread by someone who reads both languages.
   - The story from power-on to the credits has been played by scripts with test helpers, not yet by a person in one go.

@@ -179,6 +179,12 @@ between "Yes" and the end of the copy, and one from an earlier version that was 
 soon as it is loaded. A script closed the program on each of the 25 frames after "Yes", over an empty file and over an
 older save, with and without run-ahead: the file always held the whole new save.
 
+`src/patches/save_file.c` reads and writes `save.srm` instead of the framework, which took a file that could not be
+read for an empty one, wrote over it when the program ended and made the backup a copy of the save at every end. Now a
+file that is locked, cut short or missing is never written over. Nothing is written as long as nothing was saved, and
+each file is replaced in one step. `tests/test_save_file.py` goes through these cases, and a script played them in the
+game.
+
 ## Names in battle
 
 A message says whom it is about by the kind of demon at `$0A3E`, which is the same for

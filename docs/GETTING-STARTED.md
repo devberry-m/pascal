@@ -166,6 +166,18 @@ Open **`Esc` › Controls**. Every action has one key and one controller button,
 
 Changed keys and buttons have a gold mark. Hints on the screen show your own choice. Presets never change your controls.
 
+### Your Save File
+
+Your Terminal saves are written to `saves/save.srm` when you close the game. The file from before stays
+next to it as `save.srm.bak` and only changes when there is something new to save.
+
+If the save cannot be read when the game starts, Pascal tells you and goes on with the backup.
+Nothing is written until you save again, and then the file that could not be read is kept as
+`save.srm.unread`. If there is no save but a backup, Pascal tells you that too and leaves the backup alone.
+
+To go back to the backup, close the game, move `save.srm` somewhere else and rename `save.srm.bak` to
+`save.srm`.
+
 ### Playing Faster
 
 Give **1.5x**, **2x** or **3x** speed a key or button under **`Esc` › Controls › Speed**. **Hold** lasts as long as you hold it. **Toggle** switches it on and off, and another speed takes over directly. The screen shows the speed while it is on. Music and sounds keep their tempo and pitch, and the settings, the Database and the map are not affected.
