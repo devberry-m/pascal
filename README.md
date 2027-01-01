@@ -52,11 +52,11 @@ You do **not** need Git, Rust or a manual developer setup to play a release down
    |---|---|---|
    | **Windows (64-bit)** | `pascal-<version>-windows-x64.zip` | Portable build tools included |
    | **Linux (x86_64)** | `pascal-<version>-linux-x64.zip` | `glibc 2.35+` (Ubuntu 22.04+, SteamOS 3.x) and X11/Wayland, OpenGL & ALSA/PulseAudio runtime libraries |
-   | **macOS (Apple Silicon)** | `pascal-<version>-macos-arm64.zip` | Xcode Command Line Tools (`xcode-select --install`) |
-   | **macOS (Intel)** | `pascal-<version>-macos-x64.zip` | Xcode Command Line Tools (`xcode-select --install`) |
    | **Android** | `pascal-<version>-android.apk` | Android 9+ on `arm64`. Nothing to generate: install it, choose your ROM and play. See **[On Android](docs/GETTING-STARTED.md#on-android)** |
 
-   **Disk space:** the game itself is about **35 MB**. The download also includes the compiler that builds it from your ROM, so allow about **1.3 GB** in all on Windows and Linux.
+   **Disk space:** the game itself is about **35 MB**. The download also includes the compiler that builds it from your ROM, so allow about **1.3 GB** in all.
+
+   **macOS:** the current release has no Mac package. You can [build Pascal from source](#build-from-source) instead.
 
 2. **Start `pascal`** (`pascal.exe` on Windows) and select your clean, unpatched, unheadered **Japanese 1.0 ROM** (`.sfc` or `.smc`, `1,572,864` bytes). If your dump is inside a `.zip` or carries a 512-byte copier header (`1,573,376` bytes), unpack it or run `python3 tools/verify_rom.py` first (on Windows Setup Packs, `toolchain\python\python.exe tools\verify_rom.py`). See [Supported ROM](#supported-rom).
 3. **Click `Generate & rebuild…`.** Pascal translates your ROM into C and compiles your native executable into `build/` (once, typically **2–5 minutes**), then opens the launcher again.
@@ -270,6 +270,7 @@ More details: **[What Has Been Checked](docs/TECHNICAL.md#what-has-been-checked)
 
 - **Code, tools and guides:** Mostly written with AI tools (**Claude Opus 5.6**, **Gemini Carbon** and **GPT-6.3 Astra**), directed and playtested by **devberry-m**.
 - **Bundled English translation (`English: Pascal (AI)`):** Translated by AI (Claude) directly from the 1992 Japanese script, without using existing English translations. Corrections from people who read Japanese are very welcome. If you prefer another script, Pascal can load the official **Atlus iOS**, **Aeon Genesis** and **Orden** ones from your own files.
+- **App icon:** Drawn with AI tools, chosen by **devberry-m**.
 
 ---
 
