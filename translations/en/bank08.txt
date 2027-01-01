@@ -819,7 +819,7 @@
 08E49F.16 Please turn off the power and rest well.
 08E4B7.25 Take care that no demon takes over your body while you sleep...
 08E4E1.10 There is nowhere to transfer to.
-08E4F8.13 Please choose where to transfer.
+08E4F8.13 Choose where to transfer.
 08E50F.F Transferring to {place}.
 08E524.F Transfer complete.
 08E5AA.20 Elder:|Young ones, the townsfolk have told me about you.
