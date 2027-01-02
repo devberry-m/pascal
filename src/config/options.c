@@ -5,6 +5,7 @@
 
 #include "config/runtime_config.h"
 #include "game/difficulty.h"
+#include "patches/demon_memory.h"
 #include "patches/run.h"
 #include "script/file.h"
 #include "ui/achievements.h"
@@ -31,7 +32,7 @@ struct PascalOption {
 #define ALONE {kFree, kFree, kFree}
 #define SWITCH {"Off", "On"}
 
-static const char kScriptKey[] = "Script", kNuzlockeKey[] = "Nuzlocke", kDifficultyKey[] = "Difficulty",
+static const char kScriptKey[] = "Script", kNuzlockeKey[] = "Nuzlocke", kDifficultyKey[] = "Difficulty", kPressKey[] = "PressTurn",
                   kCapKey[] = "LevelCap", kItemsKey[] = "RandomItems", kDemonsKey[] = "RandomDemons",
                   kLayoutKey[] = "PadLayout", kResetKey[] = "ResetControls",
                   kAccountKey[] = "Account", kFairKey[] = "OriginalRules";
@@ -118,6 +119,9 @@ static const PascalOption kOptions[] = {
     "carefully, and bosses always do. Bosses can no longer be disabled forever. Rewards stay the same.",
     "Like Hard, but with stronger enemies. Every boss also has a new attack, and acts twice per round when badly hurt. "
     "Rewards stay the same."}},
+  {kPascalGroup_Challenge, kPressKey, "Press Turn", ALONE, kNeed_Wide, SWITCH,
+   {"Hitting a weakness earns another turn, and a miss costs one. You give each command as its turn comes. "
+    "Starts with the next battle. An early version."}},
   {kPascalGroup_Challenge, kNuzlockeKey, "Nuzlocke run", ALONE, kNeed_Nothing, SWITCH,
    {"Your next new game will be a standard one. Turn this on first to play it by Nuzlocke rules.",
     "Only one demon can join you in each area, and demons that fall are gone for good. You cannot rewind or load save "
@@ -246,6 +250,8 @@ static int Original(const PascalOption *o) {
 }
 
 static bool IsOtherRule(const PascalOption *o) {
+  /* A battle that began with Press Turn keeps it, even when the setting is off again. */
+  if (o->key == kPressKey && PascalPress_Active()) return true;
   return (o->group == kPascalGroup_Challenge || o->group == kPascalGroup_Rules) && Now(o) != Original(o);
 }
 

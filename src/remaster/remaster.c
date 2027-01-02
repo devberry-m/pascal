@@ -257,6 +257,8 @@ bool PascalRemaster_Present(const uint32_t *field, int drawable_width, int drawa
   PascalUi_Notices(f);
   PascalLower_Update(f, s_ready, s_idle);
   f->paint.fade = 1;
+  void PascalPress_Draw(PascalFrame *frame);
+  PascalPress_Draw(f);
   PascalBook_Draw(f);
   /* The panels too: they darken and light up with the game. */
   PascalSoften_Apply(kPascalSoften_Wide, f->paint.pixels, width, height, width);

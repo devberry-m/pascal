@@ -3,6 +3,7 @@
 #include "common_rtl.h"
 #include "config/runtime_config.h"
 #include "game/battle.h"
+#include "patches/demon_memory.h"
 #include "game/difficulty.h"
 #include "game/enemy_mind.h"
 #include "mod_hook.h"
@@ -117,7 +118,9 @@ uint32 PascalHook_EnemyComes(CpuState *cpu, uint32 pc24) {
 /* $01:C48B, when the order of the round is complete: a boss in trouble gets a second turn at its end. */
 uint32 PascalHook_RoundOrder(CpuState *cpu, uint32 pc24) {
   (void)cpu, (void)pc24;
-  for (int enemy = kEnemies; enemy < kEnemiesEnd; enemy += kRecordSize) {
+  /* The hook is also there for Press Turn, on any difficulty. */
+  const bool hard = g_pascal_config.difficulty > kPascalDifficulty_Normal;
+  for (int enemy = kEnemies; hard && enemy < kEnemiesEnd; enemy += kRecordSize) {
     if (!IsBoss(enemy) || !(Field(enemy, kState) & 0x8000) || Field(enemy, kAilments) & kFallen ||
         !PascalDifficulty_BossActsTwice(Field(enemy, kLevel), Field(enemy, kHp), Field(enemy, kMaxHp))) continue;
     int turns = 0, free = -1;
@@ -128,6 +131,8 @@ uint32 PascalHook_RoundOrder(CpuState *cpu, uint32 pc24) {
     }
     if (turns == 1 && free >= 0) SetWord(kOrder + 2 * free, enemy);
   }
+  /* After the bosses, so that a second turn is a second icon for the enemy's side. */
+  if (PascalPress_Active()) PascalPress_RoundStart();
   return 0;
 }
 
@@ -161,7 +166,11 @@ uint32 PascalHook_EnemyPlans(CpuState *cpu, uint32 pc24) {
 uint32 PascalHook_TurnStarts(CpuState *cpu, uint32 pc24) {
   (void)pc24;
   const int who = cpu->X;
-  if (cpu->A == kDone || !IsEnemy(who)) return 0;
+  if (PascalPress_Active()) {
+    const uint32 wait = PascalPress_TurnStart(cpu, who);
+    if (wait) return wait;
+  }
+  if (g_pascal_config.difficulty <= kPascalDifficulty_Normal || cpu->A == kDone || !IsEnemy(who)) return 0;
   cpu->A = kDone;
   if (IsBoss(who)) ShakeOff(who);
   if (Field(who, kAilments) & kNoTurn) return 0;
@@ -216,8 +225,10 @@ uint32 PascalHook_Pay(CpuState *cpu, uint32 pc24) {
 void PascalDifficulty_Apply(void) {
   const PascalRuntimeConfig *c = &g_pascal_config;
   ARM(c->difficulty != kPascalDifficulty_Normal || c->damage_taken != 100 || c->damage_dealt != 100, 0x01D17D);
-  ARM(c->difficulty > kPascalDifficulty_Normal, 0x01C0DB, 0x01C14A, 0x01CB5E, 0x01E0B9, 0x01C48B,
-      0x01CAB0);
+  const bool hard = c->difficulty > kPascalDifficulty_Normal, press = c->press_turn || PascalPress_Active();
+  ARM(hard, 0x01C0DB, 0x01C14A, 0x01CB5E, 0x01E0B9);
+  ARM(hard || press, 0x01C48B, 0x01CAB0);
+  ARM(press, 0x01D078, 0x01BD10, 0x01BD13, 0x01BD2E, 0x01BBFD);
   ARM(c->experience != 100 || c->level_cap, 0x01D509);
   ARM(c->money != 100, 0x01D526);
 }

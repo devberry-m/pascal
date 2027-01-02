@@ -38,6 +38,20 @@ The first figure of a range counts for enemies of level 1 and the second for tho
 
 ---
 
+## Press Turn (`PressTurn`)
+
+An early version of the battle system of *Shin Megami Tensei III: Nocturne*. It needs the widescreen layout, and a change to it takes effect from the next battle.
+
+- Each side acts in turn, and each of its members brings one turn, shown as an icon. The faster side usually starts, and within a side the faster fighters act first.
+- You give each command when its turn comes. **Pass** hands the turn to the next in line.
+- Hitting a weakness earns a bonus turn. A miss or a blocked attack costs an extra turn, and a repelled or absorbed one ends your side's turns.
+- The hero summons demons from **COMP**, and a demon sends itself back with **Return**.
+- A talk that leaves the battle going costs the hero a turn in the next round.
+
+Still missing or untested: the 4:3 screen, reading the turn menu aloud, the mouse, and much testing with bosses and controllers.
+
+---
+
 ## Nuzlocke Run (`Nuzlocke`)
 
 The rules that Pokémon players invented for themselves, adapted to a game where you talk demons into joining:

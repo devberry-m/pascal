@@ -72,6 +72,7 @@ const char *PascalUi_WithSides(const char *text);
 typedef struct PascalTapArea { float x, y, w, h; PascalTap tap; bool at_once; } PascalTapArea;
 
 void PascalUi_Party(PascalFrame *f);    /* cards.c */
+void PascalUi_PartyMoved(void);   /* someone joined or left behind the back of the game's own list */
 void PascalUi_PartyHealed(const PascalPage *page); /* the figures on the game's own list are out of date now */
 void PascalUi_PartyColumn(PascalFrame *f, float x, float y, float w, float h);
 void PascalUi_City(PascalFrame *f, const PascalLayers *layers); /* city.c: a page of its own */
