@@ -228,7 +228,7 @@ void PascalDifficulty_Apply(void) {
   const bool hard = c->difficulty > kPascalDifficulty_Normal, press = c->press_turn || PascalPress_Active();
   ARM(hard, 0x01C0DB, 0x01C14A, 0x01CB5E, 0x01E0B9);
   ARM(hard || press, 0x01C48B, 0x01CAB0);
-  ARM(press, 0x01D078, 0x01BD10, 0x01BD13, 0x01BD2E, 0x01BBFD);
+  ARM(press, 0x01D078, 0x01BD10, 0x01BD13, 0x01BD2E, 0x01BBFD, 0x01BDD9);
   ARM(c->experience != 100 || c->level_cap, 0x01D509);
   ARM(c->money != 100, 0x01D526);
 }

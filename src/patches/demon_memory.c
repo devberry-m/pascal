@@ -588,19 +588,6 @@ bool PascalPress_HandleEvent(const SDL_Event *event) {
   if (!event->key.repeat) Press(action);
   return true;
 }
-/* The orders that the game asks for before a round only say who takes part: they are given for the player, with the
- * first entry of each menu. Holding Shift on Fight leaves them to the player. */
-static void GiveOrders(void) {
-  static bool manual;
-  static uint32_t last;
-  PascalBattle battle;
-  if (!s_on || !PascalConfig_IsWide() || !PascalBattle_Read(&battle)) return;
-  if (battle.menu == kPascalMenu_Main) manual = SDL_GetModState() & SDL_KMOD_SHIFT;
-  if (manual || PascalTap_Active() || SDL_GetTicks() - last < 250) return;
-  if (battle.menu != kPascalMenu_Command && battle.menu != kPascalMenu_Confirm) return;
-  PascalTap_Start((PascalTap){kPascalTap_Press, kPascalPress_A, -1, -1}, true);
-  last = SDL_GetTicks();
-}
 /* Controllers, and letting the turn go on once nothing is held, so that the choosing button does not reach the game. */
 void PascalPress_Poll(void) {
   static const PascalAction kActions[] = {kPascalAction_Up, kPascalAction_Down, kPascalAction_Confirm, kPascalAction_Cancel};
@@ -621,7 +608,6 @@ void PascalPress_Poll(void) {
     const bool want = g_pascal_config.press_turn && PascalConfig_IsWide();
     if (want != s_on) s_on = want, PascalDifficulty_Apply();
   }
-  GiveOrders();
 }
 /* Turn icons: one for each turn the acting side has left, the current one included. Bonus turns blink. */
 static void DrawIcons(PascalPaint *p) {
@@ -809,6 +795,26 @@ uint32 PascalHook_TalkForgotten(CpuState *cpu, uint32 pc24) {
   return 0;
 }
 
+/* $01:BDD9, Fight: about to ask every member for an order before the round. Each is given an attack here instead, which
+ * only says that they take part, and the game goes on from $01:BEDA as if the orders had been confirmed. Each is
+ * asked when their turn comes. */
+uint32 PascalHook_OrdersGiven(CpuState *cpu, uint32 pc24) {
+  enum { kMembers = 6, kList = 0x0700, kAsked = 0x0500, kRefused = 0x0ED2, kGroup = 0x0512, kTargets = 0x105C,
+         kStatus = 0x1002, kCommand = 0x1008, kCannotAct = 0xF070, kAttack = 0x0001 };
+  (void)cpu, (void)pc24;
+  if (!s_on || !PascalConfig_IsWide()) return 0;
+  const int group = (int16_t)Word(kGroup) > 0 ? Word(kGroup) : 2;
+  for (int i = 0; i < kMembers; i++) {
+    const int record = Word(kList + 2 * i);
+    if (record & 0x8000) break;
+    if (Word(kStatus + record) & kCannotAct) continue;
+    PutWord(kCommand + record, (Word(kCommand + record) & 0xFF00) | kAttack);
+    PutWord(kTargets + record, group);
+  }
+  PutWord(kAsked, 2 * kMembers);
+  PutWord(kRefused, 0);
+  return 0x01BEDA;
+}
 /* $01:D78C, about to look up how the target takes a blow that landed. */
 uint32 PascalHook_Blow(CpuState *cpu, uint32 pc24) {
   (void)cpu, (void)pc24;
