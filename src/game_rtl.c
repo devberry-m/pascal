@@ -140,6 +140,7 @@ void GameSessionReset(void)
     snes_beam_frame_driver_reset();
     PascalTasks_Reset();
     PascalMemory_Clear();
+    PascalPress_Reset();
     ForgetThePast(true);
     PascalAchievements_Restarted();
 }
@@ -148,12 +149,14 @@ void GameSessionReset(void)
 static void SaveState(struct SaveLoadInfo *sli)
 {
     snes_beam_frame_driver_state_save(sli);
+    PascalPress_SaveState(sli);
     PascalMemory_SaveState(sli);
 }
 
 static void LoadState(struct SaveLoadInfo *sli, uint32_t version)
 {
     snes_beam_frame_driver_state_load(sli, version);
+    PascalPress_LoadState(sli);
     PascalMemory_LoadState(sli);
 }
 
@@ -172,7 +175,9 @@ static bool StateWritesFile(const uint8_t *data, size_t size)
 /* Asked right before a state is loaded. The framework expects nothing after its part. */
 static bool StateIsSound(const void *data, size_t size)
 {
-    if (!snes_beam_frame_driver_state_preflight(data, data ? size - PascalMemory_StateSize(data, size) : size))
+    size_t ours = data ? PascalMemory_StateSize(data, size) : 0;
+    if (data) ours += PascalPress_StateSize(data, size - ours);
+    if (!snes_beam_frame_driver_state_preflight(data, size - ours))
         return false;
     if (RtlIsRollbackLoad()) return true;
     if (StateWritesFile((const uint8_t *)data, size)) return false;
@@ -204,6 +209,7 @@ static void RunRollback(PascalRollback *r)
     PascalRoster_Rollback(r);
     PascalGameState_Rollback(r);
     PascalScript_Rollback(r);
+    PascalPress_Rollback(r);
     RollbackUnfinished(r);
 }
 
@@ -236,6 +242,7 @@ static void OnStateLoaded(uint32_t version)
     ForgetThePast(false);
     PascalRun_StateLoaded();
     PascalAchievements_StateLoaded(PascalRun_IsResuming());
+    PascalPress_StateLoaded();
     PascalRandomizer_Update();
 }
 

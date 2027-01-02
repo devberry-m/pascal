@@ -526,6 +526,7 @@ static void Restart(void) {
   snesrecomp_desktop_request_clock_reset();
 }
 
+void PascalPress_Poll(void);
 static int PollPause(int paused) {
   /* The pictures for the other layout are gathered while the game runs, so it stops a little later. */
   enum { kFramesFirst = 3 };
@@ -536,6 +537,7 @@ static int PollPause(int paused) {
   }
   PascalBook_Poll(); /* before a button opens the book, for it is still held */
   PascalMenuPad_Poll();
+  PascalPress_Poll();
   PascalMusic_Update(paused);
   if (paused) PascalAchievements_Idle();
   PascalSignIn_Poll();

@@ -23,6 +23,7 @@ typedef struct PascalRuntimeConfig {
   int experience;     /* percent of what a fight gives, 0 to 200 */
   int money;          /* the same */
   int level_cap;
+  int press_turn;     /* Press Turn battles, from the next battle on, see patches/demon_memory.h */
   int battle_items, party_demons; /* see patches/limits.c */
   int nuzlocke;       /* for the next new game; what holds in a game is in patches/run.h */
   int randomizer;     /* kPascalRandomizer_*, see patches/randomizer.h */

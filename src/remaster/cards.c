@@ -70,7 +70,23 @@ void PascalUi_PartyHealed(const PascalPage *page) {
   }
 }
 
-void PascalUi_ForgetParty(void) { memset(s_old, 0, sizeof(s_old)); }
+/* Who stands where changed without the game knowing: its list is of the party as it was, until it writes it again. */
+static bool s_moved;
+void PascalUi_PartyMoved(void) { s_moved = true; }
+static bool Rewritten(const PascalPage *page) {
+  for (int i = 0; i < kPlaces; i++) {
+    const int offset = Word(kOrder + 2 * i);
+    const PascalMember *m = &page->member[i];
+    if (offset >= kRecordSize * kRecordCount) {
+      if (m->shown) return false;
+    } else if (!m->shown || m->hp != Word(kRecords + offset + kHp) || m->mp != Word(kRecords + offset + kMp)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+void PascalUi_ForgetParty(void) { memset(s_old, 0, sizeof(s_old)), s_moved = false; }
 
 /* Who stands in a place of the party. */
 static bool ReadCard(const PascalPage *page, int place, int active_actor, bool in_battle, bool choosing, Card *c) {
@@ -78,14 +94,15 @@ static bool ReadCard(const PascalPage *page, int place, int active_actor, bool i
   memset(c, 0, sizeof(*c));
   if (offset % kRecordSize || record >= kRecordCount) return false;
   const PascalMember *m = &page->member[place];
-  if (page->party ? !m->shown : !(g_ram[at + 1] & 0x80)) return false;
+  if (s_moved && page->party && Rewritten(page)) s_moved = false;
+  if (page->party && !s_moved ? !m->shown : !(g_ram[at + 1] & 0x80)) return false;
   c->level = Word(at + kLevel);
   c->hp = Word(at + kHp), c->most_hp = Word(at + kMostHp);
   c->mp = Word(at + kMp), c->most_mp = Word(at + kMostMp);
   c->choosing = choosing;
   LiveAilment(Word(at + kStatus), c->ailment);
   if (s_old[place].on && (m->hp != s_old[place].hp || m->mp != s_old[place].mp)) s_old[place].on = false;
-  if (page->party) {
+  if (page->party && !s_moved) {
     c->piece = &m->name;
     /* In battle the game subtracts damage in memory before its messages and animations catch up. */
     if (in_battle && !s_old[place].on) {

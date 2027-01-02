@@ -40,6 +40,7 @@ static const struct {
   {"Experience", &g_pascal_config.experience, 200},
   {"Money", &g_pascal_config.money, 200},
   {"LevelCap", &g_pascal_config.level_cap, 1},
+  {"PressTurn", &g_pascal_config.press_turn, 1},
   {"BattleItems", &g_pascal_config.battle_items, 4},
   {"PartyDemons", &g_pascal_config.party_demons, 3},
   {"Nuzlocke", &g_pascal_config.nuzlocke, 1},

@@ -429,8 +429,10 @@ static bool Answer(const union SDL_Event *event) {
   return true;
 }
 
+bool PascalPress_HandleEvent(const union SDL_Event *event);
 int PascalOverlay_HandleEvent(const union SDL_Event *event) {
   if (Answer(event) || PascalSignIn_HandleEvent(event)) return 1;
+  if (PascalPress_HandleEvent(event)) return 1;
   if (PascalSecond_HandleEvent(event)) return 1;
   const bool pages = PascalMenu_IsOpen() || PascalBook_IsOpen(), down = event->type == SDL_KEYDOWN;
   const PascalAction action = down ? PascalControls_ForKey(PascalControls_KeyOf(event), pages) : kPascalAction_None;
