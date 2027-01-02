@@ -9,6 +9,7 @@
 #include "game/describe.h"
 #include "game/items.h"
 #include "patches/battle_names.h"
+#include "patches/demon_memory.h"
 #include "patches/roster.h"
 #include "remaster/lower.h"
 #include "remaster/ui.h"
@@ -1046,7 +1047,7 @@ void PascalUi_Windows(PascalFrame *f) {
     else DrawChosenDemon(f, &c);
   } else if (question) {
     DrawQuestion(f, &c);
-  } else if (s_speech) {
+  } else if (s_speech && !PascalPress_Asking()) { /* the turn menu has the window, over what was last said */
     DrawMessage(f, &c);
   }
 }

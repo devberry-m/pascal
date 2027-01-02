@@ -107,6 +107,7 @@ void PascalMemory_Update(void) {
 /* ---- Where the game does these things ---- */
 
 /* Press Turn, an early version: side phases, bonus turns and a command for each turn. Challenge, off by default. */
+#include <math.h>
 #include <stdio.h>
 #include <SDL3/SDL.h>
 #include "game/battle.h"
@@ -639,6 +640,7 @@ static void DrawIcons(PascalPaint *p) {
     PascalPaint_Shape(p, corners, 4, !extra[i] ? (side ? 0xFFE0564A : 0xFFF2F4FF) : lit ? 0xFFFFD24A : 0xFF6E5A20);
   }
 }
+bool PascalPress_Asking(void) { return s_pm.open; }
 /* Drawn as the game's own fight menu: a column of buttons at the top right, and the question in the message window. */
 void PascalPress_Draw(PascalFrame *frame) {
   DrawIcons(&frame->paint);
@@ -661,7 +663,9 @@ void PascalPress_Draw(PascalFrame *frame) {
     PascalPaint_TextFit(p, kPascalFace_Strong, 32, x + (width - shift) / 2, y + 9, width - 40, kPascalAlign_Center,
                         PascalTheme_Text(), text);
   }
-  const float bw = 1176, bx = (p->width - bw) / 2, by = 616;
+  /* Where the game's own message window stands, whose foot moves with the shape of the screen. */
+  const float bw = fminf(1180, p->width - 2 * frame->margin), bx = (p->width - bw) / 2;
+  const float by = frame->view_y + frame->view_h - 18 - 130;
   PascalUi_Box(p, kPascalBox_Window, bx, by, bw, 130, 0);
   if (s_pm.bonus)
     PascalPaint_TextFit(p, kPascalFace_Strong, 34, bx + 26, by + 22, bw - 52, kPascalAlign_Left, PascalTheme_Gold(),
