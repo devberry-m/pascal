@@ -243,7 +243,7 @@ static void Want(PascalAction action, int button, uint32_t device) {
 /* The game does nothing with its X while the party walks. There it opens the menu, as A does. */
 static bool OpensMenu(PascalAction action) {
   return action == kPascalAction_X && !g_pascal_config.pad_layout && PascalGameState_Idle() &&
-         !PascalMenu_IsOpen() && !PascalBook_IsOpen();
+         !PascalMenu_IsOpen() && !PascalBook_IsOpen() && !snes_savestate_menu_is_open() && !snes_rewind_is_open();
 }
 
 /* The button that the host gets in place of this one, as numbered here. */
